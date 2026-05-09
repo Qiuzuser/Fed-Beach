@@ -2,30 +2,25 @@
 # Licensed under the MIT License.
 
 import torch.nn as nn
-import clip
+import open_clip
 from utils.clip_util import freeze_param, get_image_features
+
+BIOMEDCLIP_MODEL = 'hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224'
 
 
 class ClipModelat(object):
 
     CLIP_MODELS = [
-        'RN50',
-        'RN101',
-        'RN50x4',
-        'RN50x16',
-        'RN50x64',
-        'ViT-B/32',
-        'ViT-B/16',
-        'ViT-L/14',
-        'ViT-L/14@336px'
+        BIOMEDCLIP_MODEL,
     ]
 
-    def __init__(self, model_name='Vit-B/32', device='cuda', logger=None, imgadpy=True, freezepy=True):
+    def __init__(self, model_name=BIOMEDCLIP_MODEL, device='cuda', logger=None, imgadpy=True, freezepy=True):
         self.logger = logger
         if type(model_name) is int:
             model_name = self.index_to_model(model_name)
-        self.model, self.preprocess = clip.load(
-            model_name, device=device, jit=False)
+        self.model, _, self.preprocess = open_clip.create_model_and_transforms(
+            model_name, device=device)
+        self.tokenizer = open_clip.get_tokenizer(model_name)
         self.model.eval()
         self.model.to(device)
         self.model_name = model_name
@@ -60,3 +55,6 @@ class ClipModelat(object):
 
     def setselflabel(self, labels):
         self.labels = labels
+
+    def tokenize(self, texts):
+        return self.tokenizer(texts)

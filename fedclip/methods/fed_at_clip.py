@@ -70,7 +70,7 @@ def test(args, model, data_loader, device):
     total = 0
     correct = 0
     texts = model.labels
-    text_features = clu.get_text_features_list(texts, model.model).float()
+    text_features = clu.get_text_features_list(texts, model.model, model.tokenizer).float()
 
     with torch.no_grad():
         for batch in data_loader:
@@ -130,8 +130,8 @@ if __name__ == '__main__':
     parser.add_argument('--wk_iters', type=int, default=1,
                         help='optimization iters in local worker between communication')
     parser.add_argument('--mode', type=str, default='FedAtImg')
-    parser.add_argument('--net', type=str, default='ViT-B/32',
-                        help='[RN50 | RN101 | RN50x4 | RN50x16 | RN50x64 | ViT-B/32 | ViT-B/16 | ViT-L/14 | ViT-L/14@336px]')
+    parser.add_argument('--net', type=str, default='hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224',
+                        help='BiomedCLIP model identifier')
     parser.add_argument('--seed', type=int, default=0, help='random seed')
     parser.add_argument('--n_clients', type=int, default=20)
     parser.add_argument('--test_envs', type=int, nargs='+', default=[0])

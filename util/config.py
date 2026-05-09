@@ -27,6 +27,8 @@ def img_param_init(args):
     elif dataset == 'domain_net':
         domains = ["clipart", "infograph",
                    "painting", "quickdraw", "real", "sketch"]
+    elif dataset == 'fed_isic2019':
+        domains = ['center0', 'center1', 'center2', 'center3', 'center4_5']
     else:
         print('No such dataset exists!')
     args.domains = domains
@@ -39,7 +41,8 @@ def img_param_init(args):
         'vlcs': ['Caltech101', 'LabelMe', 'SUN09', 'VOC2007'],
         'dg4': ['mnist', 'mnist_m', 'svhn', 'syn'],
         'terra': ['location_38', 'location_43', 'location_46', 'location_100'],
-        'domain_net': ["clipart", "infograph", "painting", "quickdraw", "real", "sketch"]
+        'domain_net': ["clipart", "infograph", "painting", "quickdraw", "real", "sketch"],
+        'fed_isic2019': ['center0', 'center1', 'center2', 'center3', 'center4_5'],
     }
     if dataset in ['dg5', 'dg4']:
         args.shuffle_shape = (3, 36, 36)
@@ -60,6 +63,8 @@ def img_param_init(args):
             args.num_classes = 10
         elif args.dataset == 'domain_net':
             args.num_classes = 345
+        elif args.dataset == 'fed_isic2019':
+            args.num_classes = 8
         else:
             args.num_classes = 4
     return args

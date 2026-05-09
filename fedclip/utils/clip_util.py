@@ -1,7 +1,6 @@
 # Copyright (c) Microsoft Corporation.
 # Licensed under the MIT License.
 
-import clip
 import torch
 
 
@@ -25,15 +24,13 @@ def freeze_param(model):
         param.requires_grad = False
 
 
-def get_text_features_list(texts, model, device='cuda', train=False):
+def get_text_features_list(texts, model, tokenizer, device='cuda', train=False):
     if train:
-        text_inputs = torch.cat([clip.tokenize(c)
-                                for c in texts]).to(device)
+        text_inputs = tokenizer(texts).to(device)
         text_features = model.encode_text(text_inputs)
     else:
         with torch.no_grad():
-            text_inputs = torch.cat([clip.tokenize(c)
-                                     for c in texts]).to(device)
+            text_inputs = tokenizer(texts).to(device)
             text_features = model.encode_text(text_inputs)
 
     return text_features

@@ -1,7 +1,6 @@
 # Copyright (c) Microsoft Corporation.
 # Licensed under the MIT License.
 
-import clip
 import torchvision.datasets as datasets
 from PIL import ImageFile
 import numpy as np
@@ -18,7 +17,7 @@ ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 class ImageTextData(object):
 
-    def __init__(self, dataset, root, preprocess, prompt='a picture of a'):
+    def __init__(self, dataset, root, preprocess, tokenizer, prompt='a picture of a'):
         dataset = os.path.join(root, dataset)
         data = datasets.ImageFolder(dataset, transform=self._TRANSFORM)
         labels = data.classes
@@ -28,7 +27,7 @@ class ImageTextData(object):
             self.labels = [prompt + ' ' + x for x in self.labels]
 
         self.preprocess = preprocess
-        self.text = clip.tokenize(self.labels)
+        self.text = tokenizer(self.labels)
 
     def __getitem__(self, index):
         image, label = self.data.imgs[index]
@@ -70,7 +69,7 @@ def getfeadataloader(args, model):
     for i, item in enumerate(args.domains):
         if i in args.test_envs:
             data = ImageTextData(
-                item, args.root_dir+args.dataset+'/', model.preprocess)
+                item, args.root_dir+args.dataset+'/', model.preprocess, model.tokenizer)
             model.setselflabel(data.labels)
             ted.append(torch.utils.data.DataLoader(
                 data, batch_size=args.batch, shuffle=False))
@@ -78,7 +77,7 @@ def getfeadataloader(args, model):
             vad.append(0)
         else:
             data = ImageTextData(
-                item, args.root_dir+args.dataset+'/', model.preprocess)
+                item, args.root_dir+args.dataset+'/', model.preprocess, model.tokenizer)
             l = len(data)
             index = np.arange(l)
             np.random.seed(args.seed)
