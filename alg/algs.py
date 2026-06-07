@@ -13,9 +13,16 @@ from alg.fedapt import fedapt
 from alg.fedclip import fedclip
 from alg.facmic import facmic
 from alg.clipadapter import clipadapter
+from alg.faaclip import faaclip
 from alg.lppp import lppp
 from alg.bitfit import bitfit
 from alg.lastkblocks import lastkblocks
+from alg.zeroshot import zeroshot
+from alg.fedpgp import fedpgp
+from alg.fedmedclip import fedmedclip, fedmedclip_full
+from alg.fedselect import fedselect
+from alg.surgicalft import surgicalft
+from alg.fedtpg import fedtpg
 
 ALGORITHMS = [
     'fedavg',
@@ -33,9 +40,17 @@ ALGORITHMS = [
     'fedclip',
     'facmic',
     'clipadapter',
+    'faaclip',
     'lppp',
     'bitfit',
     'lastkblocks',
+    'zeroshot',
+    'fedpgp',
+    'fedmedclip',
+    'fedmedclip_full',
+    'fedselect',
+    'surgicalft',
+    'fedtpg',
 ]
 
 

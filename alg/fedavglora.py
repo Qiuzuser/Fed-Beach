@@ -28,7 +28,7 @@ class fedavglora(torch.nn.Module):
             p for p in self.client_model[0].parameters() if p.requires_grad
         ]
         self.optimizers = [
-            optim.AdamW(
+            optim.SGD(
                 [p for p in self.client_model[idx].parameters() if p.requires_grad],
                 lr=args.lr
             )

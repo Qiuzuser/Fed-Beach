@@ -7,12 +7,15 @@ from util.traineval import train, test
 
 
 def _ffalora_communication(server_model, models, client_weights):
+    """Equal-weight FedAvg over lora_B parameters (official uses 1/N)."""
     b_keys = [k for k, p in server_model.named_parameters() if p.requires_grad]
+    n = len(models)
     with torch.no_grad():
         for key in b_keys:
             temp = torch.zeros_like(server_model.state_dict()[key])
-            for idx, w in enumerate(client_weights):
-                temp += w * models[idx].state_dict()[key]
+            for m in models:
+                temp += m.state_dict()[key]
+            temp /= n
             server_model.state_dict()[key].data.copy_(temp)
             for model in models:
                 model.state_dict()[key].data.copy_(temp)
@@ -25,7 +28,7 @@ class ffalora(torch.nn.Module):
         self.server_model, self.client_model, self.client_weight = modelsel(
             args, args.device)
         self.optimizers = [
-            optim.AdamW(
+            optim.SGD(
                 [p for p in self.client_model[idx].parameters() if p.requires_grad],
                 lr=args.lr
             )

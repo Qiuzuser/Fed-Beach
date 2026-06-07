@@ -75,7 +75,7 @@ def get_weight_matrix1(args, bnmlist, bnvlist, client_weights):
 
 
 def get_weight_preckpt(args, model, preckpt, trainloadrs, client_weights, device='cuda'):
-    model.load_state_dict(torch.load(preckpt)['state'])
+    model.load_state_dict(torch.load(preckpt, weights_only=False)['state'])
     model.eval()
     bnmlist1, bnvlist1 = [], []
     for i in range(args.n_clients):

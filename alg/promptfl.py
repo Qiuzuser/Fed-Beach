@@ -7,15 +7,27 @@ from util.traineval import train, test
 
 
 def _prompt_communication(server_model, models, client_weights):
-    trainable_keys = [k for k, p in server_model.named_parameters() if p.requires_grad]
+    """FedAvg over all trainable parameters (prompts + classifier head).
+
+    Following official PromptFL: every trainable parameter is shared globally.
+    Frozen backbone params (requires_grad=False) are skipped.
+    """
+    trainable_keys = [
+        k for k, p in server_model.named_parameters() if p.requires_grad
+    ]
+
+    server_sd = server_model.state_dict()
+    client_sds = [m.state_dict() for m in models]
+
     with torch.no_grad():
         for key in trainable_keys:
-            temp = torch.zeros_like(server_model.state_dict()[key])
+            temp = torch.zeros_like(server_sd[key])
             for idx, w in enumerate(client_weights):
-                temp += w * models[idx].state_dict()[key]
-            server_model.state_dict()[key].data.copy_(temp)
-            for model in models:
-                model.state_dict()[key].data.copy_(temp)
+                temp += w * client_sds[idx][key]
+            server_sd[key].data.copy_(temp)
+            for sd in client_sds:
+                sd[key].data.copy_(temp)
+
     return server_model, models
 
 
@@ -25,9 +37,9 @@ class promptfl(torch.nn.Module):
         self.server_model, self.client_model, self.client_weight = modelsel(
             args, args.device)
         self.optimizers = [
-            optim.AdamW(
+            optim.SGD(
                 [p for p in self.client_model[idx].parameters() if p.requires_grad],
-                lr=args.lr
+                lr=args.lr, momentum=0.9, weight_decay=5e-4,
             )
             for idx in range(args.n_clients)
         ]

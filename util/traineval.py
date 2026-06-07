@@ -1,3 +1,4 @@
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -32,8 +33,8 @@ def train(model, data_loader, optimizer, loss_fun, device):
 def test(model, data_loader, loss_fun, device):
     model.eval()
     loss_all = 0
-    total = 0
-    correct = 0
+    all_preds = []
+    all_targets = []
     with torch.no_grad():
         for data, target in data_loader:
             data = data.to(device).float()
@@ -41,11 +42,20 @@ def test(model, data_loader, loss_fun, device):
             output = model(data)
             loss = loss_fun(output, target)
             loss_all += loss.item()
-            total += target.size(0)
             pred = output.data.max(1)[1]
-            correct += pred.eq(target.view(-1)).sum().item()
+            all_preds.append(pred.cpu())
+            all_targets.append(target.cpu())
 
-        return loss_all / len(data_loader), correct/total
+    all_preds = torch.cat(all_preds)
+    all_targets = torch.cat(all_targets)
+    classes = all_targets.unique()
+    per_class_recall = []
+    for c in classes:
+        mask = all_targets == c
+        if mask.sum() > 0:
+            per_class_recall.append((all_preds[mask] == c).float().mean().item())
+    bacc = np.mean(per_class_recall)
+    return loss_all / len(data_loader), bacc
 
 
 def train_prox(args, model, server_model, data_loader, optimizer, loss_fun, device):

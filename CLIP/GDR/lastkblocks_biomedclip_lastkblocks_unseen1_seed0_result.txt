@@ -1,0 +1,15 @@
+Fed-ISIC2019 Leave-One-Out Experiment Result
+================================================================================
+Algorithm: lastkblocks
+Model: biomedclip_lastkblocks
+Unseen Client: 1
+Seed: 0
+Best Epoch: 79
+
+Metrics:
+--------------------------------------------------------------------------------
+A_G (Global):        0.4742
+A_P (Personalized):  0.4742
+A_U (Unseen):        0.4257
+O (Overall):         0.4580
+================================================================================

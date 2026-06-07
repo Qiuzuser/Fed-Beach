@@ -26,9 +26,9 @@ class clipadapter(torch.nn.Module):
         self.server_model, self.client_model, self.client_weight = modelsel(
             args, args.device)
         self.optimizers = [
-            optim.AdamW(
+            optim.Adam(
                 [p for p in self.client_model[idx].parameters() if p.requires_grad],
-                lr=args.lr
+                lr=args.lr, weight_decay=5e-4,
             )
             for idx in range(args.n_clients)
         ]

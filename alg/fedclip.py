@@ -26,9 +26,9 @@ class fedclip(torch.nn.Module):
         self.server_model, self.client_model, self.client_weight = modelsel(
             args, args.device)
         self.optimizers = [
-            optim.AdamW(
+            optim.Adam(
                 [p for p in self.client_model[idx].parameters() if p.requires_grad],
-                lr=args.lr
+                lr=5e-5, betas=(0.9, 0.98), eps=1e-6, weight_decay=0.2,
             )
             for idx in range(args.n_clients)
         ]

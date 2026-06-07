@@ -7,7 +7,7 @@ from util.traineval import train, test
 
 
 def _bitfit_communication(server_model, models, client_weights):
-    """FedAvg over all trainable parameters (visual biases + fc)."""
+    """FedAvg over all trainable parameters (visual biases)."""
     with torch.no_grad():
         for key, p in server_model.named_parameters():
             if p.requires_grad:

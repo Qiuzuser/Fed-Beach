@@ -16,7 +16,7 @@ def get_data(data_name):
     """Return the algorithm class with the given name."""
     datalist = {'officehome': 'img_union', 'pacs': 'img_union', 'vlcs': 'img_union', 'medmnist': 'medmnist',
                 'medmnistA': 'medmnist', 'medmnistC': 'medmnist', 'pamap': 'pamap', 'covid': 'covid',
-                'fed_isic2019': 'fed_isic2019'}
+                'fed_isic2019': 'fed_isic2019', 'fed_gdr': 'fed_gdr'}
     if datalist[data_name] not in globals():
         raise NotImplementedError("Algorithm not found: {}".format(data_name))
     return globals()[datalist[data_name]]
@@ -271,7 +271,7 @@ def covid_w(args):
 def get_whole_dataset(data_name):
     datalist = {'officehome': 'img_union_w', 'pacs': 'img_union_w', 'vlcs': 'img_union_w', 'medmnist': 'medmnist_w',
                 'medmnistA': 'medmnist_w', 'medmnistC': 'medmnist_w', 'pamap': 'pamap_w', 'covid': 'covid_w',
-                'fed_isic2019': 'fed_isic2019_w'}
+                'fed_isic2019': 'fed_isic2019_w', 'fed_gdr': 'fed_gdr_w'}
     if datalist[data_name] not in globals():
         raise NotImplementedError("Algorithm not found: {}".format(data_name))
     return globals()[datalist[data_name]]
@@ -290,6 +290,9 @@ ISIC_LABEL_NAMES = [
     'Squamous cell carcinoma',
 ]
 
+_CLIP_MEAN = [0.48145466, 0.4578275, 0.40821073]
+_CLIP_STD  = [0.26862954, 0.26130258, 0.27577711]
+
 ISIC_TRAIN_TRANSFORM = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.RandomHorizontalFlip(),
@@ -297,19 +300,17 @@ ISIC_TRAIN_TRANSFORM = transforms.Compose([
     transforms.RandomRotation(15),
     transforms.ColorJitter(brightness=0.1, contrast=0.1),
     transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                         std=[0.229, 0.224, 0.225]),
+    transforms.Normalize(mean=_CLIP_MEAN, std=_CLIP_STD),
 ])
 
 ISIC_TEST_TRANSFORM = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                         std=[0.229, 0.224, 0.225]),
+    transforms.Normalize(mean=_CLIP_MEAN, std=_CLIP_STD),
 ])
 
-# center 4 and 5 are merged into client 4
-ISIC_CENTER_TO_CLIENT = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 4}
+# Each center is a separate client (6 clients total)
+ISIC_CENTER_TO_CLIENT = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5}
 
 
 class FedISIC2019Dataset(Dataset):
@@ -353,43 +354,231 @@ def _load_isic_parquet(root_dir):
 
 
 def fed_isic2019(args):
-    root_dir = args.root_dir + 'fed_isic2019/'
+    """Load Fed-ISIC2019 dataset with 6 clients.
+
+    Data split for each client:
+    - Original: 80% train, 20% test (from dataset)
+    - Modified: From the 80% train, we split into:
+        - 70% final train (87.5% of original train)
+        - 10% validation (12.5% of original train)
+        - 20% test (unchanged from original)
+
+    For Leave-One-Out evaluation:
+    - Set args.unseen_client to specify which client is unseen (0-5)
+    - Unseen client's data is not used for training
+    - Unseen client's ALL data (train+test) is used for generalization test
+    """
+    root_dir = args.root_dir + 'fed-isic2019/'
     train_df, test_df = _load_isic_parquet(root_dir)
 
-    n_clients = len(set(ISIC_CENTER_TO_CLIENT.values()))
+    n_clients = 6  # Fixed to 6 clients
     args.n_clients = n_clients
     args.num_classes = 8
 
+    # Get unseen client index (for Leave-One-Out)
+    unseen_client = getattr(args, 'unseen_client', -1)
+
     trd, vad, ted = [], [], []
+    unseen_data = None  # Store unseen client's all data for generalization test
+
     for cid in range(n_clients):
         tr_df = train_df[train_df['client'] == cid]
         te_df = test_df[test_df['client'] == cid]
 
-        n_tr = len(tr_df)
-        idx = np.arange(n_tr)
-        np.random.seed(args.seed)
-        np.random.shuffle(idx)
-        val_size = max(1, int(n_tr * 0.1))
+        if cid == unseen_client:
+            # Unseen client: combine all data for generalization test
+            all_df = pd.concat([tr_df, te_df], ignore_index=True)
+            unseen_data = torch.utils.data.DataLoader(
+                FedISIC2019Dataset(all_df, transform=ISIC_TEST_TRANSFORM),
+                batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True)
+            # Add empty loaders for unseen client (not used in training)
+            trd.append(None)
+            vad.append(None)
+            ted.append(None)
+        else:
+            # Participating clients: 70% train, 10% val, 20% test
+            n_tr = len(tr_df)
+            idx = np.arange(n_tr)
+            np.random.seed(args.seed)
+            np.random.shuffle(idx)
 
-        tr_idx = idx[val_size:]
-        va_idx = idx[:val_size]
+            # Split train into 87.5% train and 12.5% val (to get 70% and 10% of total)
+            val_size = max(1, int(n_tr * 0.125))
+            tr_idx = idx[val_size:]
+            va_idx = idx[:val_size]
 
-        train_ds = FedISIC2019Dataset(tr_df.iloc[tr_idx], transform=ISIC_TRAIN_TRANSFORM)
-        val_ds = FedISIC2019Dataset(tr_df.iloc[va_idx], transform=ISIC_TEST_TRANSFORM)
-        test_ds = FedISIC2019Dataset(te_df, transform=ISIC_TEST_TRANSFORM)
+            train_ds = FedISIC2019Dataset(tr_df.iloc[tr_idx], transform=ISIC_TRAIN_TRANSFORM)
+            val_ds = FedISIC2019Dataset(tr_df.iloc[va_idx], transform=ISIC_TEST_TRANSFORM)
+            test_ds = FedISIC2019Dataset(te_df, transform=ISIC_TEST_TRANSFORM)
 
-        trd.append(torch.utils.data.DataLoader(
-            train_ds, batch_size=args.batch, shuffle=True, num_workers=4, pin_memory=True))
-        vad.append(torch.utils.data.DataLoader(
-            val_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True))
-        ted.append(torch.utils.data.DataLoader(
-            test_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True))
+            trd.append(torch.utils.data.DataLoader(
+                train_ds, batch_size=args.batch, shuffle=True, num_workers=4, pin_memory=True))
+            vad.append(torch.utils.data.DataLoader(
+                val_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True))
+            ted.append(torch.utils.data.DataLoader(
+                test_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True))
+
+    # Store unseen data in args for later use
+    args.unseen_data = unseen_data
 
     return trd, vad, ted
 
 
 def fed_isic2019_w(args):
-    root_dir = args.root_dir + 'fed_isic2019/'
+    root_dir = args.root_dir + 'fed-isic2019/'
     train_df, _ = _load_isic_parquet(root_dir)
     args.num_classes = 8
     return FedISIC2019Dataset(train_df, transform=ISIC_TRAIN_TRANSFORM)
+
+
+# ───────────────────────── Fed-GDR ─────────────────────────
+
+GDR_LABEL_NAMES = [
+    'no diabetic retinopathy',
+    'mild non-proliferative diabetic retinopathy',
+    'moderate non-proliferative diabetic retinopathy',
+    'severe non-proliferative diabetic retinopathy',
+    'proliferative diabetic retinopathy',
+]
+
+# 6 clients used in experiments (from the 8 available datasets)
+GDR_CLIENT_DATASETS = ['APTOS', 'DEEPDR', 'FGADR', 'IDRID', 'MESSIDOR', 'RLDR']
+
+GDR_TRAIN_TRANSFORM = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.RandomHorizontalFlip(),
+    transforms.RandomVerticalFlip(),
+    transforms.RandomRotation(15),
+    transforms.ColorJitter(brightness=0.1, contrast=0.1),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=_CLIP_MEAN, std=_CLIP_STD),
+])
+
+GDR_TEST_TRANSFORM = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=_CLIP_MEAN, std=_CLIP_STD),
+])
+
+
+class FedGDRDataset(Dataset):
+    """Dataset for FedGDR loaded from split txt files.
+
+    Each line in the split file: relative_path label_id
+    e.g. "APTOS/nodr/08ee569d4721.png 0"
+    """
+    def __init__(self, img_paths, labels, transform=None):
+        self.img_paths = img_paths
+        self.labels = labels
+        self.transform = transform
+
+    def __len__(self):
+        return len(self.labels)
+
+    def __getitem__(self, idx):
+        image = Image.open(self.img_paths[idx]).convert('RGB')
+        if self.transform is not None:
+            image = self.transform(image)
+        return image, self.labels[idx]
+
+
+def _load_gdr_split(root_dir, dataset_name, split='train'):
+    """Load image paths and labels from a GDR split file."""
+    split_file = root_dir + f'splits/{dataset_name}_{split}.txt'
+    img_paths = []
+    labels = []
+    with open(split_file, 'r') as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            parts = line.rsplit(' ', 1)
+            rel_path = parts[0]
+            label = int(parts[1])
+            img_paths.append(root_dir + rel_path)
+            labels.append(label)
+    return img_paths, labels
+
+
+def fed_gdr(args):
+    """Load Fed-GDR dataset with 6 clients.
+
+    Each client corresponds to one fundus dataset:
+    0: APTOS, 1: DEEPDR, 2: FGADR, 3: IDRID, 4: MESSIDOR, 5: RLDR
+
+    Data split for each client:
+    - Original: 80% train (train.txt), 20% test (crossval.txt)
+    - Modified: From the 80% train, we split into:
+        - 70% final train (87.5% of original train)
+        - 10% validation (12.5% of original train)
+        - 20% test (unchanged, from crossval.txt)
+
+    For Leave-One-Out evaluation:
+    - Set args.unseen_client to specify which client is unseen (0-5)
+    - Unseen client's data is not used for training
+    - Unseen client's ALL data (train+test) is used for generalization test
+    """
+    root_dir = args.root_dir + 'FedGDR/FundusDG_mini/'
+
+    n_clients = 6
+    args.n_clients = n_clients
+    args.num_classes = 5
+
+    unseen_client = getattr(args, 'unseen_client', -1)
+
+    trd, vad, ted = [], [], []
+    unseen_data = None
+
+    for cid, ds_name in enumerate(GDR_CLIENT_DATASETS):
+        train_paths, train_labels = _load_gdr_split(root_dir, ds_name, 'train')
+        test_paths, test_labels = _load_gdr_split(root_dir, ds_name, 'crossval')
+
+        if cid == unseen_client:
+            all_paths = train_paths + test_paths
+            all_labels = train_labels + test_labels
+            unseen_ds = FedGDRDataset(all_paths, all_labels, transform=GDR_TEST_TRANSFORM)
+            unseen_data = torch.utils.data.DataLoader(
+                unseen_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True)
+            trd.append(None)
+            vad.append(None)
+            ted.append(None)
+        else:
+            n_tr = len(train_paths)
+            idx = np.arange(n_tr)
+            np.random.seed(args.seed)
+            np.random.shuffle(idx)
+
+            val_size = max(1, int(n_tr * 0.125))
+            tr_idx = idx[val_size:]
+            va_idx = idx[:val_size]
+
+            tr_paths = [train_paths[i] for i in tr_idx]
+            tr_labels = [train_labels[i] for i in tr_idx]
+            va_paths = [train_paths[i] for i in va_idx]
+            va_labels = [train_labels[i] for i in va_idx]
+
+            train_ds = FedGDRDataset(tr_paths, tr_labels, transform=GDR_TRAIN_TRANSFORM)
+            val_ds = FedGDRDataset(va_paths, va_labels, transform=GDR_TEST_TRANSFORM)
+            test_ds = FedGDRDataset(test_paths, test_labels, transform=GDR_TEST_TRANSFORM)
+
+            trd.append(torch.utils.data.DataLoader(
+                train_ds, batch_size=args.batch, shuffle=True, num_workers=4, pin_memory=True))
+            vad.append(torch.utils.data.DataLoader(
+                val_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True))
+            ted.append(torch.utils.data.DataLoader(
+                test_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True))
+
+    args.unseen_data = unseen_data
+
+    return trd, vad, ted
+
+
+def fed_gdr_w(args):
+    root_dir = args.root_dir + 'FedGDR/FundusDG_mini/'
+    args.num_classes = 5
+    all_paths, all_labels = [], []
+    for ds_name in GDR_CLIENT_DATASETS:
+        paths, labels = _load_gdr_split(root_dir, ds_name, 'train')
+        all_paths.extend(paths)
+        all_labels.extend(labels)
+    return FedGDRDataset(all_paths, all_labels, transform=GDR_TRAIN_TRANSFORM)
