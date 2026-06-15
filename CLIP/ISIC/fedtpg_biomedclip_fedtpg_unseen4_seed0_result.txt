@@ -1,0 +1,15 @@
+Fed-ISIC2019 Leave-One-Out Experiment Result
+================================================================================
+Algorithm: fedtpg
+Model: biomedclip_fedtpg
+Unseen Client: 4
+Seed: 0
+Best Epoch: 79
+
+Metrics:
+--------------------------------------------------------------------------------
+A_G (Global):        0.3555
+A_P (Personalized):  0.3555
+A_U (Unseen):        0.3861
+O (Overall):         0.3657
+================================================================================

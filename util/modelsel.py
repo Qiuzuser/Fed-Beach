@@ -11,7 +11,7 @@ def modelsel(args, device):
         server_model = lenet5v().to(device)
     elif 'pamap' in args.dataset:
         server_model = PamapModel().to(device)
-    elif args.dataset in ['fed_isic2019', 'fed_gdr']:
+    elif args.dataset in ['fed_isic2019', 'fed_gdr', 'fed_camelyon17']:
         label_names = getattr(args, 'label_names', None)
         model_name = getattr(args, 'model', 'resnet50')
         if model_name == 'biomedclip':

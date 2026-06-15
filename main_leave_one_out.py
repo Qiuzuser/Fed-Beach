@@ -15,7 +15,7 @@ import copy
 
 from alg import algs
 from util.evalandprint import evalandprint, load_resume
-from datautil.prepare_data import get_data, ISIC_LABEL_NAMES, GDR_LABEL_NAMES
+from datautil.prepare_data import get_data, ISIC_LABEL_NAMES, GDR_LABEL_NAMES, CAMELYON_LABEL_NAMES
 
 
 def parse_args():
@@ -236,6 +236,10 @@ def main():
         args.n_clients = 6
         args.num_classes = 5
         args.label_names = GDR_LABEL_NAMES
+    elif args.dataset == 'fed_camelyon17':
+        args.n_clients = 5
+        args.num_classes = 2
+        args.label_names = CAMELYON_LABEL_NAMES
 
     # Set random seed
     torch.manual_seed(args.seed)
@@ -262,7 +266,7 @@ def main():
     if args.unseen_client_id >= 0:
         unseen_ids = [args.unseen_client_id]
     else:
-        unseen_ids = list(range(6))
+        unseen_ids = list(range(args.n_clients))
     all_results = []
     for unseen_client_id in unseen_ids:
         exp_args = copy.deepcopy(args)

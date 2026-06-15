@@ -1,0 +1,15 @@
+Fed-ISIC2019 Leave-One-Out Experiment Result
+================================================================================
+Algorithm: fedsalora
+Model: biomedclip_lora
+Unseen Client: 2
+Seed: 0
+Best Epoch: 189
+
+Metrics:
+--------------------------------------------------------------------------------
+A_G (Global):        0.3525
+A_P (Personalized):  0.6061
+A_U (Unseen):        0.3032
+O (Overall):         0.4206
+================================================================================

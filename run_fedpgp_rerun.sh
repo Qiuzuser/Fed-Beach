@@ -1,105 +1,63 @@
-#!/usr/bin/env bash
-# Re-run FedPGP with fixed server model (U,V zeroed after each communication).
-# Uses GPU 0 for ISIC and GPU 7 for GDR in parallel.
+#!/bin/bash
+set -e
+cd /public/qky/fed/PersonalizedFL
 
-set -euo pipefail
-cd "$(dirname "$0")"
+PYTHON=/root/miniconda3/envs/qkyfedllm/bin/python
+SEED=0
+ITERS=300
+PATIENCE=20
+WK_ITERS=1
 
-CONDA_ENV="qkyfedllm"
-RUN_PY="conda run -n $CONDA_ENV python"
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
 
-ISIC_DATASET="fed_isic2019"
-ISIC_SAVE="./CLIP/ISIC"
-ISIC_LOG="./CLIP/logs_fedpgp_rerun"
+run_exp() {
+    local gpu=$1 dataset=$2 save_path=$3 alg=$4 model=$5 unseen=$6
+    shift 6
+    local extra_args="$@"
+    local log_dir="${save_path}logs"
+    mkdir -p "$log_dir"
+    local logfile="${log_dir}/${alg}_unseen${unseen}.log"
 
-GDR_DATASET="fed_idrid"
-GDR_SAVE="./CLIP/GDR"
-GDR_LOG="./CLIP/logs_fedpgp_rerun"
-
-mkdir -p "$ISIC_LOG" "$GDR_LOG"
-
-LOG_MASTER="$ISIC_LOG/_master_fedpgp_rerun.log"
-
-log() { echo "[$(date '+%T')] $*" | tee -a "$LOG_MASTER"; }
-
-run_fold() {
-    local GPU=$1 DATASET=$2 SAVE=$3 LOG=$4 UNSEEN=$5
-    local TAG="fedpgp_${DATASET}_unseen${UNSEEN}"
-    local LOGFILE="${LOG}/fedpgp_unseen${UNSEEN}.log"
-    local RESULT="${SAVE}/fedpgp_biomedclip_fedpgp_unseen${UNSEEN}_seed0_result.txt"
-
-    if [ -f "$RESULT" ]; then
-        log "[GPU $GPU] SKIP $TAG (result exists)"
-        return 0
-    fi
-
-    log "[GPU $GPU] START  $TAG"
-    CUDA_VISIBLE_DEVICES=$GPU HF_HUB_OFFLINE=1 \
-        $RUN_PY main_leave_one_out.py \
-            --dataset "$DATASET" \
-            --save_path "$SAVE" \
-            --alg fedpgp \
-            --model biomedclip_fedpgp \
-            --unseen_client "$UNSEEN" \
-            --iters 300 \
-            --wk_iters 1 \
-            --batch 32 \
-            --lr 1e-3 \
-            --n_ctx 16 \
-            --bottleneck 4 \
-            --fedpgp_mu 1.0 \
-            --fedpgp_temp 0.5 \
-            --patience 30 \
-            --save_weights \
-            --plot_loss \
-            --seed 0 \
-            > "$LOGFILE" 2>&1
-
-    if [ -f "$RESULT" ]; then
-        METRICS=$(python3 -c "
-import re, sys
-txt = open('$RESULT').read()
-ag = re.search(r'A_G.*?:\s*([\d.]+)', txt)
-ap = re.search(r'A_P.*?:\s*([\d.]+)', txt)
-au = re.search(r'A_U.*?:\s*([\d.]+)', txt)
-ov = re.search(r'O.*?:\s*([\d.]+)', txt)
-print(f'A_G={ag.group(1) if ag else \"?\"} A_P={ap.group(1) if ap else \"?\"} A_U={au.group(1) if au else \"?\"} O={ov.group(1) if ov else \"?\"}')
-" 2>/dev/null || echo "see $RESULT")
-        log "[GPU $GPU] DONE   $TAG  $METRICS"
-    else
-        log "[GPU $GPU] FAILED $TAG  (no result file)"
-    fi
+    echo "[GPU $gpu] Starting $alg $dataset unseen=$unseen"
+    CUDA_VISIBLE_DEVICES=$gpu $PYTHON -u main_leave_one_out.py \
+        --dataset $dataset --root_dir /public/qky/datasets/ \
+        --save_path $save_path --seed $SEED --device cuda \
+        --iters $ITERS --wk_iters $WK_ITERS \
+        --patience $PATIENCE --resume \
+        --alg $alg --model $model \
+        --unseen_client_id $unseen \
+        $extra_args > "$logfile" 2>&1
+    echo "[GPU $gpu] Done $alg $dataset unseen=$unseen"
 }
 
-# ISIC on GPU 0
-run_isic() {
-    for UNSEEN in 0 1 2 3 4 5; do
-        run_fold 0 "$ISIC_DATASET" "$ISIC_SAVE" "$ISIC_LOG" "$UNSEEN"
+# GPU 0: FedPGP on ISIC (6 folds)
+gpu0() {
+    for unseen in 0 1 2 3 4 5; do
+        run_exp 0 fed_isic2019 ./CLIP/ISIC/ fedpgp biomedclip_fedpgp $unseen --lr 1e-3 --batch 32 --n_ctx 16
     done
-    log "=== ISIC FedPGP complete ==="
 }
 
-# GDR on GPU 7
-run_gdr() {
-    for UNSEEN in 0 1 2 3 4 5; do
-        run_fold 7 "$GDR_DATASET" "$GDR_SAVE" "$GDR_LOG" "$UNSEEN"
+# GPU 1: FedPGP on GDR (6 folds)
+gpu1() {
+    for unseen in 0 1 2 3 4 5; do
+        run_exp 1 fed_gdr ./CLIP/GDR/ fedpgp biomedclip_fedpgp $unseen --lr 1e-3 --batch 32 --n_ctx 16
     done
-    log "=== GDR FedPGP complete ==="
 }
 
-log "===== FedPGP re-run (fix: server U,V zeroed) ====="
-log "GPU 0 → ISIC  |  GPU 7 → GDR"
+echo "=========================================="
+echo "FedPGP Re-run: 2 datasets × 6 folds = 12 experiments"
+echo "  iters=$ITERS  wk_iters=$WK_ITERS  patience=$PATIENCE"
+echo "  GPU 0: ISIC, GPU 1: GDR"
+echo "=========================================="
 
-run_isic &
-PID_ISIC=$!
-run_gdr &
-PID_GDR=$!
+gpu0 &
+gpu1 &
+wait
 
-wait $PID_ISIC $PID_GDR
-
-# Refresh tables after both finish
-log "Refreshing result tables..."
-conda run -n $CONDA_ENV python update_results_table.py --dataset isic 2>/dev/null || true
-conda run -n $CONDA_ENV python update_results_table.py --dataset gdr  2>/dev/null || true
-
-log "===== All FedPGP re-runs done ====="
+echo "All FedPGP experiments completed!"
+$PYTHON tools/aggregate_results.py --save_dir ./CLIP/ISIC/ --md_out results_isic.md --html_out results_isic.html
+$PYTHON tools/aggregate_results.py --save_dir ./CLIP/GDR/ --md_out results_gdr.md --html_out results_gdr.html
+$PYTHON tools/plot_curves.py --all --save_dir ./CLIP/ISIC/
+$PYTHON tools/plot_curves.py --all --save_dir ./CLIP/GDR/
+echo "Results and curves updated."
