@@ -1,0 +1,198 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: 9eb0c63e-4cfa-4a5e-8901-568917c5714c)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+Retrying in 1s [Retry 1/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: 75212729-1934-4f2e-8146-7545e0243f77)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+Retrying in 2s [Retry 2/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: d6536444-9848-411e-9ae0-c4ffd22f87ed)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+Retrying in 4s [Retry 3/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: f0971b26-825b-4e05-b5d8-67fc32560e48)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+Retrying in 8s [Retry 4/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: a4403121-3e7d-4bb2-83fc-37eadc037064)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+Retrying in 8s [Retry 5/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: 2c5f9a3e-1fdf-4706-971d-3f41bec4f758)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: 8b4fdb43-6386-47a3-b270-ed263c5c4e3f)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+Retrying in 1s [Retry 1/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: 2214d3bf-242a-4428-bb4b-e89471d02f9a)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+Retrying in 2s [Retry 2/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: 732cac5f-a232-4edf-aa6b-da59c140c026)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+Retrying in 4s [Retry 3/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: 0f774952-8036-409d-9500-97a6387783e3)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+Retrying in 8s [Retry 4/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: 75e7237d-9cc3-4384-9bbd-1e8966f596ce)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+Retrying in 8s [Retry 5/5].
+'(MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: 6f7e0690-6cb1-4532-8852-c5096c94aee3)')' thrown while requesting HEAD https://hf-mirror.com/microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json
+Traceback (most recent call last):
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connection.py", line 204, in _new_conn
+    sock = connection.create_connection(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connectionpool.py", line 773, in urlopen
+    self._prepare_proxy(conn)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connectionpool.py", line 1042, in _prepare_proxy
+    conn.connect()
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connection.py", line 759, in connect
+    self.sock = sock = self._new_conn()
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connection.py", line 219, in _new_conn
+    raise NewConnectionError(
+urllib3.exceptions.NewConnectionError: HTTPSConnection(host='127.0.0.1', port=35993): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+urllib3.exceptions.ProxyError: ('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='127.0.0.1', port=35993): Failed to establish a new connection: [Errno 111] Connection refused"))
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/requests/adapters.py", line 644, in send
+    resp = conn.urlopen(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/util/retry.py", line 519, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='hf-mirror.com', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='127.0.0.1', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/share/public/qky/code/Fed-Beach/network/llava_med.py", line 84, in __init__
+    hf_model = LlavaForConditionalGeneration.from_pretrained(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/transformers/modeling_utils.py", line 277, in _wrapper
+    return func(*args, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/transformers/modeling_utils.py", line 4734, in from_pretrained
+    resolved_config_file = cached_file(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/transformers/utils/hub.py", line 322, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/transformers/utils/hub.py", line 567, in cached_files
+    raise e
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/transformers/utils/hub.py", line 479, in cached_files
+    hf_hub_download(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 1014, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 1077, in _hf_hub_download_to_cache_dir
+    (url_to_download, etag, commit_hash, expected_size, xet_file_data, head_call_error) = _get_metadata_or_catch_error(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 1550, in _get_metadata_or_catch_error
+    metadata = get_hf_file_metadata(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 1467, in get_hf_file_metadata
+    r = _request_wrapper(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 283, in _request_wrapper
+    response = _request_wrapper(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 306, in _request_wrapper
+    response = http_backoff(method=method, url=url, **params)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/utils/_http.py", line 326, in http_backoff
+    raise err
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/utils/_http.py", line 307, in http_backoff
+    response = session.request(method=method, url=url, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/requests/sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/requests/sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/utils/_http.py", line 96, in send
+    return super().send(request, *args, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/requests/adapters.py", line 671, in send
+    raise ProxyError(e, request=request)
+requests.exceptions.ProxyError: (MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: 2c5f9a3e-1fdf-4706-971d-3f41bec4f758)')
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connection.py", line 204, in _new_conn
+    sock = connection.create_connection(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connectionpool.py", line 773, in urlopen
+    self._prepare_proxy(conn)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connectionpool.py", line 1042, in _prepare_proxy
+    conn.connect()
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connection.py", line 759, in connect
+    self.sock = sock = self._new_conn()
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connection.py", line 219, in _new_conn
+    raise NewConnectionError(
+urllib3.exceptions.NewConnectionError: HTTPSConnection(host='127.0.0.1', port=35993): Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+urllib3.exceptions.ProxyError: ('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='127.0.0.1', port=35993): Failed to establish a new connection: [Errno 111] Connection refused"))
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/requests/adapters.py", line 644, in send
+    resp = conn.urlopen(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/urllib3/util/retry.py", line 519, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='hf-mirror.com', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='127.0.0.1', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/share/public/qky/code/Fed-Beach/main_vlm.py", line 299, in <module>
+    main()
+  File "/share/public/qky/code/Fed-Beach/main_vlm.py", line 118, in main
+    algclass = AlgClass(args)
+  File "/share/public/qky/code/Fed-Beach/alg/fedsalora_vlm.py", line 20, in __init__
+    super().__init__(args)
+  File "/share/public/qky/code/Fed-Beach/alg/base_vlm.py", line 48, in __init__
+    m = build_llava_med(args, device=f'cuda:{gpu_id}')
+  File "/share/public/qky/code/Fed-Beach/network/llava_med.py", line 369, in build_llava_med
+    model = LLaVAMedModel(
+  File "/share/public/qky/code/Fed-Beach/network/llava_med.py", line 92, in __init__
+    hf_model = LlavaNextForConditionalGeneration.from_pretrained(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/transformers/modeling_utils.py", line 277, in _wrapper
+    return func(*args, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/transformers/modeling_utils.py", line 4734, in from_pretrained
+    resolved_config_file = cached_file(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/transformers/utils/hub.py", line 322, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/transformers/utils/hub.py", line 567, in cached_files
+    raise e
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/transformers/utils/hub.py", line 479, in cached_files
+    hf_hub_download(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 1014, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 1077, in _hf_hub_download_to_cache_dir
+    (url_to_download, etag, commit_hash, expected_size, xet_file_data, head_call_error) = _get_metadata_or_catch_error(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 1550, in _get_metadata_or_catch_error
+    metadata = get_hf_file_metadata(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 1467, in get_hf_file_metadata
+    r = _request_wrapper(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 283, in _request_wrapper
+    response = _request_wrapper(
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/file_download.py", line 306, in _request_wrapper
+    response = http_backoff(method=method, url=url, **params)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/utils/_http.py", line 326, in http_backoff
+    raise err
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/utils/_http.py", line 307, in http_backoff
+    response = session.request(method=method, url=url, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/requests/sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/requests/sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/huggingface_hub/utils/_http.py", line 96, in send
+    return super().send(request, *args, **kwargs)
+  File "/share/home/uh100-1/apps/miniconda3/envs/dual/lib/python3.9/site-packages/requests/adapters.py", line 671, in send
+    raise ProxyError(e, request=request)
+requests.exceptions.ProxyError: (MaxRetryError('HTTPSConnectionPool(host=\'hf-mirror.com\', port=443): Max retries exceeded with url: /microsoft/llava-med-v1.5-mistral-7b/resolve/main/config.json (Caused by ProxyError(\'Unable to connect to proxy\', NewConnectionError("HTTPSConnection(host=\'127.0.0.1\', port=35993): Failed to establish a new connection: [Errno 111] Connection refused")))'), '(Request ID: 6f7e0690-6cb1-4532-8852-c5096c94aee3)')

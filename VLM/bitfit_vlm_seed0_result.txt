@@ -1,0 +1,14 @@
+Fed-SLAKE VLM Experiment Result
+============================================================
+Algorithm : bitfit_vlm
+Model     : /share/public/qky/VLM/models/llava-med-v1.5-mistral-7b
+BitFit    : connector (all) + LLM biases
+wk_iters  : 30
+iters     : 100
+Seed      : 0
+Best round: 59
+
+A_G (global SLAKE test):   0.7866
+A_P (personalized SLAKE):  0.7866
+A_U (unseen VQA-RAD):      0.3592
+O   (overall):             0.6441

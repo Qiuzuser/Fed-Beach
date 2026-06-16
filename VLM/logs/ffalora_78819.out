@@ -1,0 +1,963 @@
+Job started: Sun Jun 14 07:03:42 PM CST 2026
+Node: g03
+GPUs: NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+======================================================================
+Algorithm : ffalora_vlm
+Model     : /share/public/qky/VLM/models/llava-med-v1.5-mistral-7b
+Rounds    : 100   LR: 0.0002
+LoRA r/α  : 8 / 16.0
+Save path : ./VLM/ffalora_vlm_r8_seed0.pth
+======================================================================
+
+Loading data…
+VQA-RAD unseen loader: 2244 samples
+  C0 (Chest X-Ray): train=1423 val=338 test=361
+  C1 (Abdomen CT): train=1263 val=247 test=287
+  C2 (Neuro MRI): train=855 val=184 test=193
+  C3 (Chest CT): train=505 val=97 test=59
+  C4 (Abdomen-Pelvic): train=465 val=91 test=73
+  C5 (Head-Neck CT): train=377 val=96 test=79
+
+Initialising ffalora_vlm…
+[VLM] Loading model replica 0 …
+[VLM] Loading model replica 1 …
+[VLM] Loading model replica 2 …
+[VLM] Loading model replica 3 …
+[VLM] 4 model replica(s) loaded.
+[VLM] Trainable: 22.29M / 7569.63M (0.29%)
+[resume] no checkpoint found, starting fresh
+
+Starting training (rounds 0 → 100)…
+
+─── Round 1/100 ───
+  C0 (GPU0) loss: 1.7515
+  C1 (GPU1) loss: 1.4403
+  C2 (GPU2) loss: 1.1973
+  C3 (GPU3) loss: 1.1358
+  C4 (GPU0) loss: 1.4636
+  C5 (GPU1) loss: 1.8861
+
+─── Round 2/100 ───
+  C0 (GPU0) loss: 0.7266
+  C1 (GPU1) loss: 0.7005
+  C2 (GPU2) loss: 0.6690
+  C3 (GPU3) loss: 0.5565
+  C4 (GPU0) loss: 0.5696
+  C5 (GPU1) loss: 0.7730
+
+─── Round 3/100 ───
+  C0 (GPU0) loss: 0.5229
+  C1 (GPU1) loss: 0.6336
+  C2 (GPU2) loss: 0.5725
+  C3 (GPU3) loss: 0.5381
+  C4 (GPU0) loss: 0.4989
+  C5 (GPU1) loss: 0.5476
+
+─── Round 4/100 ───
+  C0 (GPU0) loss: 0.4230
+  C1 (GPU1) loss: 0.5478
+  C2 (GPU2) loss: 0.3677
+  C3 (GPU3) loss: 0.3279
+  C4 (GPU0) loss: 0.7846
+  C5 (GPU1) loss: 0.6571
+
+─── Round 5/100 ───
+  C0 (GPU0) loss: 0.5542
+  C1 (GPU1) loss: 0.6308
+  C2 (GPU2) loss: 0.5591
+  C3 (GPU3) loss: 0.4387
+  C4 (GPU0) loss: 0.3958
+  C5 (GPU1) loss: 0.5031
+
+─── Round 6/100 ───
+  C0 (GPU0) loss: 0.4926
+  C1 (GPU1) loss: 0.5051
+  C2 (GPU2) loss: 0.5534
+  C3 (GPU3) loss: 0.3960
+  C4 (GPU0) loss: 0.4116
+  C5 (GPU1) loss: 0.5562
+
+─── Round 7/100 ───
+  C0 (GPU0) loss: 0.4580
+  C1 (GPU1) loss: 0.4216
+  C2 (GPU2) loss: 0.4313
+  C3 (GPU3) loss: 0.4604
+  C4 (GPU0) loss: 0.3952
+  C5 (GPU1) loss: 0.4876
+
+─── Round 8/100 ───
+  C0 (GPU0) loss: 0.4501
+  C1 (GPU1) loss: 0.4981
+  C2 (GPU2) loss: 0.4738
+  C3 (GPU3) loss: 0.3891
+  C4 (GPU0) loss: 0.3497
+  C5 (GPU1) loss: 0.3704
+
+─── Round 9/100 ───
+  C0 (GPU0) loss: 0.4063
+  C1 (GPU1) loss: 0.4151
+  C2 (GPU2) loss: 0.3683
+  C3 (GPU3) loss: 0.2608
+  C4 (GPU0) loss: 0.3360
+  C5 (GPU1) loss: 0.3644
+
+─── Round 10/100 ───
+  C0 (GPU0) loss: 0.4822
+  C1 (GPU1) loss: 0.3708
+  C2 (GPU2) loss: 0.5259
+  C3 (GPU3) loss: 0.1593
+  C4 (GPU0) loss: 0.4232
+  C5 (GPU1) loss: 0.5115
+
+[Eval @ round 10]
+ C00 | Val Loss: 0.2969 | Val Acc: 0.7000
+ C01 | Val Loss: 0.1464 | Val Acc: 0.8167
+ C02 | Val Loss: 0.3315 | Val Acc: 0.7333
+ C03 | Val Loss: 0.1644 | Val Acc: 0.8667
+ C04 | Val Loss: 0.3238 | Val Acc: 0.6667
+ C05 | Val Loss: 0.3700 | Val Acc: 0.7167
+ A_G (server on SLAKE test): 0.6596
+ A_P (per-client avg): 0.6596
+ A_U (server on VQA-RAD): 0.3703
+ O_bar: 0.5632
+ Saved best checkpoint → ./VLM/ffalora_vlm_r8_seed0.pth
+
+─── Round 11/100 ───
+  C0 (GPU0) loss: 0.3508
+  C1 (GPU1) loss: 0.4845
+  C2 (GPU2) loss: 0.3955
+  C3 (GPU3) loss: 0.3334
+  C4 (GPU0) loss: 0.3683
+  C5 (GPU1) loss: 0.2963
+
+─── Round 12/100 ───
+  C0 (GPU0) loss: 0.2507
+  C1 (GPU1) loss: 0.3067
+  C2 (GPU2) loss: 0.2902
+  C3 (GPU3) loss: 0.3170
+  C4 (GPU0) loss: 0.3804
+  C5 (GPU1) loss: 0.3808
+
+─── Round 13/100 ───
+  C0 (GPU0) loss: 0.2280
+  C1 (GPU1) loss: 1.0026
+  C2 (GPU2) loss: 0.3590
+  C3 (GPU3) loss: 0.3010
+  C4 (GPU0) loss: 0.3176
+  C5 (GPU1) loss: 0.4526
+
+─── Round 14/100 ───
+  C0 (GPU0) loss: 0.3503
+  C1 (GPU1) loss: 0.2314
+  C2 (GPU2) loss: 0.3608
+  C3 (GPU3) loss: 0.2168
+  C4 (GPU0) loss: 0.4039
+  C5 (GPU1) loss: 0.2393
+
+─── Round 15/100 ───
+  C0 (GPU0) loss: 0.3221
+  C1 (GPU1) loss: 0.4374
+  C2 (GPU2) loss: 0.3613
+  C3 (GPU3) loss: 0.2010
+  C4 (GPU0) loss: 0.3095
+  C5 (GPU1) loss: 0.2877
+
+─── Round 16/100 ───
+  C0 (GPU0) loss: 0.5469
+  C1 (GPU1) loss: 0.4508
+  C2 (GPU2) loss: 0.2340
+  C3 (GPU3) loss: 0.2570
+  C4 (GPU0) loss: 0.3394
+  C5 (GPU1) loss: 0.2388
+
+─── Round 17/100 ───
+  C0 (GPU0) loss: 0.3649
+  C1 (GPU1) loss: 0.3473
+  C2 (GPU2) loss: 0.4370
+  C3 (GPU3) loss: 0.2764
+  C4 (GPU0) loss: 0.2592
+  C5 (GPU1) loss: 0.0854
+
+─── Round 18/100 ───
+  C0 (GPU0) loss: 0.3096
+  C1 (GPU1) loss: 0.3478
+  C2 (GPU2) loss: 0.3734
+  C3 (GPU3) loss: 0.2298
+  C4 (GPU0) loss: 0.2773
+  C5 (GPU1) loss: 0.1872
+
+─── Round 19/100 ───
+  C0 (GPU0) loss: 0.2855
+  C1 (GPU1) loss: 0.3417
+  C2 (GPU2) loss: 0.2822
+  C3 (GPU3) loss: 0.2934
+  C4 (GPU0) loss: 0.3090
+  C5 (GPU1) loss: 0.1961
+
+─── Round 20/100 ───
+  C0 (GPU0) loss: 0.2328
+  C1 (GPU1) loss: 0.4178
+  C2 (GPU2) loss: 0.4919
+  C3 (GPU3) loss: 0.2045
+  C4 (GPU0) loss: 0.2605
+  C5 (GPU1) loss: 0.2958
+
+[Eval @ round 20]
+ C00 | Val Loss: 0.1928 | Val Acc: 0.7167
+ C01 | Val Loss: 0.1012 | Val Acc: 0.9000
+ C02 | Val Loss: 0.2307 | Val Acc: 0.7333
+ C03 | Val Loss: 0.0963 | Val Acc: 0.8833
+ C04 | Val Loss: 0.2070 | Val Acc: 0.8167
+ C05 | Val Loss: 0.3002 | Val Acc: 0.7667
+ A_G (server on SLAKE test): 0.7370
+ A_P (per-client avg): 0.7370
+ A_U (server on VQA-RAD): 0.3850
+ O_bar: 0.6197
+ Saved best checkpoint → ./VLM/ffalora_vlm_r8_seed0.pth
+
+─── Round 21/100 ───
+  C0 (GPU0) loss: 0.2785
+  C1 (GPU1) loss: 0.3482
+  C2 (GPU2) loss: 0.4035
+  C3 (GPU3) loss: 0.1563
+  C4 (GPU0) loss: 0.7605
+  C5 (GPU1) loss: 0.2511
+
+─── Round 22/100 ───
+  C0 (GPU0) loss: 0.3542
+  C1 (GPU1) loss: 0.3645
+  C2 (GPU2) loss: 0.2817
+  C3 (GPU3) loss: 0.1645
+  C4 (GPU0) loss: 0.2270
+  C5 (GPU1) loss: 0.1885
+
+─── Round 23/100 ───
+  C0 (GPU0) loss: 0.2378
+  C1 (GPU1) loss: 0.3333
+  C2 (GPU2) loss: 0.2164
+  C3 (GPU3) loss: 0.1307
+  C4 (GPU0) loss: 0.1480
+  C5 (GPU1) loss: 0.1212
+
+─── Round 24/100 ───
+  C0 (GPU0) loss: 0.3154
+  C1 (GPU1) loss: 0.4499
+  C2 (GPU2) loss: 0.4803
+  C3 (GPU3) loss: 0.1859
+  C4 (GPU0) loss: 0.2837
+  C5 (GPU1) loss: 0.2317
+
+─── Round 25/100 ───
+  C0 (GPU0) loss: 0.2894
+  C1 (GPU1) loss: 0.2518
+  C2 (GPU2) loss: 0.2317
+  C3 (GPU3) loss: 0.1448
+  C4 (GPU0) loss: 0.2976
+  C5 (GPU1) loss: 0.1015
+
+─── Round 26/100 ───
+  C0 (GPU0) loss: 0.2240
+  C1 (GPU1) loss: 0.3468
+  C2 (GPU2) loss: 0.2888
+  C3 (GPU3) loss: 0.2069
+  C4 (GPU0) loss: 0.2134
+  C5 (GPU1) loss: 0.1318
+
+─── Round 27/100 ───
+  C0 (GPU0) loss: 0.3660
+  C1 (GPU1) loss: 0.3031
+  C2 (GPU2) loss: 0.2535
+  C3 (GPU3) loss: 0.2952
+  C4 (GPU0) loss: 0.2141
+  C5 (GPU1) loss: 0.2775
+
+─── Round 28/100 ───
+  C0 (GPU0) loss: 0.2615
+  C1 (GPU1) loss: 0.1665
+  C2 (GPU2) loss: 0.2987
+  C3 (GPU3) loss: 0.2658
+  C4 (GPU0) loss: 0.2970
+  C5 (GPU1) loss: 0.1196
+
+─── Round 29/100 ───
+  C0 (GPU0) loss: 0.3045
+  C1 (GPU1) loss: 0.5113
+  C2 (GPU2) loss: 0.2039
+  C3 (GPU3) loss: 0.2346
+  C4 (GPU0) loss: 0.1866
+  C5 (GPU1) loss: 0.7385
+
+─── Round 30/100 ───
+  C0 (GPU0) loss: 0.2512
+  C1 (GPU1) loss: 0.4056
+  C2 (GPU2) loss: 0.3034
+  C3 (GPU3) loss: 0.1085
+  C4 (GPU0) loss: 0.2119
+  C5 (GPU1) loss: 1.1288
+
+[Eval @ round 30]
+ C00 | Val Loss: 0.1828 | Val Acc: 0.7167
+ C01 | Val Loss: 0.1020 | Val Acc: 0.9000
+ C02 | Val Loss: 0.2182 | Val Acc: 0.7500
+ C03 | Val Loss: 0.0733 | Val Acc: 0.9000
+ C04 | Val Loss: 0.2049 | Val Acc: 0.7833
+ C05 | Val Loss: 0.2151 | Val Acc: 0.8167
+ A_G (server on SLAKE test): 0.7613
+ A_P (per-client avg): 0.7613
+ A_U (server on VQA-RAD): 0.3703
+ O_bar: 0.6310
+ Saved best checkpoint → ./VLM/ffalora_vlm_r8_seed0.pth
+
+─── Round 31/100 ───
+  C0 (GPU0) loss: 0.3252
+  C1 (GPU1) loss: 0.5244
+  C2 (GPU2) loss: 0.2422
+  C3 (GPU3) loss: 0.1328
+  C4 (GPU0) loss: 0.1471
+  C5 (GPU1) loss: 0.2478
+
+─── Round 32/100 ───
+  C0 (GPU0) loss: 0.1535
+  C1 (GPU1) loss: 0.3505
+  C2 (GPU2) loss: 0.3023
+  C3 (GPU3) loss: 0.1575
+  C4 (GPU0) loss: 0.1505
+  C5 (GPU1) loss: 0.2485
+
+─── Round 33/100 ───
+  C0 (GPU0) loss: 0.3305
+  C1 (GPU1) loss: 0.2325
+  C2 (GPU2) loss: 0.3203
+  C3 (GPU3) loss: 0.0864
+  C4 (GPU0) loss: 0.1286
+  C5 (GPU1) loss: 0.0592
+
+─── Round 34/100 ───
+  C0 (GPU0) loss: 0.2809
+  C1 (GPU1) loss: 0.3740
+  C2 (GPU2) loss: 0.1804
+  C3 (GPU3) loss: 0.2776
+  C4 (GPU0) loss: 0.2169
+  C5 (GPU1) loss: 0.0663
+
+─── Round 35/100 ───
+  C0 (GPU0) loss: 0.3240
+  C1 (GPU1) loss: 0.4391
+  C2 (GPU2) loss: 0.2530
+  C3 (GPU3) loss: 0.1614
+  C4 (GPU0) loss: 0.1693
+  C5 (GPU1) loss: 0.0328
+
+─── Round 36/100 ───
+  C0 (GPU0) loss: 0.2325
+  C1 (GPU1) loss: 0.2555
+  C2 (GPU2) loss: 0.2736
+  C3 (GPU3) loss: 0.1755
+  C4 (GPU0) loss: 0.2860
+  C5 (GPU1) loss: 0.1148
+
+─── Round 37/100 ───
+  C0 (GPU0) loss: 0.3470
+  C1 (GPU1) loss: 0.2464
+  C2 (GPU2) loss: 0.2229
+  C3 (GPU3) loss: 0.1253
+  C4 (GPU0) loss: 0.2207
+  C5 (GPU1) loss: 0.0775
+
+─── Round 38/100 ───
+  C0 (GPU0) loss: 0.3316
+  C1 (GPU1) loss: 0.2275
+  C2 (GPU2) loss: 0.3206
+  C3 (GPU3) loss: 0.1658
+  C4 (GPU0) loss: 0.1580
+  C5 (GPU1) loss: 0.0478
+
+─── Round 39/100 ───
+  C0 (GPU0) loss: 0.1369
+  C1 (GPU1) loss: 0.2570
+  C2 (GPU2) loss: 0.2156
+  C3 (GPU3) loss: 0.1410
+  C4 (GPU0) loss: 0.0546
+  C5 (GPU1) loss: 0.1497
+
+─── Round 40/100 ───
+  C0 (GPU0) loss: 0.1635
+  C1 (GPU1) loss: 0.2992
+  C2 (GPU2) loss: 0.1184
+  C3 (GPU3) loss: 0.1306
+  C4 (GPU0) loss: 0.1473
+  C5 (GPU1) loss: 0.0525
+
+[Eval @ round 40]
+ C00 | Val Loss: 0.1706 | Val Acc: 0.7333
+ C01 | Val Loss: 0.0787 | Val Acc: 0.9000
+ C02 | Val Loss: 0.2072 | Val Acc: 0.7333
+ C03 | Val Loss: 0.1256 | Val Acc: 0.8500
+ C04 | Val Loss: 0.2100 | Val Acc: 0.8333
+ C05 | Val Loss: 0.1812 | Val Acc: 0.9000
+ A_G (server on SLAKE test): 0.7651
+ A_P (per-client avg): 0.7651
+ A_U (server on VQA-RAD): 0.3779
+ O_bar: 0.6360
+ Saved best checkpoint → ./VLM/ffalora_vlm_r8_seed0.pth
+
+─── Round 41/100 ───
+  C0 (GPU0) loss: 0.4320
+  C1 (GPU1) loss: 0.1777
+  C2 (GPU2) loss: 0.1713
+  C3 (GPU3) loss: 0.0874
+  C4 (GPU0) loss: 0.1391
+  C5 (GPU1) loss: 0.0803
+
+─── Round 42/100 ───
+  C0 (GPU0) loss: 0.1943
+  C1 (GPU1) loss: 0.2482
+  C2 (GPU2) loss: 0.1765
+  C3 (GPU3) loss: 0.1911
+  C4 (GPU0) loss: 0.2866
+  C5 (GPU1) loss: 0.0577
+
+─── Round 43/100 ───
+  C0 (GPU0) loss: 0.2043
+  C1 (GPU1) loss: 0.1707
+  C2 (GPU2) loss: 0.2623
+  C3 (GPU3) loss: 0.1225
+  C4 (GPU0) loss: 0.0942
+  C5 (GPU1) loss: 0.0490
+
+─── Round 44/100 ───
+  C0 (GPU0) loss: 0.1684
+  C1 (GPU1) loss: 0.3042
+  C2 (GPU2) loss: 0.1504
+  C3 (GPU3) loss: 0.0884
+  C4 (GPU0) loss: 0.2129
+  C5 (GPU1) loss: 0.0877
+
+─── Round 45/100 ───
+  C0 (GPU0) loss: 0.1619
+  C1 (GPU1) loss: 0.3188
+  C2 (GPU2) loss: 0.2068
+  C3 (GPU3) loss: 0.0505
+  C4 (GPU0) loss: 0.0732
+  C5 (GPU1) loss: 0.0018
+
+─── Round 46/100 ───
+  C0 (GPU0) loss: 0.1833
+  C1 (GPU1) loss: 0.2377
+  C2 (GPU2) loss: 0.1691
+  C3 (GPU3) loss: 0.0732
+  C4 (GPU0) loss: 0.0861
+  C5 (GPU1) loss: 0.0204
+
+─── Round 47/100 ───
+  C0 (GPU0) loss: 0.2457
+  C1 (GPU1) loss: 0.1701
+  C2 (GPU2) loss: 0.2453
+  C3 (GPU3) loss: 0.0969
+  C4 (GPU0) loss: 0.1169
+  C5 (GPU1) loss: 0.2093
+
+─── Round 48/100 ───
+  C0 (GPU0) loss: 0.3634
+  C1 (GPU1) loss: 0.2297
+  C2 (GPU2) loss: 0.1698
+  C3 (GPU3) loss: 0.2236
+  C4 (GPU0) loss: 0.0702
+  C5 (GPU1) loss: 0.0975
+
+─── Round 49/100 ───
+  C0 (GPU0) loss: 0.2263
+  C1 (GPU1) loss: 0.2537
+  C2 (GPU2) loss: 0.1627
+  C3 (GPU3) loss: 0.1268
+  C4 (GPU0) loss: 0.1655
+  C5 (GPU1) loss: 0.0330
+
+─── Round 50/100 ───
+  C0 (GPU0) loss: 0.2815
+  C1 (GPU1) loss: 0.2653
+  C2 (GPU2) loss: 0.1255
+  C3 (GPU3) loss: 0.0713
+  C4 (GPU0) loss: 0.1161
+  C5 (GPU1) loss: 0.0281
+
+[Eval @ round 50]
+ C00 | Val Loss: 0.1714 | Val Acc: 0.7333
+ C01 | Val Loss: 0.0602 | Val Acc: 0.9000
+ C02 | Val Loss: 0.2096 | Val Acc: 0.7500
+ C03 | Val Loss: 0.0759 | Val Acc: 0.9000
+ C04 | Val Loss: 0.2292 | Val Acc: 0.8333
+ C05 | Val Loss: 0.1606 | Val Acc: 0.9000
+ A_G (server on SLAKE test): 0.7630
+ A_P (per-client avg): 0.7630
+ A_U (server on VQA-RAD): 0.3752
+ O_bar: 0.6337
+ Saved best checkpoint → ./VLM/ffalora_vlm_r8_seed0.pth
+
+─── Round 51/100 ───
+  C0 (GPU0) loss: 0.2821
+  C1 (GPU1) loss: 0.1640
+  C2 (GPU2) loss: 0.1850
+  C3 (GPU3) loss: 0.1722
+  C4 (GPU0) loss: 0.1130
+  C5 (GPU1) loss: 0.0189
+
+─── Round 52/100 ───
+  C0 (GPU0) loss: 0.1690
+  C1 (GPU1) loss: 0.2729
+  C2 (GPU2) loss: 0.1348
+  C3 (GPU3) loss: 0.0815
+  C4 (GPU0) loss: 0.0992
+  C5 (GPU1) loss: 0.0322
+
+─── Round 53/100 ───
+  C0 (GPU0) loss: 0.3679
+  C1 (GPU1) loss: 0.1815
+  C2 (GPU2) loss: 0.2422
+  C3 (GPU3) loss: 0.1614
+  C4 (GPU0) loss: 0.0695
+  C5 (GPU1) loss: 0.1151
+
+─── Round 54/100 ───
+  C0 (GPU0) loss: 0.1739
+  C1 (GPU1) loss: 0.1197
+  C2 (GPU2) loss: 0.1704
+  C3 (GPU3) loss: 0.0794
+  C4 (GPU0) loss: 0.1043
+  C5 (GPU1) loss: 0.0565
+
+─── Round 55/100 ───
+  C0 (GPU0) loss: 0.2329
+  C1 (GPU1) loss: 0.2924
+  C2 (GPU2) loss: 0.1561
+  C3 (GPU3) loss: 0.0880
+  C4 (GPU0) loss: 0.0787
+  C5 (GPU1) loss: 0.0184
+
+─── Round 56/100 ───
+  C0 (GPU0) loss: 0.2235
+  C1 (GPU1) loss: 0.2310
+  C2 (GPU2) loss: 0.1845
+  C3 (GPU3) loss: 0.1693
+  C4 (GPU0) loss: 0.0450
+  C5 (GPU1) loss: 0.0746
+
+─── Round 57/100 ───
+  C0 (GPU0) loss: 0.1432
+  C1 (GPU1) loss: 0.1559
+  C2 (GPU2) loss: 0.1816
+  C3 (GPU3) loss: 0.0541
+  C4 (GPU0) loss: 0.0831
+  C5 (GPU1) loss: 0.0018
+
+─── Round 58/100 ───
+  C0 (GPU0) loss: 0.1624
+  C1 (GPU1) loss: 0.2113
+  C2 (GPU2) loss: 0.1508
+  C3 (GPU3) loss: 0.1227
+  C4 (GPU0) loss: 0.0713
+  C5 (GPU1) loss: 0.0883
+
+─── Round 59/100 ───
+  C0 (GPU0) loss: 0.1902
+  C1 (GPU1) loss: 0.2184
+  C2 (GPU2) loss: 0.2461
+  C3 (GPU3) loss: 0.1017
+  C4 (GPU0) loss: 0.1643
+  C5 (GPU1) loss: 0.0018
+
+─── Round 60/100 ───
+  C0 (GPU0) loss: 0.2023
+  C1 (GPU1) loss: 0.2236
+  C2 (GPU2) loss: 0.1307
+  C3 (GPU3) loss: 0.0760
+  C4 (GPU0) loss: 0.0484
+  C5 (GPU1) loss: 0.0320
+
+[Eval @ round 60]
+ C00 | Val Loss: 0.1753 | Val Acc: 0.7500
+ C01 | Val Loss: 0.1097 | Val Acc: 0.8667
+ C02 | Val Loss: 0.1947 | Val Acc: 0.7333
+ C03 | Val Loss: 0.1052 | Val Acc: 0.8667
+ C04 | Val Loss: 0.2585 | Val Acc: 0.8000
+ C05 | Val Loss: 0.1785 | Val Acc: 0.8833
+
+─── Round 61/100 ───
+  C0 (GPU0) loss: 0.1552
+  C1 (GPU1) loss: 0.2429
+  C2 (GPU2) loss: 0.0748
+  C3 (GPU3) loss: 0.0662
+  C4 (GPU0) loss: 0.1290
+  C5 (GPU1) loss: 0.0010
+
+─── Round 62/100 ───
+  C0 (GPU0) loss: 0.2663
+  C1 (GPU1) loss: 0.2070
+  C2 (GPU2) loss: 0.1650
+  C3 (GPU3) loss: 0.1284
+  C4 (GPU0) loss: 0.0761
+  C5 (GPU1) loss: 0.0233
+
+─── Round 63/100 ───
+  C0 (GPU0) loss: 0.2091
+  C1 (GPU1) loss: 0.2047
+  C2 (GPU2) loss: 0.2025
+  C3 (GPU3) loss: 0.1050
+  C4 (GPU0) loss: 0.1348
+  C5 (GPU1) loss: 0.0014
+
+─── Round 64/100 ───
+  C0 (GPU0) loss: 0.4217
+  C1 (GPU1) loss: 0.4189
+  C2 (GPU2) loss: 0.1848
+  C3 (GPU3) loss: 0.1051
+  C4 (GPU0) loss: 0.0573
+  C5 (GPU1) loss: 0.0169
+
+─── Round 65/100 ───
+  C0 (GPU0) loss: 0.2598
+  C1 (GPU1) loss: 0.0815
+  C2 (GPU2) loss: 0.1801
+  C3 (GPU3) loss: 0.1843
+  C4 (GPU0) loss: 0.0777
+  C5 (GPU1) loss: 0.0008
+
+─── Round 66/100 ───
+  C0 (GPU0) loss: 0.2211
+  C1 (GPU1) loss: 0.2899
+  C2 (GPU2) loss: 0.1487
+  C3 (GPU3) loss: 0.1011
+  C4 (GPU0) loss: 0.0561
+  C5 (GPU1) loss: 0.0008
+
+─── Round 67/100 ───
+  C0 (GPU0) loss: 0.1515
+  C1 (GPU1) loss: 0.1192
+  C2 (GPU2) loss: 0.0573
+  C3 (GPU3) loss: 0.0152
+  C4 (GPU0) loss: 0.0533
+  C5 (GPU1) loss: 0.0092
+
+─── Round 68/100 ───
+  C0 (GPU0) loss: 0.2991
+  C1 (GPU1) loss: 0.1908
+  C2 (GPU2) loss: 0.1152
+  C3 (GPU3) loss: 0.0741
+  C4 (GPU0) loss: 0.0315
+  C5 (GPU1) loss: 0.0248
+
+─── Round 69/100 ───
+  C0 (GPU0) loss: 0.2246
+  C1 (GPU1) loss: 0.1330
+  C2 (GPU2) loss: 0.0814
+  C3 (GPU3) loss: 0.0915
+  C4 (GPU0) loss: 0.0976
+  C5 (GPU1) loss: 0.0017
+
+─── Round 70/100 ───
+  C0 (GPU0) loss: 0.2321
+  C1 (GPU1) loss: 0.2270
+  C2 (GPU2) loss: 0.1695
+  C3 (GPU3) loss: 0.0585
+  C4 (GPU0) loss: 0.0594
+  C5 (GPU1) loss: 0.0071
+
+[Eval @ round 70]
+ C00 | Val Loss: 0.1377 | Val Acc: 0.7333
+ C01 | Val Loss: 0.0415 | Val Acc: 0.9667
+ C02 | Val Loss: 0.1958 | Val Acc: 0.7333
+ C03 | Val Loss: 0.1010 | Val Acc: 0.9000
+ C04 | Val Loss: 0.2527 | Val Acc: 0.8500
+ C05 | Val Loss: 0.2123 | Val Acc: 0.8500
+ A_G (server on SLAKE test): 0.7968
+ A_P (per-client avg): 0.7968
+ A_U (server on VQA-RAD): 0.3899
+ O_bar: 0.6612
+ Saved best checkpoint → ./VLM/ffalora_vlm_r8_seed0.pth
+
+─── Round 71/100 ───
+  C0 (GPU0) loss: 0.2192
+  C1 (GPU1) loss: 0.2000
+  C2 (GPU2) loss: 0.2452
+  C3 (GPU3) loss: 0.0544
+  C4 (GPU0) loss: 0.0862
+  C5 (GPU1) loss: 0.0074
+
+─── Round 72/100 ───
+  C0 (GPU0) loss: 0.2288
+  C1 (GPU1) loss: 0.2528
+  C2 (GPU2) loss: 0.1231
+  C3 (GPU3) loss: 0.1302
+  C4 (GPU0) loss: 0.0427
+  C5 (GPU1) loss: 0.0334
+
+─── Round 73/100 ───
+  C0 (GPU0) loss: 0.3038
+  C1 (GPU1) loss: 0.2285
+  C2 (GPU2) loss: 0.2242
+  C3 (GPU3) loss: 0.0298
+  C4 (GPU0) loss: 0.1546
+  C5 (GPU1) loss: 0.0002
+
+─── Round 74/100 ───
+  C0 (GPU0) loss: 0.1547
+  C1 (GPU1) loss: 0.2067
+  C2 (GPU2) loss: 0.1967
+  C3 (GPU3) loss: 0.0277
+  C4 (GPU0) loss: 0.1362
+  C5 (GPU1) loss: 0.0003
+
+─── Round 75/100 ───
+  C0 (GPU0) loss: 0.1242
+  C1 (GPU1) loss: 0.3479
+  C2 (GPU2) loss: 0.1461
+  C3 (GPU3) loss: 0.0797
+  C4 (GPU0) loss: 0.0879
+  C5 (GPU1) loss: 0.0158
+
+─── Round 76/100 ───
+  C0 (GPU0) loss: 0.0997
+  C1 (GPU1) loss: 0.1451
+  C2 (GPU2) loss: 0.0678
+  C3 (GPU3) loss: 0.0345
+  C4 (GPU0) loss: 0.0253
+  C5 (GPU1) loss: 0.0355
+
+─── Round 77/100 ───
+  C0 (GPU0) loss: 0.1295
+  C1 (GPU1) loss: 0.1650
+  C2 (GPU2) loss: 0.1915
+  C3 (GPU3) loss: 0.0730
+  C4 (GPU0) loss: 0.0398
+  C5 (GPU1) loss: 0.0018
+
+─── Round 78/100 ───
+  C0 (GPU0) loss: 0.0885
+  C1 (GPU1) loss: 0.1409
+  C2 (GPU2) loss: 0.1850
+  C3 (GPU3) loss: 0.0735
+  C4 (GPU0) loss: 0.0640
+  C5 (GPU1) loss: 0.0003
+
+─── Round 79/100 ───
+  C0 (GPU0) loss: 0.1928
+  C1 (GPU1) loss: 0.1904
+  C2 (GPU2) loss: 0.1823
+  C3 (GPU3) loss: 0.0301
+  C4 (GPU0) loss: 0.0667
+  C5 (GPU1) loss: 0.0002
+
+─── Round 80/100 ───
+  C0 (GPU0) loss: 0.1907
+  C1 (GPU1) loss: 0.1646
+  C2 (GPU2) loss: 0.0928
+  C3 (GPU3) loss: 0.1329
+  C4 (GPU0) loss: 0.0455
+  C5 (GPU1) loss: 0.0422
+
+[Eval @ round 80]
+ C00 | Val Loss: 0.1511 | Val Acc: 0.7333
+ C01 | Val Loss: 0.0561 | Val Acc: 0.9333
+ C02 | Val Loss: 0.1777 | Val Acc: 0.7333
+ C03 | Val Loss: 0.0926 | Val Acc: 0.8667
+ C04 | Val Loss: 0.1636 | Val Acc: 0.8500
+ C05 | Val Loss: 0.1506 | Val Acc: 0.9000
+
+─── Round 81/100 ───
+  C0 (GPU0) loss: 0.1958
+  C1 (GPU1) loss: 0.1136
+  C2 (GPU2) loss: 0.0769
+  C3 (GPU3) loss: 0.0220
+  C4 (GPU0) loss: 0.0241
+  C5 (GPU1) loss: 0.0005
+
+─── Round 82/100 ───
+  C0 (GPU0) loss: 0.1672
+  C1 (GPU1) loss: 0.0998
+  C2 (GPU2) loss: 0.1325
+  C3 (GPU3) loss: 0.0228
+  C4 (GPU0) loss: 0.0351
+  C5 (GPU1) loss: 0.0006
+
+─── Round 83/100 ───
+  C0 (GPU0) loss: 0.1573
+  C1 (GPU1) loss: 0.1077
+  C2 (GPU2) loss: 0.1165
+  C3 (GPU3) loss: 0.0094
+  C4 (GPU0) loss: 0.0209
+  C5 (GPU1) loss: 0.0055
+
+─── Round 84/100 ───
+  C0 (GPU0) loss: 0.0809
+  C1 (GPU1) loss: 0.1648
+  C2 (GPU2) loss: 0.0771
+  C3 (GPU3) loss: 0.0012
+  C4 (GPU0) loss: 0.0251
+  C5 (GPU1) loss: 0.0002
+
+─── Round 85/100 ───
+  C0 (GPU0) loss: 0.2795
+  C1 (GPU1) loss: 0.2341
+  C2 (GPU2) loss: 0.0606
+  C3 (GPU3) loss: 0.0652
+  C4 (GPU0) loss: 0.0113
+  C5 (GPU1) loss: 0.0004
+
+─── Round 86/100 ───
+  C0 (GPU0) loss: 0.1749
+  C1 (GPU1) loss: 0.1706
+  C2 (GPU2) loss: 0.0958
+  C3 (GPU3) loss: 0.0290
+  C4 (GPU0) loss: 0.0036
+  C5 (GPU1) loss: 0.0003
+
+─── Round 87/100 ───
+  C0 (GPU0) loss: 0.0678
+  C1 (GPU1) loss: 0.1129
+  C2 (GPU2) loss: 0.0911
+  C3 (GPU3) loss: 0.0561
+  C4 (GPU0) loss: 0.0476
+  C5 (GPU1) loss: 0.0001
+
+─── Round 88/100 ───
+  C0 (GPU0) loss: 0.1523
+  C1 (GPU1) loss: 0.2304
+  C2 (GPU2) loss: 0.1297
+  C3 (GPU3) loss: 0.0654
+  C4 (GPU0) loss: 0.0543
+  C5 (GPU1) loss: 0.0003
+
+─── Round 89/100 ───
+  C0 (GPU0) loss: 0.2807
+  C1 (GPU1) loss: 0.1728
+  C2 (GPU2) loss: 0.0292
+  C3 (GPU3) loss: 0.0177
+  C4 (GPU0) loss: 0.0228
+  C5 (GPU1) loss: 0.0015
+
+─── Round 90/100 ───
+  C0 (GPU0) loss: 0.2135
+  C1 (GPU1) loss: 0.1033
+  C2 (GPU2) loss: 0.1602
+  C3 (GPU3) loss: 0.0526
+  C4 (GPU0) loss: 0.0326
+  C5 (GPU1) loss: 0.0265
+
+[Eval @ round 90]
+ C00 | Val Loss: 0.1479 | Val Acc: 0.7333
+ C01 | Val Loss: 0.0495 | Val Acc: 0.9500
+ C02 | Val Loss: 0.2020 | Val Acc: 0.7667
+ C03 | Val Loss: 0.1171 | Val Acc: 0.8833
+ C04 | Val Loss: 0.1818 | Val Acc: 0.8500
+ C05 | Val Loss: 0.1850 | Val Acc: 0.9000
+ A_G (server on SLAKE test): 0.7993
+ A_P (per-client avg): 0.7993
+ A_U (server on VQA-RAD): 0.3810
+ O_bar: 0.6598
+ Saved best checkpoint → ./VLM/ffalora_vlm_r8_seed0.pth
+
+─── Round 91/100 ───
+  C0 (GPU0) loss: 0.1635
+  C1 (GPU1) loss: 0.1390
+  C2 (GPU2) loss: 0.0376
+  C3 (GPU3) loss: 0.0119
+  C4 (GPU0) loss: 0.0119
+  C5 (GPU1) loss: 0.0004
+
+─── Round 92/100 ───
+  C0 (GPU0) loss: 0.2159
+  C1 (GPU1) loss: 0.2112
+  C2 (GPU2) loss: 0.2357
+  C3 (GPU3) loss: 0.0622
+  C4 (GPU0) loss: 0.1233
+  C5 (GPU1) loss: 0.0004
+
+─── Round 93/100 ───
+  C0 (GPU0) loss: 0.1345
+  C1 (GPU1) loss: 0.2726
+  C2 (GPU2) loss: 0.0898
+  C3 (GPU3) loss: 0.0661
+  C4 (GPU0) loss: 0.0194
+  C5 (GPU1) loss: 0.0002
+
+─── Round 94/100 ───
+  C0 (GPU0) loss: 0.1516
+  C1 (GPU1) loss: 0.1373
+  C2 (GPU2) loss: 0.2279
+  C3 (GPU3) loss: 0.0065
+  C4 (GPU0) loss: 0.0370
+  C5 (GPU1) loss: 0.0002
+
+─── Round 95/100 ───
+  C0 (GPU0) loss: 0.1822
+  C1 (GPU1) loss: 0.1148
+  C2 (GPU2) loss: 0.0497
+  C3 (GPU3) loss: 0.0107
+  C4 (GPU0) loss: 0.0080
+  C5 (GPU1) loss: 0.0004
+
+─── Round 96/100 ───
+  C0 (GPU0) loss: 0.1693
+  C1 (GPU1) loss: 0.1318
+  C2 (GPU2) loss: 0.1370
+  C3 (GPU3) loss: 0.0088
+  C4 (GPU0) loss: 0.0161
+  C5 (GPU1) loss: 0.0003
+
+─── Round 97/100 ───
+  C0 (GPU0) loss: 0.0573
+  C1 (GPU1) loss: 0.1844
+  C2 (GPU2) loss: 0.1489
+  C3 (GPU3) loss: 0.0006
+  C4 (GPU0) loss: 0.0006
+  C5 (GPU1) loss: 0.0002
+
+─── Round 98/100 ───
+  C0 (GPU0) loss: 0.2319
+  C1 (GPU1) loss: 0.1845
+  C2 (GPU2) loss: 0.0475
+  C3 (GPU3) loss: 0.0524
+  C4 (GPU0) loss: 0.0027
+  C5 (GPU1) loss: 0.0074
+
+─── Round 99/100 ───
+  C0 (GPU0) loss: 0.1348
+  C1 (GPU1) loss: 0.0565
+  C2 (GPU2) loss: 0.0294
+  C3 (GPU3) loss: 0.0325
+  C4 (GPU0) loss: 0.0275
+  C5 (GPU1) loss: 0.0328
+
+─── Round 100/100 ───
+  C0 (GPU0) loss: 0.1038
+  C1 (GPU1) loss: 0.1768
+  C2 (GPU2) loss: 0.0674
+  C3 (GPU3) loss: 0.0070
+  C4 (GPU0) loss: 0.0236
+  C5 (GPU1) loss: 0.0002
+
+[Eval @ round 100]
+ C00 | Val Loss: 0.2180 | Val Acc: 0.7333
+ C01 | Val Loss: 0.0682 | Val Acc: 0.9333
+ C02 | Val Loss: 0.2056 | Val Acc: 0.8500
+ C03 | Val Loss: 0.1574 | Val Acc: 0.8667
+ C04 | Val Loss: 0.2114 | Val Acc: 0.8500
+ C05 | Val Loss: 0.2561 | Val Acc: 0.8667
+ A_G (server on SLAKE test): 0.8019
+ A_P (per-client avg): 0.8019
+ A_U (server on VQA-RAD): 0.3890
+ O_bar: 0.6643
+ Saved best checkpoint → ./VLM/ffalora_vlm_r8_seed0.pth
+Loss curve saved → ./VLM/ffalora_vlm_r8_seed0_loss.png
+
+======================================================================
+Final results from best checkpoint:
+Best round: 99
+A_G=0.8019  A_P=0.8019  A_U=0.3890  O=0.6643
+Result saved → ./VLM/ffalora_vlm_r8_seed0_result.txt
+results_slake.md updated  (FFA-LoRA: A_G=0.8019 A_P=0.8019 A_U=0.3890 O=0.6643)
+======================================================================
+Job finished: Mon Jun 15 12:29:26 AM CST 2026

@@ -1,0 +1,176 @@
+Job started: Mon Jun 15 05:46:07 PM CST 2026
+Node: g04
+GPUs: NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+NVIDIA A100-PCIE-40GB, 40960 MiB
+======================================================================
+Algorithm : feddat_vlm
+Model     : /share/public/qky/VLM/models/llava-med-v1.5-mistral-7b
+Rounds    : 100   LR: 0.0001
+adapter_r : 64  α=0.5  β=0.5
+Save path : ./VLM/feddat_vlm_a64_seed0.pth
+======================================================================
+
+Loading data…
+VQA-RAD unseen loader: 2244 samples
+  C0 (Chest X-Ray): train=1423 val=338 test=361
+  C1 (Abdomen CT): train=1263 val=247 test=287
+  C2 (Neuro MRI): train=855 val=184 test=193
+  C3 (Chest CT): train=505 val=97 test=59
+  C4 (Abdomen-Pelvic): train=465 val=91 test=73
+  C5 (Head-Neck CT): train=377 val=96 test=79
+
+Initialising feddat_vlm…
+[VLM] Loading model replica 0 …
+[VLM] Loading model replica 1 …
+[VLM] Loading model replica 2 …
+[VLM] Loading model replica 3 …
+[VLM] 4 model replica(s) loaded.
+[VLM] Trainable: 54.80M / 7616.95M (0.72%)
+[resume] no checkpoint found, starting fresh
+
+Starting training (rounds 0 → 100)…
+
+─── Round 1/100 ───
+  [warn] C0 training raised: The shape of the mask [1, 29] at index 1 does not match the shape of the indexed tensor [1, 604, 32000] at index 1
+  [warn] C2 training raised: The shape of the mask [1, 27] at index 1 does not match the shape of the indexed tensor [1, 602, 32000] at index 1
+  [warn] C1 training raised: The shape of the mask [1, 31] at index 1 does not match the shape of the indexed tensor [1, 606, 32000] at index 1
+  [warn] C3 training raised: The shape of the mask [1, 27] at index 1 does not match the shape of the indexed tensor [1, 602, 32000] at index 1
+  [warn] C4 training raised: The shape of the mask [1, 27] at index 1 does not match the shape of the indexed tensor [1, 602, 32000] at index 1
+  [warn] C5 training raised: The shape of the mask [1, 29] at index 1 does not match the shape of the indexed tensor [1, 604, 32000] at index 1
+  C0 (GPU0) loss: nan
+  C1 (GPU1) loss: nan
+  C2 (GPU2) loss: nan
+  C3 (GPU3) loss: nan
+  C4 (GPU0) loss: nan
+  C5 (GPU1) loss: nan
+
+─── Round 2/100 ───
+  [warn] C0 training raised: CUDA out of memory. Tried to allocate 46.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 384.00 KiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.34 GiB is allocated by PyTorch, and 1.54 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C1 training raised: CUDA out of memory. Tried to allocate 22.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 384.00 KiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.50 GiB is allocated by PyTorch, and 1.37 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C5 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 22.38 MiB is free. Including non-PyTorch memory, this process has 39.36 GiB memory in use. Of the allocated memory 37.48 GiB is allocated by PyTorch, and 1.37 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C4 training raised: CUDA out of memory. Tried to allocate 24.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 12.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.34 GiB is allocated by PyTorch, and 1.52 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C2 training raised: The shape of the mask [1, 21] at index 1 does not match the shape of the indexed tensor [1, 596, 32000] at index 1
+  [warn] C3 training raised: The shape of the mask [1, 26] at index 1 does not match the shape of the indexed tensor [1, 601, 32000] at index 1
+  C0 (GPU0) loss: nan
+  C1 (GPU1) loss: nan
+  C2 (GPU2) loss: nan
+  C3 (GPU3) loss: nan
+  C4 (GPU0) loss: nan
+  C5 (GPU1) loss: nan
+
+─── Round 3/100 ───
+  [warn] C0 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 12.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.34 GiB is allocated by PyTorch, and 1.52 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C1 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 22.38 MiB is free. Including non-PyTorch memory, this process has 39.36 GiB memory in use. Of the allocated memory 37.48 GiB is allocated by PyTorch, and 1.37 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C4 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 12.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.34 GiB is allocated by PyTorch, and 1.52 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C5 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 22.38 MiB is free. Including non-PyTorch memory, this process has 39.36 GiB memory in use. Of the allocated memory 37.48 GiB is allocated by PyTorch, and 1.37 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C3 training raised: CUDA out of memory. Tried to allocate 46.00 MiB. GPU 3 has a total capacity of 39.39 GiB of which 4.38 MiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.58 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C2 training raised: CUDA out of memory. Tried to allocate 18.00 MiB. GPU 2 has a total capacity of 39.39 GiB of which 2.38 MiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.70 GiB is allocated by PyTorch, and 1.18 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  C0 (GPU0) loss: nan
+  C1 (GPU1) loss: nan
+  C2 (GPU2) loss: nan
+  C3 (GPU3) loss: nan
+  C4 (GPU0) loss: nan
+  C5 (GPU1) loss: nan
+
+─── Round 4/100 ───
+  [warn] C0 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 12.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.34 GiB is allocated by PyTorch, and 1.52 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C2 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 2 has a total capacity of 39.39 GiB of which 2.38 MiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.70 GiB is allocated by PyTorch, and 1.18 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C1 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 22.38 MiB is free. Including non-PyTorch memory, this process has 39.36 GiB memory in use. Of the allocated memory 37.48 GiB is allocated by PyTorch, and 1.37 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C4 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 12.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.34 GiB is allocated by PyTorch, and 1.52 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C5 training raised: CUDA out of memory. Tried to allocate 46.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 22.38 MiB is free. Including non-PyTorch memory, this process has 39.36 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C3 training raised: The shape of the mask [1, 27] at index 1 does not match the shape of the indexed tensor [1, 602, 32000] at index 1
+  C0 (GPU0) loss: nan
+  C1 (GPU1) loss: nan
+  C2 (GPU2) loss: nan
+  C3 (GPU3) loss: nan
+  C4 (GPU0) loss: nan
+  C5 (GPU1) loss: nan
+
+─── Round 5/100 ───
+  [warn] C1 training raised: CUDA out of memory. Tried to allocate 24.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C3 training raised: CUDA out of memory. Tried to allocate 44.00 MiB. GPU 3 has a total capacity of 39.39 GiB of which 4.38 MiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.58 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C5 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C0 training raised: CUDA out of memory. Tried to allocate 46.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C4 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C2 training raised: The shape of the mask [1, 50] at index 1 does not match the shape of the indexed tensor [1, 625, 32000] at index 1
+  C0 (GPU0) loss: nan
+  C1 (GPU1) loss: nan
+  C2 (GPU2) loss: nan
+  C3 (GPU3) loss: nan
+  C4 (GPU0) loss: nan
+  C5 (GPU1) loss: nan
+
+─── Round 6/100 ───
+  [warn] C0 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C1 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C4 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C5 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C3 training raised: CUDA out of memory. Tried to allocate 46.00 MiB. GPU 3 has a total capacity of 39.39 GiB of which 2.38 MiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.33 GiB is allocated by PyTorch, and 1.56 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C2 training raised: CUDA out of memory. Tried to allocate 22.00 MiB. GPU 2 has a total capacity of 39.39 GiB of which 384.00 KiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.55 GiB is allocated by PyTorch, and 1.34 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  C0 (GPU0) loss: nan
+  C1 (GPU1) loss: nan
+  C2 (GPU2) loss: nan
+  C3 (GPU3) loss: nan
+  C4 (GPU0) loss: nan
+  C5 (GPU1) loss: nan
+
+─── Round 7/100 ───
+  [warn] C0 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C3 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 3 has a total capacity of 39.39 GiB of which 2.38 MiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.33 GiB is allocated by PyTorch, and 1.56 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C2 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 2 has a total capacity of 39.39 GiB of which 22.38 MiB is free. Including non-PyTorch memory, this process has 39.36 GiB memory in use. Of the allocated memory 37.53 GiB is allocated by PyTorch, and 1.34 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C1 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C4 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C5 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  C0 (GPU0) loss: nan
+  C1 (GPU1) loss: nan
+  C2 (GPU2) loss: nan
+  C3 (GPU3) loss: nan
+  C4 (GPU0) loss: nan
+  C5 (GPU1) loss: nan
+
+─── Round 8/100 ───
+  [warn] C0 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C3 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 3 has a total capacity of 39.39 GiB of which 2.38 MiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.33 GiB is allocated by PyTorch, and 1.56 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C2 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 2 has a total capacity of 39.39 GiB of which 22.38 MiB is free. Including non-PyTorch memory, this process has 39.36 GiB memory in use. Of the allocated memory 37.53 GiB is allocated by PyTorch, and 1.34 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C1 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C4 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C5 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  C0 (GPU0) loss: nan
+  C1 (GPU1) loss: nan
+  C2 (GPU2) loss: nan
+  C3 (GPU3) loss: nan
+  C4 (GPU0) loss: nan
+  C5 (GPU1) loss: nan
+
+─── Round 9/100 ───
+  [warn] C0 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C2 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 2 has a total capacity of 39.39 GiB of which 22.38 MiB is free. Including non-PyTorch memory, this process has 39.36 GiB memory in use. Of the allocated memory 37.53 GiB is allocated by PyTorch, and 1.34 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C3 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 3 has a total capacity of 39.39 GiB of which 2.38 MiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.33 GiB is allocated by PyTorch, and 1.56 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C1 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C4 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C5 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  C0 (GPU0) loss: nan
+  C1 (GPU1) loss: nan
+  C2 (GPU2) loss: nan
+  C3 (GPU3) loss: nan
+  C4 (GPU0) loss: nan
+  C5 (GPU1) loss: nan
+
+─── Round 10/100 ───
+  [warn] C0 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C3 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 3 has a total capacity of 39.39 GiB of which 2.38 MiB is free. Including non-PyTorch memory, this process has 39.38 GiB memory in use. Of the allocated memory 37.33 GiB is allocated by PyTorch, and 1.56 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C2 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 2 has a total capacity of 39.39 GiB of which 22.38 MiB is free. Including non-PyTorch memory, this process has 39.36 GiB memory in use. Of the allocated memory 37.53 GiB is allocated by PyTorch, and 1.34 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C1 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C4 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 39.39 GiB of which 14.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.30 GiB is allocated by PyTorch, and 1.57 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C5 training raised: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 1 has a total capacity of 39.39 GiB of which 20.38 MiB is free. Including non-PyTorch memory, this process has 39.37 GiB memory in use. Of the allocated memory 37.41 GiB is allocated by PyTorch, and 1.45 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  C0 (GPU0) loss: nan
+  C1 (GPU1) loss: nan
+  C2 (GPU2) loss: nan
+  C3 (GPU3) loss: nan
+  C4 (GPU0) loss: nan
+  C5 (GPU1) loss: nan
+
+[Eval @ round 10]
+Job finished: Mon Jun 15 05:47:05 PM CST 2026

@@ -1,0 +1,40 @@
+Job started: Mon Jun 15 12:59:39 AM CST 2026
+Node: g03
+GPUs: NVIDIA A100 80GB PCIe, 81920 MiB
+NVIDIA A100 80GB PCIe, 81920 MiB
+======================================================================
+Algorithm : fedavg_vlm
+Model     : /share/public/qky/VLM/models/llava-med-v1.5-mistral-7b
+Rounds    : 100   LR: 2e-05
+LoRA r/α  : 8 / 16.0
+Save path : ./VLM/fedavg_vlm_r8_seed0.pth
+======================================================================
+
+Loading data…
+VQA-RAD unseen loader: 2244 samples
+  C0 (Chest X-Ray): train=1423 val=338 test=361
+  C1 (Abdomen CT): train=1263 val=247 test=287
+  C2 (Neuro MRI): train=855 val=184 test=193
+  C3 (Chest CT): train=505 val=97 test=59
+  C4 (Abdomen-Pelvic): train=465 val=91 test=73
+  C5 (Head-Neck CT): train=377 val=96 test=79
+
+Initialising fedavg_vlm…
+[VLM] Loading model replica 0 …
+[VLM] 1 model replica(s) loaded.
+[VLM] Trainable: 7262.71M / 7566.22M (95.99%)
+[resume] no checkpoint found, starting fresh
+
+Starting training (rounds 0 → 100)…
+
+─── Round 1/100 ───
+  [warn] C3 training raised: CUDA out of memory. Tried to allocate 112.00 MiB. GPU 0 has a total capacity of 79.15 GiB of which 89.62 MiB is free. Including non-PyTorch memory, this process has 79.05 GiB memory in use. Of the allocated memory 77.99 GiB is allocated by PyTorch, and 538.16 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C4 training raised: CUDA out of memory. Tried to allocate 250.00 MiB. GPU 0 has a total capacity of 79.15 GiB of which 89.62 MiB is free. Including non-PyTorch memory, this process has 79.05 GiB memory in use. Of the allocated memory 77.99 GiB is allocated by PyTorch, and 538.16 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  [warn] C5 training raised: CUDA out of memory. Tried to allocate 250.00 MiB. GPU 0 has a total capacity of 79.15 GiB of which 89.62 MiB is free. Including non-PyTorch memory, this process has 79.05 GiB memory in use. Of the allocated memory 77.99 GiB is allocated by PyTorch, and 538.16 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  C0 (GPU0) loss: 2.8294
+  C1 (GPU0) loss: 2.3314
+  C2 (GPU0) loss: 2.0170
+  C3 (GPU0) loss: nan
+  C4 (GPU0) loss: nan
+  C5 (GPU0) loss: nan
+Job finished: Mon Jun 15 01:01:48 AM CST 2026

@@ -1,0 +1,14 @@
+Fed-SLAKE VLM Experiment Result
+============================================================
+Algorithm : zeroshot_vlm
+Model     : /share/public/qky/VLM/models/llava-med-v1.5-mistral-7b
+LoRA r    : 8
+wk_iters  : 10
+iters     : 100
+Seed      : 0
+Best round: 0
+
+A_G (global SLAKE test):   0.0000
+A_P (personalized SLAKE):  0.0000
+A_U (unseen VQA-RAD):      0.0000
+O   (overall):             0.0000
