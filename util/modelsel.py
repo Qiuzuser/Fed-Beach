@@ -85,7 +85,7 @@ def modelsel(args, device):
                 num_classes=args.num_classes, label_names=label_names).to(device)
         elif model_name == 'biomedclip_fedpgp':
             n_ctx = getattr(args, 'n_ctx', 16)
-            bottleneck = getattr(args, 'bottleneck', 4)
+            bottleneck = getattr(args, 'bottleneck', 8)
             ctx_init = getattr(args, 'ctx_init', None)
             server_model = BiomedCLIPFedPGPClassifier(
                 num_classes=args.num_classes, n_ctx=n_ctx, bottleneck=bottleneck,

@@ -4,12 +4,12 @@ Algorithm: fedpgp
 Model: biomedclip_fedpgp
 Unseen Client: 0
 Seed: 0
-Best Epoch: 279
+Best Epoch: 29
 
 Metrics:
 --------------------------------------------------------------------------------
-A_G (Global):        0.1862
-A_P (Personalized):  0.3824
-A_U (Unseen):        0.1985
-O (Overall):         0.2557
+A_G (Global):        0.3092
+A_P (Personalized):  0.3163
+A_U (Unseen):        0.3088
+O (Overall):         0.3114
 ================================================================================

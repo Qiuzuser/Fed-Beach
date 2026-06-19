@@ -4,12 +4,12 @@ Algorithm: fedavglora
 Model: biomedclip_lora
 Unseen Client: 1
 Seed: 0
-Best Epoch: 179
+Best Epoch: 149
 
 Metrics:
 --------------------------------------------------------------------------------
-A_G (Global):        0.6832
-A_P (Personalized):  0.6832
-A_U (Unseen):        0.6279
-O (Overall):         0.6648
+A_G (Global):        0.6569
+A_P (Personalized):  0.6569
+A_U (Unseen):        0.6938
+O (Overall):         0.6692
 ================================================================================
