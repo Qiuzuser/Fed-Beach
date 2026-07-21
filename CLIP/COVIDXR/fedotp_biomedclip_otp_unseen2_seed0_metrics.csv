@@ -1,0 +1,2 @@
+round,train_loss_mean,train_acc_mean,val_loss_mean,val_acc_mean,is_best,A_G,A_P,A_U,O_bar
+9,0.569521,0.663055,0.577126,0.685392,1,0.513366,0.724435,0.307954,0.515251

@@ -4,12 +4,12 @@ Algorithm: fedsalora
 Model: biomedclip_lora
 Unseen Client: 3
 Seed: 0
-Best Epoch: 269
+Best Epoch: 109
 
 Metrics:
 --------------------------------------------------------------------------------
-A_G (Global):        0.4017
-A_P (Personalized):  0.6159
-A_U (Unseen):        0.2467
-O (Overall):         0.4214
+A_G (Global):        0.4078
+A_P (Personalized):  0.6060
+A_U (Unseen):        0.2755
+O (Overall):         0.4298
 ================================================================================

@@ -1,4 +1,20 @@
-# Results Covidxr
+# Results Fed-COVID-XR (Label-Heterogeneous)
+
+## Dataset Info
+
+| Client | Source | Classes | Train | Val | Test |
+|---:|---|---:|---:|---:|---:|
+| 0 | QU | 3 (COVID-19, Non-COVID Pneumonia, Normal) | ~27k | ~3.4k | ~3.4k |
+| 1 | Pakistani | 4 (COVID, Lung Opacity, Normal, Viral Pneumonia) | ~17k | ~2.1k | ~2.1k |
+| 2 | GZ | 2 (Normal, Pneumonia) | ~5.2k | ~16 | ~624 |
+| 3 | UMontreal | 3 (COVID-19, Other Pneumonia, Normal) | ~208 | ~26 | ~26 |
+| 4 | RSNA | 3 (Normal, No Lung Opacity Not Normal, Lung Opacity) | ~21k | ~2.7k | ~2.7k |
+
+- Model: BiomedCLIP (ViT-B/16 + PubMedBERT)
+- Text template: "a photo of a {class_name}."
+- Each client has its own text head (frozen); visual encoder shared via FedAvg
+- Eval: every 10 rounds, patience=3, resume enabled
+- Seed: 0
 
 ## Single-fold results
 

@@ -11,7 +11,7 @@ def modelsel(args, device):
         server_model = lenet5v().to(device)
     elif 'pamap' in args.dataset:
         server_model = PamapModel().to(device)
-    elif args.dataset in ['fed_isic2019', 'fed_gdr', 'fed_camelyon17']:
+    elif args.dataset in ['fed_isic2019', 'fed_gdr', 'fed_camelyon17', 'fed_covidxr']:
         label_names = getattr(args, 'label_names', None)
         model_name = getattr(args, 'model', 'resnet50')
         if model_name == 'biomedclip':
@@ -117,4 +117,55 @@ def modelsel(args, device):
     client_weights = [1/args.n_clients for _ in range(args.n_clients)]
     models = [copy.deepcopy(server_model).to(device)
               for _ in range(args.n_clients)]
+
+    # Handle label-heterogeneous clients (e.g., fed_covidxr)
+    client_label_names = getattr(args, 'client_label_names', None)
+    if client_label_names is not None:
+        for cid, labels in enumerate(client_label_names):
+            if labels is not None:
+                tf = _build_text_features(labels, device)
+                if hasattr(models[cid], 'text_features'):
+                    models[cid].text_features = tf
+                elif hasattr(models[cid], 'text_weights'):
+                    models[cid].text_weights = tf.t()
+
+    return server_model, models, client_weights
+
+
+def _build_text_features(label_names, device):
+    """Build frozen CLIP text features for given label names."""
+    import open_clip
+    import torch.nn.functional as F
+    import torch
+    BIOMEDCLIP_MODEL = 'hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224'
+    model, _, _ = open_clip.create_model_and_transforms(BIOMEDCLIP_MODEL)
+    tokenizer = open_clip.get_tokenizer(BIOMEDCLIP_MODEL)
+    with torch.no_grad():
+        texts = tokenizer([f'a photo of a {name}.' for name in label_names])
+        text_features = model.encode_text(texts)
+        text_features = F.normalize(text_features, dim=-1)
+    return text_features.float().to(device)
+
+
+def modelsel_hetero(args, device):
+    """Model selection for label-heterogeneous FL (e.g., fed_covidxr).
+
+    Builds server_model with global labels, then each client model
+    gets its own text_features buffer matching its local label space.
+    """
+    server_model, models, client_weights = modelsel(args, device)
+
+    client_label_names = getattr(args, 'client_label_names', None)
+    if client_label_names is None:
+        return server_model, models, client_weights
+
+    for cid, labels in enumerate(client_label_names):
+        if labels is not None:
+            tf = _build_text_features(labels, device)
+            if hasattr(models[cid], 'text_features'):
+                models[cid].text_features = tf
+            elif hasattr(models[cid], 'text_weights'):
+                # LPP uses text_weights (transposed)
+                models[cid].text_weights = tf.t()
+
     return server_model, models, client_weights

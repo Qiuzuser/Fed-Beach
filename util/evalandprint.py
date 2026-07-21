@@ -4,6 +4,31 @@ import numpy as np
 import torch
 
 
+def _swap_text_features(model, client_label_names, client_idx, device):
+    """Temporarily set server model's text_features to match a client's label space."""
+    from util.modelsel import _build_text_features
+    labels = client_label_names[client_idx]
+    tf = _build_text_features(labels, device)
+    old_tf = None
+    if hasattr(model, 'text_features'):
+        old_tf = model.text_features.clone()
+        model.text_features = tf
+    elif hasattr(model, 'text_weights'):
+        old_tf = model.text_weights.clone()
+        model.text_weights = tf.t()
+    return old_tf
+
+
+def _restore_text_features(model, old_tf):
+    """Restore server model's original text_features."""
+    if old_tf is None:
+        return
+    if hasattr(model, 'text_features'):
+        model.text_features = old_tf
+    elif hasattr(model, 'text_weights'):
+        model.text_weights = old_tf
+
+
 def _last_ckpt_path(SAVE_PATH):
     """Sibling path that always stores the latest round (resume anchor)."""
     if SAVE_PATH.endswith('.pth'):
@@ -171,8 +196,14 @@ def evalandprint(args, algclass, train_loaders, val_loaders, test_loaders,
 
         # A_G: server model on all trained clients' test sets
         server_acc_list = []
+        client_label_names = getattr(args, 'client_label_names', None)
         for client_idx in trained_clients:
+            if client_label_names is not None:
+                old_tf = _swap_text_features(
+                    algclass.server_model, client_label_names, client_idx, args.device)
             _, s_acc = algclass.server_eval(test_loaders[client_idx])
+            if client_label_names is not None:
+                _restore_text_features(algclass.server_model, old_tf)
             server_acc_list.append(s_acc)
         ag = float(np.mean(server_acc_list))
         print(f' A_G (server model avg over trained clients): {ag:.4f}')
@@ -180,7 +211,12 @@ def evalandprint(args, algclass, train_loaders, val_loaders, test_loaders,
         # A_U: server model on unseen client's ALL data
         au = None
         if unseen_client >= 0 and hasattr(args, 'unseen_data') and args.unseen_data is not None:
+            if client_label_names is not None:
+                old_tf = _swap_text_features(
+                    algclass.server_model, client_label_names, unseen_client, args.device)
             _, au = algclass.server_eval(args.unseen_data)
+            if client_label_names is not None:
+                _restore_text_features(algclass.server_model, old_tf)
             print(f' A_U (server model on unseen client-{unseen_client:02d} ALL data): {au:.4f}')
 
         ap = float(np.mean([best_tacc[i] for i in trained_clients]))
