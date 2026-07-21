@@ -1,0 +1,15 @@
+Fed-ISIC2019 Leave-One-Out Experiment Result
+================================================================================
+Algorithm: zeroshot
+Model: biomedclip_zeroshot
+Unseen Client: 3
+Seed: 0
+Best Epoch: 0
+
+Metrics:
+--------------------------------------------------------------------------------
+A_G (Global):        0.0828
+A_P (Personalized):  0.0828
+A_U (Unseen):        0.0564
+O (Overall):         0.0740
+================================================================================

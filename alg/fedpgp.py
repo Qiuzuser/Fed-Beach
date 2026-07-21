@@ -92,19 +92,24 @@ def _fedpgp_train(model, dataloader, optimizer, device, mu, temp):
 # ---------------------------------------------------------------------------
 
 def _fedpgp_communication(server_model, client_models, client_weights):
-    """Aggregate sigma via FedAvg; U and V remain local (not overwritten on clients).
+    """Aggregate sigma via FedAvg; U and V remain local (not aggregated).
 
-    The server model uses ctx = U_avg @ V_avg + sigma for global evaluation,
-    where U_avg and V_avg are weighted averages of all clients' local factors.
-    This gives the server a complete classifier for A_G / A_U metrics.
+    The server model represents the *global* prompt branch (sigma only).
+    After aggregation we zero out U and V on the server so that at eval time
+    the server uses ctx = 0 @ 0 + sigma = sigma, which is the intended
+    "global prompt without any local personalisation".
+
+    Without this zero-out the server model would compute ctx = U_init @ V_init
+    + sigma, where U_init, V_init are random (std=0.02) initial values that
+    were never trained, corrupting the global prompt and degrading A_G / A_U.
 
     Args:
-        server_model:   reference model (sigma, U, V get updated to global average).
+        server_model:   reference model (sigma gets updated to global average).
         client_models:  list of per-client models.
         client_weights: list of per-client aggregation weights (sum to 1).
 
     Returns:
-        (server_model, client_models) with sigma synchronized on all.
+        (server_model, client_models) with sigma synchronized.
     """
     server_sd = server_model.state_dict()
     client_sds = [m.state_dict() for m in client_models]
@@ -120,16 +125,10 @@ def _fedpgp_communication(server_model, client_models, client_weights):
         for sd in client_sds:
             sd['sigma'].data.copy_(agg)
 
-        # --- U and V: aggregate weighted average for server model ---
-        # Server uses ctx = U_avg @ V_avg + sigma for A_G / A_U evaluation.
-        # U and V remain LOCAL on clients (not overwritten).
-        agg_U = torch.zeros_like(server_model.U.data, dtype=torch.float32)
-        agg_V = torch.zeros_like(server_model.V.data, dtype=torch.float32)
-        for w, sd in zip(client_weights, client_sds):
-            agg_U += w * sd['U'].float()
-            agg_V += w * sd['V'].float()
-        server_model.U.data.copy_(agg_U.to(server_model.U.dtype))
-        server_model.V.data.copy_(agg_V.to(server_model.V.dtype))
+        # --- U and V: NOT aggregated, stay per-client ---
+        # Zero out server's U and V so server_eval computes ctx = sigma only.
+        server_model.U.data.zero_()
+        server_model.V.data.zero_()
 
     return server_model, client_models
 
@@ -154,6 +153,12 @@ class fedpgp(torch.nn.Module):
         super(fedpgp, self).__init__()
         self.server_model, self.client_model, self.client_weight = modelsel(
             args, args.device)
+
+        # Zero out server model's U and V so that server_eval always computes
+        # ctx = sigma (global prompt only), without local personalisation noise.
+        with torch.no_grad():
+            self.server_model.U.data.zero_()
+            self.server_model.V.data.zero_()
 
         # Optimise all three trainable parameters (sigma, U, V) together.
         # Exact match to official FedPGP (Dassl build_optimizer defaults):

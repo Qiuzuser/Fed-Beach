@@ -30,10 +30,17 @@ def communication(args, server_model, models, client_weights):
                         if 'bn' not in key:
                             models[cl].state_dict()[key].data.copy_(server_model.state_dict()[key])
         else:
+            skip_keys = ('text_features', 'text_weights', 'logit_scale')
             for key in server_model.state_dict().keys():
+                if any(sk in key for sk in skip_keys):
+                    continue
                 if 'num_batches_tracked' in key:
                     server_model.state_dict()[key].data.copy_(models[0].state_dict()[key])
                 else:
+                    server_shape = server_model.state_dict()[key].shape
+                    if any(models[c].state_dict()[key].shape != server_shape
+                           for c in range(len(client_weights))):
+                        continue
                     temp = torch.zeros_like(server_model.state_dict()[key])
                     for client_idx in range(len(client_weights)):
                         temp += client_weights[client_idx] * models[client_idx].state_dict()[key]

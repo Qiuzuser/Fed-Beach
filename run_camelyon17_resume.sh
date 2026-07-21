@@ -75,15 +75,15 @@ gpu1() {
     run_all_folds 1 fedclip biomedclip_fedclip --wk_iters 1 --batch 32
     run_all_folds 1 fedmedclip biomedclip_fedmedclip --lr 5e-4 --wk_iters 1 --batch 32
     run_all_folds 1 faaclip biomedclip_faaclip --lr 5e-5 --wk_iters 1 --batch 32
-    run_all_folds 1 fedavglora biomedclip_lora --lr 2e-2 --wk_iters 1 --batch 32 --lora_r 8 --lora_alpha 16.0
-    run_all_folds 1 fedsalora biomedclip_lora --lr 2e-2 --wk_iters 1 --batch 32 --lora_r 8 --lora_alpha 16.0
+    run_all_folds 1 fedavglora biomedclip_lora --lr 2e-2 --wk_iters 10 --batch 32 --lora_r 8 --lora_alpha 16.0
+    run_all_folds 1 fedsalora biomedclip_lora --lr 2e-2 --wk_iters 10 --batch 32 --lora_r 8 --lora_alpha 16.0
 }
 
 # ============================================================
 # GPU 2: ffalora(5) + lastkblocks(5) + fedselect(5) + surgicalft(5) + bitfit(5) = 25
 # ============================================================
 gpu2() {
-    run_all_folds 2 ffalora biomedclip_ffalora --lr 2e-1 --wk_iters 1 --batch 32 --lora_r 8 --lora_alpha 8.0
+    run_all_folds 2 ffalora biomedclip_ffalora --lr 2e-1 --wk_iters 10 --batch 32 --lora_r 8 --lora_alpha 8.0
     run_all_folds 2 lastkblocks biomedclip_lastkblocks --lr 1e-4 --wk_iters 1 --batch 32 --last_k 4
     run_all_folds 2 fedselect biomedclip_fedselect --lr 1e-3 --wk_iters 1 --batch 32
     run_all_folds 2 surgicalft biomedclip_surgicalft --lr 1e-3 --wk_iters 1 --batch 32
