@@ -29,45 +29,56 @@ VQA-RAD → fixed generalization (unseen) client for A_U.
 
 ## Single-run results
 
+> **Local training**: 1 epoch per communication round (wk_iters=0).
+> `-` = still running, interim best shown in parentheses.
+
 | Method | A_G | A_P | A_U | O |
 |---|---:|---:|---:|---:|
 | **— Baselines —** | | | | |
-| Zero-shot LLaVA-Med | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+| Zero-shot LLaVA-Med | 0.0000 | 0.0000 | 0.0508 | 0.0169 |
 | FedAvg + Full-FT | 0.7343 | 0.7343 | 0.2803 | 0.5830 |
 | **— LoRA —** | | | | |
-| FedLoRA | 0.8151 | 0.8151 | 0.3988 | 0.6763 |
-| FedSA-LoRA | 0.6490 | 0.7731 | 0.3797 | 0.6006 |
-| FFA-LoRA | 0.8019 | 0.8019 | 0.3890 | 0.6643 |
+| FedLoRA | 0.8033 | 0.8033 | 0.3614 | 0.6560 |
+| FedSA-LoRA | 0.5556 | 0.8204 | 0.3619 | 0.5793 |
+| FFA-LoRA | 0.6742 | 0.7949 | 0.3757 | 0.6149 |
 | **— Additive · Prompt —** | | | | |
-| PromptFL | - | - | - | - |
-| FedPepTAO | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+| PromptFL | 0.7549 | 0.7549 | 0.3761 | 0.6286 |
+| FedPepTAO (no pers., all-32) | 0.8040 | 0.8040 | 0.3801 | 0.6627 |
+| FedPepTAO (pers., g16/l16) | 0.6108 | 0.8175 | 0.3596 | 0.5960 |
 | **— Additive · Adapter —** | | | | |
 | LLM-Adapters | 0.7782 | 0.7782 | 0.3734 | 0.6433 |
-| FedDAT | - | - | - | - |
+| FedDAT | 0.7975 | 0.7975 | 0.3725 | 0.6558 |
 | **— Selective —** | | | | |
-| BitFit | 0.7866 | 0.7866 | 0.3592 | 0.6441 |
+| BitFit | 0.7952 | 0.7952 | 0.3685 | 0.6530 |
+| Surgical FT | 0.5924 | 0.5924 | 0.1840 | 0.4563 |
+| FedSelect | 0.0000 | 0.6049 | 0.0000 | 0.2016 |
+
+> † Run still in progress (extended to 200 rounds with early-stop; Surgical FT at R190+, FedSelect at R170+); values from latest best checkpoint (Surgical FT R169, FedSelect R149).
+> § FedSelect A_G/A_U remain ~0 since the R99 anomalous spike (0.141/0.166 → 0.000 at R109+), confirming that jump was noise. A_P continues to improve monotonically (0.526 → 0.605).
 
 ## Per-method aggregated results
 
-(seed=0 single run; FedAvg pending)
+(seed=0 single run; 1 epoch/round)
 
 | Method | Params | A_G | A_P | A_U | O |
 |---|---|---:|---:|---:|---:|
 | **— Baselines —** | | | | | |
-| Zero-shot LLaVA-Med | 0% | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
-| FedAvg + Full-FT | ~96% (connector+LLM) | - | - | - | - |
+| Zero-shot LLaVA-Med | 0% | 0.0000 | 0.0000 | 0.0508 | 0.0169 |
+| FedAvg + Full-FT | ~96%  | 0.7343 | 0.7343 | 0.2803 | 0.5830 |
 | **— LoRA —** | | | | | |
-| FedLoRA | 0.32% | **0.8151** | **0.8151** | **0.3988** | **0.6763** |
-| FedSA-LoRA | 0.32% | 0.6490 | 0.7731 | 0.3797 | 0.6006 |
-| FFA-LoRA | 0.29% | 0.8019 | 0.8019 | 0.3890 | 0.6643 |
-| **— Additive · Prompt —** | | | | | |
-| PromptFL | <0.01% | - | - | - | - |
-| FedPepTAO | ~0.02% | - | - | - | - |
-| **— Additive · Adapter —** | | | | | |
-| LLM-Adapters | ~0.53% | - | - | - | - |
-| FedDAT | ~0.77% | - | - | - | - |
+| FedLoRA | 0.32% | 0.8033 | 0.8033 | 0.3614 | 0.6560 |
+| FedSA-LoRA | 0.32% | 0.5556 | 0.8204 | 0.3619 | 0.5793 |
+| FFA-LoRA | 0.29% | 0.6742 | 0.7949 | 0.3757 | 0.6149 |
+| **—  Prompt —** | | | | | |
+| PromptFL | <0.01% | 0.7549 | 0.7549 | 0.3761 | 0.6286 |
+| FedPepTAO | ~0.02% | 0.6108 | 0.8175 | 0.3596 | 0.5960 |
+| **— Adapter —** | | | | | |
+| LLM-Adapters | ~0.53% | 0.7782 | 0.7782 | 0.3734 | 0.6433 |
+| FedDAT | ~0.77% | 0.7975 | 0.7975 | 0.3725 | 0.6558 |
 | **— Selective —** | | | | | |
-| BitFit | ~0.27% | - | - | - | - |
+| BitFit | ~0.27% | 0.7952 | 0.7952 | 0.3685 | 0.6530 |
+| FedSelect | ~24.5%  | 0.0000† | 0.6049† | 0.0000† | 0.2016† |
+| Surgical FT | ~24.5% | 0.5924† | 0.5924† | 0.1840† | 0.4563† |
 
 > **A_G** (global): the **global (server) model** evaluated on every non-generalization
 > client's **test** split, averaged over the 6 clients.

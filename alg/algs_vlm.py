@@ -10,6 +10,8 @@ from alg.fedpeptao_vlm import fedpeptao_vlm
 from alg.bitfit_vlm import bitfit_vlm
 from alg.llmadapter_vlm import llmadapter_vlm
 from alg.feddat_vlm import feddat_vlm
+from alg.surgicalft_vlm import surgicalft_vlm
+from alg.fedselect_vlm import fedselect_vlm
 
 VLM_ALGORITHMS = [
     'zeroshot_vlm',
@@ -22,6 +24,8 @@ VLM_ALGORITHMS = [
     'bitfit_vlm',
     'llmadapter_vlm',
     'feddat_vlm',
+    'surgicalft_vlm',
+    'fedselect_vlm',
 ]
 
 _REGISTRY = {
@@ -35,6 +39,8 @@ _REGISTRY = {
     'bitfit_vlm':      bitfit_vlm,
     'llmadapter_vlm':  llmadapter_vlm,
     'feddat_vlm':      feddat_vlm,
+    'surgicalft_vlm':  surgicalft_vlm,
+    'fedselect_vlm':   fedselect_vlm,
 }
 
 

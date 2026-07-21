@@ -12,6 +12,12 @@
 # FedPepTAO: 只训练 PrefixEncoder (~1.31M params, 20 prefix tokens × 32 GQA layers)
 # Foundation model 全冻结；GC 对 fedpeptao 模式自动禁用 (past_key_values 不兼容)
 # 每 GPU VRAM: ~18 GB (模型 14.5 + 无GC激活 ~3.5)
+#
+# 官方论文个性化设计:
+#   prompt_layer_list = 全局层 (参与 FedAvg 广播)
+#   其余层 = 本地层 (每客户端保留自己训练的值 → A_P > A_G)
+#   官方 LLaMA-32L 默认: range(26) = 前26层全局 + 后6层本地
+#   本实现 Mistral-7B 32层: 前16层全局 + 后16层本地 (50/50分割，个性化效果更显著)
 
 source /etc/profile.d/modules.sh
 module load cuda/12.4
@@ -36,14 +42,15 @@ python main_vlm.py \
     --root_dir        /share/public/qky/datasets/ \
     --save_path       ./VLM/ \
     --iters           100 \
-    --wk_iters        30 \
+    --wk_iters   0 \
     --batch           2 \
     --lr              5e-3 \
-    --n_prefix_tokens 20 \
-    --eval_every      10 \
-    --patience        3 \
-    --min_delta       0.001 \
-    --seed            0 \
+    --n_prefix_tokens  20 \
+    --prompt_layer_list 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 \
+    --eval_every       10 \
+    --patience         3 \
+    --min_delta        0.001 \
+    --seed             0 \
     --resume
 
 echo "Job finished: $(date)"

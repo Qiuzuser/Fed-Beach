@@ -1,0 +1,16 @@
+Fed-SLAKE VLM Experiment Result
+============================================================
+Algorithm : feddat_vlm
+Model     : /share/public/qky/VLM/models/llava-med-v1.5-mistral-7b
+adapter_r : 64
+dat_alpha : 0.5
+dat_beta  : 0.5
+wk_iters  : 0
+iters     : 100
+Seed      : 0
+Best round: 29
+
+A_G (global SLAKE test):   0.7975
+A_P (personalized SLAKE):  0.7975
+A_U (unseen VQA-RAD):      0.3725
+O   (overall):             0.6558

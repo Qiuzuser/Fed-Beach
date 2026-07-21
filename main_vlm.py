@@ -44,7 +44,7 @@ def parse_args():
                    choices=['zeroshot_vlm', 'fedavg_vlm', 'fedavglora_vlm',
                             'fedsalora_vlm', 'ffalora_vlm', 'promptfl_vlm',
                             'fedpeptao_vlm', 'bitfit_vlm', 'llmadapter_vlm',
-                            'feddat_vlm'])
+                            'feddat_vlm', 'surgicalft_vlm', 'fedselect_vlm'])
     p.add_argument('--model_name', type=str,
                    default='microsoft/llava-med-v1.5-mistral-7b',
                    help='HuggingFace model ID or local path')
@@ -60,8 +60,8 @@ def parse_args():
                    help='Batch size per client (keep small for 7B model)')
     p.add_argument('--iters', type=int, default=100,
                    help='Total communication rounds')
-    p.add_argument('--wk_iters', type=int, default=10,
-                   help='Local training iterations per round')
+    p.add_argument('--wk_iters', type=int, default=0,
+                   help='Local training steps per round; 0 = one full epoch over local data')
     p.add_argument('--eval_every', type=int, default=5,
                    help='Evaluate every N rounds')
     # LoRA
@@ -84,6 +84,18 @@ def parse_args():
                    help='KL weight for As update: L_s = CE + dat_alpha*KL(As‖DAT)')
     p.add_argument('--dat_beta',  type=float, default=0.5,
                    help='KL weight for Ac update: L_DAT = CE + dat_beta*KL(DAT‖As)')
+    # FedSelect
+    p.add_argument('--fedselect_frac', type=float, default=0.25,
+                   help='Fraction of LLM decoder layers selected per client per round '
+                        '(fedselect_vlm only; default 0.25 = 8/32 for Mistral-7B)')
+    p.add_argument('--fedselect_probe', type=int, default=2,
+                   help='Number of mini-batches for gradient probe in FedSelect '
+                        '(fedselect_vlm only; default 2)')
+    # Surgical FT
+    p.add_argument('--surgical_n_layers', type=int, default=8,
+                   help='Number of LLM decoder layers to unfreeze from the front '
+                        '(surgicalft_vlm only; paper: first-block layers best for '
+                        'input-level domain shifts)')
     # Other
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--device', type=str, default='cuda')
@@ -115,13 +127,20 @@ def main():
     if args.alg == 'promptfl_vlm':
         ckpt_name = f'{args.alg}_n{args.n_prompt}_seed{args.seed}.pth'
     elif args.alg == 'fedpeptao_vlm':
-        ckpt_name = f'{args.alg}_p{args.n_prefix_tokens}_seed{args.seed}.pth'
+        pll = args.prompt_layer_list
+        g_tag = '' if pll is None else f'_g{len(pll)}'
+        ckpt_name = f'{args.alg}_p{args.n_prefix_tokens}{g_tag}_seed{args.seed}.pth'
     elif args.alg == 'bitfit_vlm':
         ckpt_name = f'{args.alg}_seed{args.seed}.pth'
     elif args.alg == 'llmadapter_vlm':
         ckpt_name = f'{args.alg}_a{args.adapter_size}_seed{args.seed}.pth'
     elif args.alg == 'feddat_vlm':
         ckpt_name = f'{args.alg}_a{args.adapter_size}_seed{args.seed}.pth'
+    elif args.alg == 'surgicalft_vlm':
+        ckpt_name = f'{args.alg}_l{args.surgical_n_layers}_seed{args.seed}.pth'
+    elif args.alg == 'fedselect_vlm':
+        frac_pct = int(args.fedselect_frac * 100)
+        ckpt_name = f'{args.alg}_f{frac_pct}_seed{args.seed}.pth'
     else:
         ckpt_name = f'{args.alg}_r{args.lora_r}_seed{args.seed}.pth'
     save_path = os.path.join(args.save_path, ckpt_name)
@@ -142,6 +161,13 @@ def main():
         print(f'adapter_r : {args.adapter_size}')
     elif args.alg == 'feddat_vlm':
         print(f'adapter_r : {args.adapter_size}  α={args.dat_alpha}  β={args.dat_beta}')
+    elif args.alg == 'surgicalft_vlm':
+        print(f'surgical_n: {args.surgical_n_layers} layers (layers 0–{args.surgical_n_layers-1})')
+    elif args.alg == 'fedselect_vlm':
+        n_total = 32  # Mistral-7B
+        n_sel = max(1, int(args.fedselect_frac * n_total))
+        print(f'select_frac: {args.fedselect_frac:.2f}  → top-{n_sel}/{n_total} layers/client/round')
+        print(f'probe_batches: {args.fedselect_probe}')
     else:
         print(f'LoRA r/α  : {args.lora_r} / {args.lora_alpha}')
     print(f'Save path : {save_path}')
@@ -261,9 +287,10 @@ def _parallel_train_round(algclass, train_loaders, a_iter, n_clients, wk_iters):
     """
     def _train_one(cid):
         gpu_id = cid % algclass.n_gpus
-        # wk_iters = number of LOCAL STEPS (mini-batches) this client trains per round
+        # wk_iters=0 → one full epoch (local_steps=None); >0 → fixed mini-batch count
+        steps = None if wk_iters == 0 else wk_iters
         loss, _ = algclass.client_train(cid, train_loaders[cid], a_iter, gpu_id,
-                                        local_steps=wk_iters)
+                                        local_steps=steps)
         return cid, float(loss)
 
     results = {}
@@ -353,6 +380,11 @@ def _write_result(args, save_path, ag, ap, au, o_bar, best_epoch):
             f.write(f'adapter_r : {args.adapter_size}\n')
             f.write(f'dat_alpha : {args.dat_alpha}\n')
             f.write(f'dat_beta  : {args.dat_beta}\n')
+        elif args.alg == 'surgicalft_vlm':
+            f.write(f'surgical_n_layers: {args.surgical_n_layers}\n')
+        elif args.alg == 'fedselect_vlm':
+            f.write(f'fedselect_frac : {args.fedselect_frac}\n')
+            f.write(f'fedselect_probe: {args.fedselect_probe}\n')
         else:
             f.write(f'LoRA r    : {args.lora_r}\n')
         f.write(f'wk_iters  : {args.wk_iters}\n')
@@ -377,9 +409,11 @@ _ALG_DISPLAY = {
     'ffalora_vlm':    'FFA-LoRA',
     'promptfl_vlm':   'PromptFL',
     'fedpeptao_vlm':  'FedPepTAO',
-    'bitfit_vlm':     'BitFit',
-    'llmadapter_vlm': 'LLM-Adapters',
-    'feddat_vlm':     'FedDAT',
+    'bitfit_vlm':      'BitFit',
+    'llmadapter_vlm':  'LLM-Adapters',
+    'feddat_vlm':      'FedDAT',
+    'surgicalft_vlm':  'Surgical FT',
+    'fedselect_vlm':   'FedSelect',
 }
 
 

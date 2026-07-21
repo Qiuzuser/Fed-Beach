@@ -76,8 +76,8 @@ class FedVLMBase(nn.Module):
         lr = getattr(args, 'lr', 2e-4)
         wd = getattr(args, 'weight_decay', 0.0)
         # zeroshot 没有可训练参数，跳过优化器创建（AdamW 空列表会报错）
-        # full-FT 用 8-bit Adam（bitsandbytes）把优化器显存减半，单张 80GB 卡放得下
-        if mode == 'fullft':
+        # full-FT / surgical-FT 用 8-bit Adam（bitsandbytes）把优化器显存减半
+        if mode in ('fullft', 'surgical'):
             import bitsandbytes as bnb
             _make_opt = lambda ps: bnb.optim.AdamW8bit(ps, lr=lr, weight_decay=wd)
         else:

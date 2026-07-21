@@ -15,7 +15,7 @@ import copy
 
 from alg import algs
 from util.evalandprint import evalandprint, load_resume
-from datautil.prepare_data import get_data, ISIC_LABEL_NAMES, GDR_LABEL_NAMES, CAMELYON_LABEL_NAMES
+from datautil.prepare_data import get_data, ISIC_LABEL_NAMES, GDR_LABEL_NAMES, CAMELYON_LABEL_NAMES, COVIDXR_GLOBAL_LABELS
 
 
 def parse_args():
@@ -240,6 +240,10 @@ def main():
         args.n_clients = 5
         args.num_classes = 2
         args.label_names = CAMELYON_LABEL_NAMES
+    elif args.dataset == 'fed_covidxr':
+        args.n_clients = 5
+        args.num_classes = 4  # max across clients (Pakistani has 4)
+        args.label_names = COVIDXR_GLOBAL_LABELS
 
     # Set random seed
     torch.manual_seed(args.seed)

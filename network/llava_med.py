@@ -148,12 +148,14 @@ class _FedDATMLP(nn.Module):
       adapter_c    : local/personal — never communicated; captures client-
                      specific knowledge
 
-    Two forward modes
-    -----------------
-    'global': output = mlp(x) + adapter_s(mlp(x))
-              Used for As update and at inference time.
-    'dat'   : output = mlp(x) + 0.5*adapter_s_hat(mlp(x)) + 0.5*adapter_c(mlp(x))
-              Combines frozen Âs and trainable Ac (DAT); used for Ac update.
+    Three forward modes
+    -------------------
+    'global'  : output = mlp(x) + adapter_s(mlp(x))
+                Server/global eval and As gradient update.
+    'dat'     : output = mlp(x) + 0.5*adapter_s_hat(mlp(x)) + 0.5*adapter_c(mlp(x))
+                DAT training pass for Ac update (uses frozen Âs as teacher).
+    'personal': output = mlp(x) + adapter_s(mlp(x)) + adapter_c(mlp(x))
+                Personalized client inference — fuses global and local adapters.
     """
 
     def __init__(self, mlp: nn.Module,
@@ -174,6 +176,9 @@ class _FedDATMLP(nn.Module):
         mlp_out = self.mlp(x)
         if self._mode == 'global':
             return mlp_out + self.adapter_s(mlp_out)
+        if self._mode == 'personal':
+            # Personalized inference: global + local adapters fused equally
+            return mlp_out + self.adapter_s(mlp_out) + self.adapter_c(mlp_out)
         # 'dat': frozen Âs + trainable Ac, equal weight 0.5 + 0.5
         return (mlp_out
                 + 0.5 * self.adapter_s_hat(mlp_out)
@@ -273,6 +278,9 @@ class LLaVAMedModel(nn.Module):
       'feddat'    – connector + dual adapters (global As + local Ac) with MKD (FedDAT)
       'prompt'    – soft prefix-prompt embeddings only (PromptFL)
       'fedpeptao' – prefix KV cache only (FedPepTAO)
+      'surgical'  – connector + first surgical_n_layers decoder layers, full params (Surgical FT)
+      'fedselect' – connector + ALL LLM decoder layers (same as fullft); per-round gradient-based
+                    layer selection and gradient masking are handled by fedselect_vlm
     """
 
     def __init__(self, model_name: str = DEFAULT_MODEL, mode: str = 'lora',
@@ -283,6 +291,7 @@ class LLaVAMedModel(nn.Module):
                  adapter_size: int = 64,
                  dat_alpha: float = 0.5,
                  dat_beta: float = 0.5,
+                 surgical_n_layers: int = 8,
                  torch_dtype=torch.float16, device_map: Optional[str] = None,
                  gradient_checkpointing: bool = True):
         super().__init__()
@@ -344,6 +353,7 @@ class LLaVAMedModel(nn.Module):
         self.prompt_layer_list = (list(range(n_layers))
                                   if prompt_layer_list is None
                                   else list(prompt_layer_list))
+        self._surgical_n_layers = surgical_n_layers
         self._apply_mode(mode, lora_r, lora_alpha, adapter_size)
 
     # ── trainable-parameter selection ───────────────────────────────
@@ -437,6 +447,30 @@ class LLaVAMedModel(nn.Module):
             for n, p in self.hf_model.named_parameters():
                 if '.adapter_s.' in n or '.adapter_c.' in n:
                     p.requires_grad = True
+        elif mode == 'surgical':
+            # Surgical Fine-Tuning: connector (mm_projector, already enabled above) +
+            # first surgical_n_layers decoder layers with ALL their parameters.
+            # Early layers are most sensitive to input-level domain shifts
+            # (different modalities / anatomy in SLAKE); frozen deeper layers preserve
+            # high-level task knowledge and reduce overfitting.
+            n_lay = self._surgical_n_layers
+            for i, layer in enumerate(self.hf_model.model.layers):
+                if i < n_lay:
+                    for p in layer.parameters():
+                        p.requires_grad = True
+        elif mode == 'fedselect':
+            # FedSelect: all LLM layers need requires_grad=True for the gradient
+            # probe (fedselect_vlm._compute_layer_importance runs loss.backward()
+            # over all layers to rank them by gradient L2 norm).
+            # Effective parameter scope is restricted by fedselect_vlm:
+            #   - _save_client_from_gpu saves ONLY selected layers + connector.
+            #   - _load_client_to_gpu restores server state for non-selected layers.
+            #   → client_adapters[cid] ≈ 25 % of LLM params + connector.
+            for p in self.hf_model.model.layers.parameters():
+                p.requires_grad = True
+            self.hf_model.model.embed_tokens.weight.requires_grad = True
+            self.hf_model.model.norm.weight.requires_grad = True
+            self.hf_model.lm_head.weight.requires_grad = True
         else:
             raise ValueError(f'Unknown mode: {mode}')
 
@@ -564,26 +598,12 @@ class LLaVAMedModel(nn.Module):
         Pass 1, so L_DAT accumulates no gradient on adapter_s.  Likewise,
         adapter_c has requires_grad=False during Pass 2. Gradient checkpointing
         must be disabled for 'feddat' (mode-switching breaks GC recomputation).
-        """
-        # Eval path: single global-only forward for efficiency
-        if not self.hf_model.training:
-            self._set_feddat_mode('global')
-            ids_list, labels_list = [], []
-            for q, a in zip(questions, answers):
-                fid, lab = self._encode_train(q, str(a))
-                ids_list.append(fid)
-                labels_list.append(lab)
-            input_ids, attn, labels = self._pad_batch(ids_list, labels_list)
-            img = process_images(list(images), self.image_processor, self.hf_model.config)
-            dev = self.input_device
-            out = self.hf_model(
-                input_ids=input_ids.to(dev), attention_mask=attn.to(dev),
-                labels=labels.to(dev),
-                images=img.to(dev, dtype=self.hf_model.dtype),
-            )
-            return out.loss
 
-        # ── Build batch ────────────────────────────────────────────────
+        Image tokens are fused via _prepare_multimodal_embeds before the two
+        passes so that labels_dev is aligned with the full (image-expanded)
+        sequence — fixing the shape mismatch in _feddat_kl_loss.
+        """
+        # ── Build batch & expand image tokens once ─────────────────────
         ids_list, labels_list = [], []
         for q, a in zip(questions, answers):
             fid, lab = self._encode_train(q, str(a))
@@ -591,8 +611,21 @@ class LLaVAMedModel(nn.Module):
             labels_list.append(lab)
         input_ids, attn, labels = self._pad_batch(ids_list, labels_list)
         img = process_images(list(images), self.image_processor, self.hf_model.config)
-        dev = self.input_device
-        labels_dev = labels.to(dev)
+        # inputs_embeds / new_labels are image-expanded; shape [B, T_full, D] / [B, T_full]
+        inputs_embeds, new_attn, new_labels = self._prepare_multimodal_embeds(
+            input_ids, attn, labels, img)
+        labels_dev = new_labels   # expanded labels — correct shape for KL masking
+
+        # Eval path: single global-only forward for efficiency
+        if not self.hf_model.training:
+            self._set_feddat_mode('global')
+            out = self.hf_model(
+                input_ids=None,
+                inputs_embeds=inputs_embeds,
+                attention_mask=new_attn,
+                labels=labels_dev,
+            )
+            return out.loss
 
         # ── Pass 1: DAT (Âs frozen + Ac trainable, As temporarily frozen) ─
         for layer in self.hf_model.model.layers:
@@ -601,9 +634,10 @@ class LLaVAMedModel(nn.Module):
                     p.requires_grad = False
         self._set_feddat_mode('dat')
         out_dat = self.hf_model(
-            input_ids=input_ids.to(dev), attention_mask=attn.to(dev),
+            input_ids=None,
+            inputs_embeds=inputs_embeds,
+            attention_mask=new_attn,
             labels=labels_dev,
-            images=img.to(dev, dtype=self.hf_model.dtype),
         )
 
         # ── Pass 2: Global (As trainable, Ac temporarily frozen) ──────
@@ -615,9 +649,10 @@ class LLaVAMedModel(nn.Module):
                     p.requires_grad = False
         self._set_feddat_mode('global')
         out_s = self.hf_model(
-            input_ids=input_ids.to(dev), attention_mask=attn.to(dev),
+            input_ids=None,
+            inputs_embeds=inputs_embeds,
+            attention_mask=new_attn,
             labels=labels_dev,
-            images=img.to(dev, dtype=self.hf_model.dtype),
         )
 
         # ── Restore requires_grad for both adapters ────────────────────
@@ -679,13 +714,17 @@ class LLaVAMedModel(nn.Module):
         prefix_mask = torch.ones(B, self.n_prefix_tokens, dtype=new_attn.dtype, device=dev)
         extended_attn = torch.cat([prefix_mask, new_attn], dim=1)
 
+        # use_cache=True is required: Mistral only reads past_key_values_length
+        # (for correct RoPE position_ids and 4D causal mask) when use_cache=True.
+        # With use_cache=False, past_key_values_length=0 → positions start at 0
+        # instead of n_prefix → wrong RoPE → NaN loss. Returned cache is discarded.
         out = self.hf_model(
             input_ids=None,
             inputs_embeds=inputs_embeds,
             attention_mask=extended_attn,
             labels=new_labels,
             past_key_values=past_key_values,
-            use_cache=False,
+            use_cache=True,
         )
         return out.loss
 
@@ -785,12 +824,21 @@ class LLaVAMedModel(nn.Module):
         dev = self.input_device
         out_texts = []
 
+        # Zero-shot: no fine-tuning → model generates verbose explanations by default.
+        # Append a concise-answer instruction so exact-match evaluation is meaningful.
+        # (Trained methods already learn short answers from supervision; suffix is harmless for them.)
+        if self.mode == 'zeroshot':
+            questions = [q + "\nAnswer with a single word or short phrase. Do not explain."
+                         for q in questions]
+
         if self.mode == 'fedpeptao':
             for img, q in zip(images, questions):
                 out_texts.append(self._generate_fedpeptao(img, q, max_new_tokens))
             return out_texts
 
         if self.mode == 'prompt':
+            # hf_model.generate() doesn't support inputs_embeds; use manual greedy loop
+            # (same pattern as _generate_fedpeptao).
             for img, q in zip(images, questions):
                 prompt = self._build_prompt(q, answer=None)
                 input_ids = tokenizer_image_token(
@@ -805,22 +853,43 @@ class LLaVAMedModel(nn.Module):
                     inputs_embeds, new_attn,
                     torch.full((1, inputs_embeds.shape[1]), IGNORE_INDEX,
                                dtype=torch.long, device=inputs_embeds.device))
-                output_ids = self.hf_model.generate(
+                # First step: full forward with inputs_embeds → get first token + KV cache
+                out = self.hf_model(
+                    input_ids=None,
                     inputs_embeds=inputs_embeds,
                     attention_mask=new_attn,
-                    do_sample=False,
-                    max_new_tokens=max_new_tokens,
                     use_cache=True,
-                    pad_token_id=self.tokenizer.pad_token_id,
                 )
-                text = self.tokenizer.decode(
-                    output_ids[0], skip_special_tokens=True).strip()
+                next_token = out.logits[:, -1, :].argmax(dim=-1)
+                generated = [next_token.item()]
+                kv_cache = out.past_key_values
+                new_attn = torch.cat(
+                    [new_attn, torch.ones(1, 1, dtype=new_attn.dtype,
+                                         device=new_attn.device)], dim=1)
+                # Continue token-by-token using KV cache
+                for _ in range(max_new_tokens - 1):
+                    if next_token.item() == self.tokenizer.eos_token_id:
+                        break
+                    out = self.hf_model(
+                        input_ids=next_token.unsqueeze(0),
+                        attention_mask=new_attn,
+                        past_key_values=kv_cache,
+                        use_cache=True,
+                    )
+                    next_token = out.logits[:, -1, :].argmax(dim=-1)
+                    generated.append(next_token.item())
+                    kv_cache = out.past_key_values
+                    new_attn = torch.cat(
+                        [new_attn, torch.ones(1, 1, dtype=new_attn.dtype,
+                                              device=new_attn.device)], dim=1)
+                text = self.tokenizer.decode(generated, skip_special_tokens=True).strip()
                 out_texts.append(text)
             return out_texts
 
-        # FedDAT inference: use only the global adapter As
+        # FedDAT inference mode: 'global' for server_eval (A_G), 'personal' for
+        # client_eval (A_P). Set via _feddat_infer_mode by the caller; default 'global'.
         if self.mode == 'feddat':
-            self._set_feddat_mode('global')
+            self._set_feddat_mode(getattr(self, '_feddat_infer_mode', 'global'))
 
         for img, q in zip(images, questions):
             prompt = self._build_prompt(q, answer=None)
@@ -928,6 +997,7 @@ def build_llava_med(args, device: Optional[str] = None) -> 'LLaVAMedModel':
     adapter_size = getattr(args, 'adapter_size', 64)
     dat_alpha = getattr(args, 'dat_alpha', 0.5)
     dat_beta  = getattr(args, 'dat_beta',  0.5)
+    surgical_n_layers = getattr(args, 'surgical_n_layers', 8)
     # LLaVA-Med v1.5 weights are bf16-native; bf16 is more numerically stable
     # than fp16 for LoRA/connector training and is supported on A100/H100.
     dtype = torch.bfloat16 if getattr(args, 'fp16', True) else torch.float32
@@ -945,6 +1015,7 @@ def build_llava_med(args, device: Optional[str] = None) -> 'LLaVAMedModel':
         prompt_layer_list=prompt_layer_list,
         adapter_size=adapter_size,
         dat_alpha=dat_alpha, dat_beta=dat_beta,
+        surgical_n_layers=surgical_n_layers,
         torch_dtype=dtype, device_map=device_map,
         gradient_checkpointing=gc,
     )

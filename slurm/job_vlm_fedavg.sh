@@ -45,7 +45,7 @@ python main_vlm.py \
     --root_dir   /share/public/qky/datasets/ \
     --save_path  ./VLM/ \
     --iters      100 \
-    --wk_iters   30 \
+    --wk_iters   0 \
     --batch      2 \
     --lr         2e-5 \
     --eval_every 10 \

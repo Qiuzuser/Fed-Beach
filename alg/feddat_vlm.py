@@ -36,12 +36,26 @@ Reference: Chen et al., "FedDAT: An Approach for Foundation Model Finetuning
 import copy
 import torch
 from alg.base_vlm import FedVLMBase
+from util.train_vlm import eval_vlm
 
 
 class feddat_vlm(FedVLMBase):
     def __init__(self, args):
         args.vlm_mode = 'feddat'
         super().__init__(args)
+
+    def client_eval(self, cid: int, dataloader, max_samples: int = None):
+        """Personalized eval: load client state (adapter_s + adapter_c) and
+        switch to 'personal' inference mode so both adapters contribute."""
+        gpu_id = cid % self.n_gpus
+        with self.gpu_locks[gpu_id]:
+            model = self.gpu_models[gpu_id]
+            model.load_trainable_state_dict(self.client_adapters[cid])
+            model._feddat_infer_mode = 'personal'
+            result = eval_vlm(model, dataloader, f'cuda:{gpu_id}',
+                              max_samples=max_samples)
+            model._feddat_infer_mode = 'global'
+            return result
 
     def server_aggre(self):
         """FedAvg over connector + adapter_s; adapter_c remains client-local.

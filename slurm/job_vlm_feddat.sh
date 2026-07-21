@@ -37,7 +37,7 @@ python main_vlm.py \
     --root_dir     /share/public/qky/datasets/ \
     --save_path    ./VLM/ \
     --iters        100 \
-    --wk_iters     30 \
+    --wk_iters   0 \
     --batch        1 \
     --lr           1e-4 \
     --adapter_size 64 \

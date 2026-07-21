@@ -4,12 +4,12 @@ Algorithm : fedpeptao_vlm
 Model     : /share/public/qky/VLM/models/llava-med-v1.5-mistral-7b
 n_prefix  : 20
 layer_list: all
-wk_iters  : 30
+wk_iters  : 0
 iters     : 100
 Seed      : 0
-Best round: 0
+Best round: 99
 
-A_G (global SLAKE test):   0.0000
-A_P (personalized SLAKE):  0.0000
-A_U (unseen VQA-RAD):      0.0000
-O   (overall):             0.0000
+A_G (global SLAKE test):   0.8040
+A_P (personalized SLAKE):  0.8040
+A_U (unseen VQA-RAD):      0.3801
+O   (overall):             0.6627

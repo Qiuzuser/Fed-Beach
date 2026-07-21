@@ -103,6 +103,17 @@ cks_isic*/
 *.pt
 *.ckpt
 
+# VLM training logs (keep result csv/png/txt, drop raw slurm logs)
+VLM/logs/
+
+# Large archives
+*.tar.gz
+*.tar
+
+# Editor / HF backup files
+*.bak_hf
+*.bak
+
 # Keep result tables but ignore generated HTML plots if large
 results_*.html
 
