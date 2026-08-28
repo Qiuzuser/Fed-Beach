@@ -259,7 +259,7 @@ def main():
     print(f"Algorithm: {args.alg}")
     print(f"Model: {args.model}")
     print(f"Dataset: {args.dataset}")
-    print(f"Total clients: 6")
+    print(f"Total clients: {args.n_clients}")
     print(f"Iterations: {args.iters}")
     print(f"Learning rate: {args.lr}")
     print(f"Batch size: {args.batch}")

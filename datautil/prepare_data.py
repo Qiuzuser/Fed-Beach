@@ -852,16 +852,17 @@ def _load_umontreal_client(root_dir, seed=0):
     base = root_dir + 'FL-COVID-XR/UMontreal/'
     meta_path = base + 'metadata.csv'
     img_dir = base + 'images/'
-    all_paths, all_labels = [], []
+    records = []
     with open(meta_path, 'r') as f:
         header = f.readline()
         for line in f:
             parts = line.strip().split(',')
             if len(parts) < 24:
                 continue
+            patient_id = parts[0]
             finding = parts[4]
             filename = parts[23]
-            if not filename or finding in ('todo', 'Unknown', 'finding', ''):
+            if not patient_id or not filename or finding in ('todo', 'Unknown', 'finding', ''):
                 continue
             img_path = os.path.join(img_dir, filename)
             if not os.path.isfile(img_path):
@@ -872,20 +873,28 @@ def _load_umontreal_client(root_dir, seed=0):
                 label = 2
             else:
                 label = 1  # Other Pneumonia
-            all_paths.append(img_path)
-            all_labels.append(label)
-    n = len(all_paths)
-    idx = np.arange(n)
+            records.append((img_path, label, patient_id))
+
+    # Split on patients, not images: this source holds several views/dates per patient.
+    patient_ids = sorted({pid for _, _, pid in records})
+    idx = np.arange(len(patient_ids))
     np.random.seed(seed)
     np.random.shuffle(idx)
-    n_val = max(1, int(n * 0.1))
-    n_test = max(1, int(n * 0.1))
-    val_idx = idx[:n_val]
-    test_idx = idx[n_val:n_val + n_test]
-    train_idx = idx[n_val + n_test:]
-    def _subset(indices):
-        return [all_paths[i] for i in indices], [all_labels[i] for i in indices]
-    return _subset(train_idx), _subset(val_idx), _subset(test_idx)
+    n_val = max(1, int(len(patient_ids) * 0.1))
+    n_test = max(1, int(len(patient_ids) * 0.1))
+    val_patients = {patient_ids[i] for i in idx[:n_val]}
+    test_patients = {patient_ids[i] for i in idx[n_val:n_val + n_test]}
+    train_patients = {patient_ids[i] for i in idx[n_val + n_test:]}
+
+    def _subset(patient_set):
+        paths, labels = [], []
+        for img_path, label, patient_id in records:
+            if patient_id in patient_set:
+                paths.append(img_path)
+                labels.append(label)
+        return paths, labels
+
+    return _subset(train_patients), _subset(val_patients), _subset(test_patients)
 
 
 def _load_rsna_client(root_dir, seed=0):
