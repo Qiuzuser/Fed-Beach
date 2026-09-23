@@ -12,13 +12,15 @@ Adaptation notes for BiomedCLIP:
     FedAvg) are identical to the paper.
 """
 
+import math
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
 
 from util.modelsel import modelsel
-from util.traineval import test
+from util.traineval import clip_autocast, test
 
 
 # ---------------------------------------------------------------------------
@@ -56,23 +58,25 @@ def _fedpgp_train(model, dataloader, optimizer, device, mu, temp):
         data = data.to(device).float()
         target = target.to(device).long()
 
-        text_0, text_sigma, text_full, logits = model(data)
+        with clip_autocast(device):
+            text_0, text_sigma, text_full, logits = model(data)
 
-        # Classification loss
-        cls_loss = F.cross_entropy(logits, target)
+            # Classification loss
+            cls_loss = F.cross_entropy(logits, target)
 
-        # Contrastive regularization loss (per-class cosine similarity)
-        # text_0, text_sigma, text_full are each (n_cls, 512)
-        # Matches official: logits = cat([posi, nega], dim=1); logits /= temp
-        posi = cos(text_0, text_sigma)                                      # (n_cls,)
-        nega = cos(text_sigma, text_full)                                   # (n_cls,)
-        contr_logits = torch.cat(
-            (posi.reshape(-1, 1), nega.reshape(-1, 1)), dim=1)             # (n_cls, 2)
-        contr_logits = contr_logits / temp
-        contr_target = torch.zeros(contr_logits.size(0), dtype=torch.long, device=device)
-        contr_loss = F.cross_entropy(contr_logits, contr_target)
+            # Contrastive regularization loss (per-class cosine similarity)
+            # text_0, text_sigma, text_full are each (n_cls, 512)
+            # Matches official: logits = cat([posi, nega], dim=1); logits /= temp
+            posi = cos(text_0, text_sigma)                                  # (n_cls,)
+            nega = cos(text_sigma, text_full)                               # (n_cls,)
+            contr_logits = torch.cat(
+                (posi.reshape(-1, 1), nega.reshape(-1, 1)), dim=1)         # (n_cls, 2)
+            contr_logits = contr_logits / temp
+            contr_target = torch.zeros(
+                contr_logits.size(0), dtype=torch.long, device=device)
+            contr_loss = F.cross_entropy(contr_logits, contr_target)
 
-        loss = cls_loss + mu * contr_loss
+            loss = cls_loss + mu * contr_loss
 
         optimizer.zero_grad()
         loss.backward()
@@ -111,24 +115,29 @@ def _fedpgp_communication(server_model, client_models, client_weights):
     Returns:
         (server_model, client_models) with sigma synchronized.
     """
-    server_sd = server_model.state_dict()
-    client_sds = [m.state_dict() for m in client_models]
+    if len(client_models) != len(client_weights):
+        raise ValueError('models and client_weights must have equal lengths')
+    if (any(not math.isfinite(w) or w < 0 for w in client_weights)
+            or not math.isclose(sum(client_weights), 1.0)):
+        raise ValueError('client_weights must be non-negative and sum to one')
+    visible = [(w, model) for w, model in zip(client_weights, client_models) if w > 0]
 
     with torch.no_grad():
-        # --- aggregate sigma ---
-        agg = torch.zeros_like(server_sd['sigma'], dtype=torch.float32)
-        for w, sd in zip(client_weights, client_sds):
-            agg += w * sd['sigma'].float()
-        agg = agg.to(server_sd['sigma'].dtype)
+        # Only shared sigma is communicated. Exclude held-out clients entirely,
+        # including from tensor arithmetic (zero times NaN is still NaN).
+        agg = torch.zeros_like(server_model.sigma, dtype=torch.float32)
+        for w, model in visible:
+            agg.add_(model.sigma.float(), alpha=w)
+        agg = agg.to(server_model.sigma.dtype)
 
-        server_sd['sigma'].data.copy_(agg)
-        for sd in client_sds:
-            sd['sigma'].data.copy_(agg)
+        server_model.sigma.copy_(agg)
+        for _, model in visible:
+            model.sigma.copy_(agg)
 
         # --- U and V: NOT aggregated, stay per-client ---
         # Zero out server's U and V so server_eval computes ctx = sigma only.
-        server_model.U.data.zero_()
-        server_model.V.data.zero_()
+        server_model.U.zero_()
+        server_model.V.zero_()
 
     return server_model, client_models
 
@@ -177,8 +186,38 @@ class fedpgp(torch.nn.Module):
         self.mu = getattr(args, 'fedpgp_mu', 1.0)
         self.temp = getattr(args, 'fedpgp_temp', 0.5)
         self.args = args
+        self._loaders_attached = False
+        self.train_sample_counts = []
+
+    def attach_train_loaders(self, loaders):
+        """Weight sigma by visible training sample counts, as in official FedPGP."""
+        if self._loaders_attached:
+            raise RuntimeError('training loaders have already been attached')
+        if len(loaders) != self.args.n_clients:
+            raise ValueError('training loader count does not match clients')
+        unseen = getattr(self.args, 'unseen_client', -1)
+        counts = [len(loader.dataset) if cid != unseen and loader is not None else 0
+                  for cid, loader in enumerate(loaders)]
+        if not sum(counts) or any(n <= 0 for cid, n in enumerate(counts) if cid != unseen):
+            raise ValueError('every visible client needs a non-empty training set')
+        self.train_sample_counts = counts
+        self.client_weight = [n / sum(counts) for n in counts]
+        self._loaders_attached = True
+
+    def clip_checkpoint_state_dict(self):
+        return {'version': 1, 'client_weight': list(self.client_weight),
+                'train_sample_counts': list(self.train_sample_counts)}
+
+    def validate_clip_checkpoint_state_dict(self, state):
+        if not self._loaders_attached or state != self.clip_checkpoint_state_dict():
+            raise ValueError('FedPGP training sample counts or aggregation configuration changed')
+
+    def load_clip_checkpoint_state_dict(self, state):
+        self.validate_clip_checkpoint_state_dict(state)
 
     def client_train(self, c_idx, dataloader, round):
+        if not self._loaders_attached or self.client_weight[c_idx] <= 0:
+            raise RuntimeError('attach visible training loaders before local training')
         train_loss, train_acc = _fedpgp_train(
             self.client_model[c_idx], dataloader,
             self.optimizers[c_idx], self.args.device,
@@ -187,6 +226,8 @@ class fedpgp(torch.nn.Module):
         return train_loss, train_acc
 
     def server_aggre(self):
+        if not self._loaders_attached:
+            raise RuntimeError('attach training loaders before sample-weighted aggregation')
         self.server_model, self.client_model = _fedpgp_communication(
             self.server_model, self.client_model, self.client_weight)
 

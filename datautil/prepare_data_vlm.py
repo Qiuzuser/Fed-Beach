@@ -5,12 +5,13 @@ SLAKE  → 6 clients (location × modality natural partition)
 VQA-RAD → unseen test set (A_U)
 
 Client partition rules:
-  C0: Lung + X-Ray           (2808)
-  C1: Abdomen + CT           (2616)
-  C2: Brain_Tissue/Brain + MRI (1721)
-  C3: Lung/Chest* + CT       (1039, all chest-CT)
-  C4: Abdomen+MRI, Pelvic+CT (859)
-  C5: Brain*/Neck + CT       (730)
+  C0: Lung + X-Ray
+  C1: Abdomen + CT
+  C2: Brain_Tissue/Brain + MRI
+  C3: Lung/Chest* + CT
+  C4: Abdomen+MRI, Pelvic+CT
+  C5: Brain*/Neck + CT
+  Lung + MRI is outside the existing six-group partition.
 """
 
 import os
@@ -140,14 +141,14 @@ def _load_slake_split(hf_dataset, img_dir: str, split_name: str, seed: int = 0):
 
     Returns {client_id: [records]}  where each record is
     {'image': path_str, 'question': str, 'answer': str}.
-    Only English questions are kept.
+    Both English and Chinese questions are retained in their original split.
     """
     client_records = {i: [] for i in range(N_VLM_CLIENTS)}
+    unassigned = 0
     for item in hf_dataset:
-        if item['q_lang'] != 'en':
-            continue
         cid = _assign_client(item['location'], item['modality'])
         if cid < 0:
+            unassigned += 1
             continue
         rec = {
             'image': item['img_name'],   # relative path under imgs/
@@ -155,6 +156,9 @@ def _load_slake_split(hf_dataset, img_dir: str, split_name: str, seed: int = 0):
             'answer': item['answer'],
         }
         client_records[cid].append(rec)
+    if unassigned:
+        print(f'[SLAKE {split_name}] {unassigned} records outside the six-client '
+              'location/modality partition; no language filtering is applied')
     return client_records
 
 

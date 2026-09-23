@@ -1,3 +1,4 @@
 torch==1.13.1
 torchvision
 PIL
+scipy>=1.9

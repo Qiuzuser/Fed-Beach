@@ -65,6 +65,25 @@ class fedselect_vlm(FedVLMBase):
         print(f'[FedSelect] select_frac={self._select_frac:.2f}  '
               f'→ {self._n_select}/{n_layers} layers selected per client per round')
 
+    def parameter_metrics(self, cid=0):
+        if self.client_masks[cid]:
+            trainable = self._state_numel(self.client_adapters[cid])
+        else:
+            model = self.gpu_models[0].hf_model.model
+            trainable = sum(
+                p.numel() for layer in model.layers[:self._n_select]
+                for p in layer.parameters())
+            trainable += sum(p.numel() for p in model.mm_projector.parameters())
+        _, total = self.gpu_models[0].count_trainable_params()
+        percentage = 100.0 * trainable / total if total else 0.0
+        return {
+            'trainable_params': int(trainable),
+            'trainable_percentage': float(percentage),
+            'total_params': int(total),
+            'global_params': int(trainable),
+            'private_params': 0,
+        }
+
     # ── internal: load / save (override base class) ───────────────────
 
     def _load_client_to_gpu(self, cid: int, gpu_id: int):
@@ -159,55 +178,62 @@ class fedselect_vlm(FedVLMBase):
         device = f'cuda:{gpu_id}'
 
         with self.gpu_locks[gpu_id]:
-            self._load_client_to_gpu(cid, gpu_id)
-            model = self.gpu_models[gpu_id]
+            memory_devices = self._start_memory_tracking(gpu_id)
+            self._record_download(cid)
+            try:
+                self._load_client_to_gpu(cid, gpu_id)
+                model = self.gpu_models[gpu_id]
 
-            # ── 1. Probe ──────────────────────────────────────────────
-            norms    = self._compute_layer_importance(model, dataloader, device)
-            n_layers = len(model.hf_model.model.layers)
-            ranked   = sorted(range(n_layers), key=lambda li: -norms[li])
-            selected = set(ranked[:self._n_select])
-            self.client_masks[cid] = selected
+                # ── 1. Probe ──────────────────────────────────────────
+                norms    = self._compute_layer_importance(model, dataloader, device)
+                n_layers = len(model.hf_model.model.layers)
+                ranked   = sorted(range(n_layers), key=lambda li: -norms[li])
+                selected = set(ranked[:self._n_select])
+                self.client_masks[cid] = selected
 
-            # ── 2. Fresh optimizer: selected layers + connector only ──
-            lr = getattr(self.args, 'lr', 2e-4)
-            wd = getattr(self.args, 'weight_decay', 0.0)
-            sel_params = []
-            for li, layer in enumerate(model.hf_model.model.layers):
-                if li in selected:
-                    sel_params.extend(list(layer.parameters()))
-            sel_params.extend(
-                list(model.hf_model.model.mm_projector.parameters()))
-            optimizer = bnb.optim.AdamW8bit(sel_params, lr=lr, weight_decay=wd)
+                # ── 2. Fresh optimizer: selected layers + connector only ──
+                lr = getattr(self.args, 'lr', 2e-4)
+                wd = getattr(self.args, 'weight_decay', 0.0)
+                sel_params = []
+                for li, layer in enumerate(model.hf_model.model.layers):
+                    if li in selected:
+                        sel_params.extend(list(layer.parameters()))
+                sel_params.extend(
+                    list(model.hf_model.model.mm_projector.parameters()))
+                optimizer = bnb.optim.AdamW8bit(
+                    sel_params, lr=lr, weight_decay=wd)
 
-            # ── 3. Training loop with gradient masking ────────────────
-            model.hf_model.train()
-            total_loss, n_batches = 0.0, 0
+                # ── 3. Training loop with gradient masking ────────────
+                model.hf_model.train()
+                total_loss, n_batches = 0.0, 0
 
-            for step, (images, questions, answers) in enumerate(dataloader):
-                if local_steps is not None and step >= local_steps:
-                    break
-                optimizer.zero_grad()
-                loss = model.forward_loss(images, questions, answers, device)
-                if loss is None or (hasattr(loss, 'isnan') and loss.isnan()):
-                    continue
-                loss.backward()
+                for step, (images, questions, answers) in enumerate(dataloader):
+                    if local_steps is not None and step >= local_steps:
+                        break
+                    optimizer.zero_grad()
+                    loss = model.forward_loss(images, questions, answers, device)
+                    if loss is None or (hasattr(loss, 'isnan') and loss.isnan()):
+                        continue
+                    loss.backward()
 
-                with torch.no_grad():
-                    for li, layer in enumerate(model.hf_model.model.layers):
-                        if li not in selected:
-                            for p in layer.parameters():
-                                if p.grad is not None:
-                                    p.grad.zero_()
+                    with torch.no_grad():
+                        for li, layer in enumerate(model.hf_model.model.layers):
+                            if li not in selected:
+                                for p in layer.parameters():
+                                    if p.grad is not None:
+                                        p.grad.zero_()
 
-                torch.nn.utils.clip_grad_norm_(
-                    [p for p in model.parameters() if p.requires_grad], 1.0)
-                optimizer.step()
-                total_loss += loss.item()
-                n_batches  += 1
+                    torch.nn.utils.clip_grad_norm_(
+                        [p for p in model.parameters() if p.requires_grad], 1.0)
+                    optimizer.step()
+                    total_loss += loss.item()
+                    n_batches += 1
 
-            # ── 4. Save selected layers + connector only ───────────────
-            self._save_client_from_gpu(cid, gpu_id)
+                # ── 4. Save selected layers + connector only ──────────
+                self._save_client_from_gpu(cid, gpu_id)
+                self._record_upload(cid)
+            finally:
+                self._finish_memory_tracking(cid, memory_devices)
 
         return total_loss / max(n_batches, 1), 0.0
 

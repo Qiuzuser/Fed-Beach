@@ -7,7 +7,7 @@ from alg.base_vlm import FedVLMBase
 
 class fedavglora_vlm(FedVLMBase):
     def __init__(self, args):
-        args.vlm_mode = 'lora'
+        args.vlm_mode = 'fedavglora'
         super().__init__(args)
 
     def server_aggre(self):

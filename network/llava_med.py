@@ -9,7 +9,7 @@ Uses the OFFICIAL llava package (github.com/microsoft/LLaVA-Med) model class
 
 Trains only:
   - connector : model.model.mm_projector  (mlp2x_gelu: Linear-GELU-Linear)
-  - LLM       : LoRA on (q_proj, v_proj)  [lora / ffalora]  or full  [fullft]
+  - LLM       : method-specific LoRA projections or full parameters [fullft]
 The CLIP vision tower is ALWAYS frozen.
 
 Prompt format : mistral_instruct  ->  "[INST] <image>\n{q} [/INST] {a}</s>"
@@ -35,9 +35,13 @@ from llava.constants import IMAGE_TOKEN_INDEX, IGNORE_INDEX, DEFAULT_IMAGE_TOKEN
 from llava.conversation import conv_templates
 from llava.mm_utils import tokenizer_image_token, process_images
 
-DEFAULT_MODEL = '/share/public/qky/VLM/models/llava-med-v1.5-mistral-7b'
-LOCAL_CLIP    = '/share/public/qky/VLM/models/clip-vit-large-patch14-336'
+DEFAULT_MODEL = '/data/zlh/models/llava-med-v1.5-mistral-7b'
+LOCAL_CLIP    = '/data/zlh/models/clip-vit-large-patch14-336'
 _LORA_TARGETS = ('q_proj', 'v_proj')
+_FEDAVG_LORA_TARGETS = (
+    'q_proj', 'k_proj', 'v_proj', 'o_proj',
+    'gate_proj', 'up_proj', 'down_proj',
+)
 _CONV_MODE    = 'mistral_instruct'
 
 
@@ -247,19 +251,16 @@ class _LoRALinear(nn.Module):
 
 def _inject_lora(mistral_model, r: int, alpha: float, freeze_a: bool = False,
                  target_modules=_LORA_TARGETS):
-    """Replace q_proj/v_proj in each Mistral decoder layer with LoRA variants.
-
-    `mistral_model` is the inner MistralModel (has `.layers`); the vision tower
-    and mm_projector live as siblings and are NOT touched.
-    """
+    """Replace selected attention and MLP projections with LoRA variants."""
     for layer in mistral_model.layers:
-        attn = layer.self_attn
-        for mod_name in target_modules:
-            if hasattr(attn, mod_name):
-                orig = getattr(attn, mod_name)
+        for module in (layer.self_attn, layer.mlp):
+            for mod_name in target_modules:
+                if not hasattr(module, mod_name):
+                    continue
+                orig = getattr(module, mod_name)
                 if isinstance(orig, _LoRALinear):
                     continue
-                setattr(attn, mod_name, _LoRALinear(orig, r, alpha, freeze_a))
+                setattr(module, mod_name, _LoRALinear(orig, r, alpha, freeze_a))
     return mistral_model
 
 
@@ -269,11 +270,12 @@ class LLaVAMedModel(nn.Module):
     """Thin wrapper around the official LlavaMistralForCausalLM.
 
     mode:
-      'zeroshot'  – nothing trainable, inference only
-      'fullft'    – connector + full LLM trainable
-      'lora'      – connector trainable; LoRA (lora_A + lora_B) on LLM attn
-      'ffalora'   – connector trainable; FFA-LoRA (only lora_B) on LLM attn
-      'bitfit'    – connector trainable; bias-only params in LLM (BitFit)
+      'zeroshot'   – nothing trainable, inference only
+      'fullft'     – connector + full LLM trainable
+      'lora'       – connector + LoRA A/B on attention Q/V
+      'fedavglora' – connector + LoRA A/B on attention Q/K/V/O and MLP gate/up/down
+      'ffalora'    – connector + frozen-A FFA-LoRA on attention Q/V
+      'bitfit'     – connector trainable; bias-only params in LLM (BitFit)
       'adapter'   – connector trainable; bottleneck series adapters after each MLP (LLM-Adapters)
       'feddat'    – connector + dual adapters (global As + local Ac) with MKD (FedDAT)
       'prompt'    – soft prefix-prompt embeddings only (PromptFL)
@@ -407,8 +409,13 @@ class LLaVAMedModel(nn.Module):
             self.hf_model.model.embed_tokens.weight.requires_grad = True
             self.hf_model.model.norm.weight.requires_grad = True
             self.hf_model.lm_head.weight.requires_grad = True
-        elif mode == 'lora':
-            _inject_lora(self.hf_model.model, r, alpha, freeze_a=False)
+        elif mode in ('lora', 'fedavglora'):
+            targets = (_FEDAVG_LORA_TARGETS
+                       if mode == 'fedavglora' else _LORA_TARGETS)
+            _inject_lora(
+                self.hf_model.model, r, alpha, freeze_a=False,
+                target_modules=targets,
+            )
             for n, p in self.hf_model.named_parameters():
                 if 'lora_' in n:
                     p.requires_grad = True
@@ -984,7 +991,7 @@ def build_llava_med(args, device: Optional[str] = None) -> 'LLaVAMedModel':
     """Build LLaVAMedModel from an args namespace.
 
     fullft → device_map='auto' (shard across GPUs); device arg ignored.
-    lora/ffalora/zeroshot/prompt → load on CPU then move to `device`.
+    PEFT/zeroshot modes → load on CPU then move to `device`.
     """
     mode = getattr(args, 'vlm_mode', 'lora')
     model_name = getattr(args, 'model_name',

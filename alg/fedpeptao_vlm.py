@@ -72,6 +72,19 @@ class fedpeptao_vlm(FedVLMBase):
         self._head_dim    = cfg.hidden_size // cfg.num_attention_heads
         self._prompt_layer_list = m.prompt_layer_list   # default: all 32 layers
 
+    def _global_layer_count(self):
+        return len({i for i in self._prompt_layer_list
+                    if 0 <= i < self._n_layers})
+
+    def global_private_parameter_counts(self, cid=0):
+        trainable = self._state_numel(self.client_adapters[cid])
+        global_params = trainable * self._global_layer_count() // self._n_layers
+        return global_params, trainable - global_params
+
+    def communication_download_bytes(self, cid):
+        total = self._state_bytes(self.server_adapter)
+        return total * self._global_layer_count() // self._n_layers
+
     def server_aggre(self):
         """FedAvg over prefix encoder params, then apply per-client personalization.
 

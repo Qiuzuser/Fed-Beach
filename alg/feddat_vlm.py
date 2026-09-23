@@ -44,6 +44,27 @@ class feddat_vlm(FedVLMBase):
         args.vlm_mode = 'feddat'
         super().__init__(args)
 
+    @staticmethod
+    def _is_global_key(key):
+        return ('.adapter_s.' in key and '.adapter_s_hat.' not in key) \
+            or 'mm_projector' in key
+
+    def global_private_parameter_counts(self, cid=0):
+        state = self.client_adapters[cid]
+        global_params = self._state_numel(
+            {k: v for k, v in state.items() if self._is_global_key(k)})
+        return global_params, self._state_numel(state) - global_params
+
+    def communication_upload_bytes(self, cid):
+        return self._state_bytes(
+            {k: v for k, v in self.client_adapters[cid].items()
+             if self._is_global_key(k)})
+
+    def communication_download_bytes(self, cid):
+        return self._state_bytes(
+            {k: v for k, v in self.server_adapter.items()
+             if self._is_global_key(k)})
+
     def client_eval(self, cid: int, dataloader, max_samples: int = None):
         """Personalized eval: load client state (adapter_s + adapter_c) and
         switch to 'personal' inference mode so both adapters contribute."""
@@ -52,10 +73,11 @@ class feddat_vlm(FedVLMBase):
             model = self.gpu_models[gpu_id]
             model.load_trainable_state_dict(self.client_adapters[cid])
             model._feddat_infer_mode = 'personal'
-            result = eval_vlm(model, dataloader, f'cuda:{gpu_id}',
-                              max_samples=max_samples)
-            model._feddat_infer_mode = 'global'
-            return result
+            try:
+                return eval_vlm(model, dataloader, f'cuda:{gpu_id}',
+                                max_samples=max_samples)
+            finally:
+                model._feddat_infer_mode = 'global'
 
     def server_aggre(self):
         """FedAvg over connector + adapter_s; adapter_c remains client-local.

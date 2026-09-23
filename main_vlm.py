@@ -9,8 +9,8 @@ Example:
     # Zero-shot evaluation
     python main_vlm.py --alg zeroshot_vlm
 
-    # FedLoRA training (100 rounds)
-    python main_vlm.py --alg fedavglora_vlm --iters 100 --lr 2e-4 --lora_r 8
+    # FedLoRA training (200 rounds)
+    python main_vlm.py --alg fedavglora_vlm --iters 200 --lr 2e-4 --lora_r 8
 
     # Resume from checkpoint
     python main_vlm.py --alg fedavglora_vlm --resume
@@ -18,7 +18,7 @@ Example:
     # Custom model path
     python main_vlm.py --alg fedavglora_vlm \
         --model_name /path/to/llava-med \
-        --root_dir /share/public/qky/datasets/
+        --root_dir /data/zlh/datasets/
 """
 
 import argparse
@@ -37,7 +37,7 @@ from util.evalandprint_vlm import (
 )
 
 
-def parse_args():
+def parse_args(argv=None):
     p = argparse.ArgumentParser(description='Federated VLM (LLaVA-Med) experiments')
     # Algorithm & model
     p.add_argument('--alg', type=str, default='fedavglora_vlm',
@@ -46,22 +46,24 @@ def parse_args():
                             'fedpeptao_vlm', 'bitfit_vlm', 'llmadapter_vlm',
                             'feddat_vlm', 'surgicalft_vlm', 'fedselect_vlm'])
     p.add_argument('--model_name', type=str,
-                   default='microsoft/llava-med-v1.5-mistral-7b',
+                   default='/data/zlh/models/llava-med-v1.5-mistral-7b',
                    help='HuggingFace model ID or local path')
     # Data
     p.add_argument('--root_dir', type=str,
-                   default='/share/public/qky/datasets/',
+                   default='/data/zlh/datasets/',
                    help='Root directory containing SLAKE/ and VQA-RAD/')
-    p.add_argument('--save_path', type=str, default='./VLM/',
+    p.add_argument('--save_path', type=str, default='./VLM_v3/',
                    help='Directory to save checkpoints and logs')
     # Training
     p.add_argument('--lr', type=float, default=2e-4)
-    p.add_argument('--batch', type=int, default=2,
-                   help='Batch size per client (keep small for 7B model)')
-    p.add_argument('--iters', type=int, default=100,
+    p.add_argument('--batch', type=int, default=16,
+                   help='Batch size per client')
+    p.add_argument('--iters', type=int, default=200,
                    help='Total communication rounds')
     p.add_argument('--wk_iters', type=int, default=0,
-                   help='Local training steps per round; 0 = one full epoch over local data')
+                   help='Legacy alias: only 0 (full epoch) is supported; use --local_epochs')
+    p.add_argument('--local_epochs', type=int, default=1,
+                   help='Complete local epochs per communication round')
     p.add_argument('--eval_every', type=int, default=5,
                    help='Evaluate every N rounds')
     # LoRA
@@ -101,17 +103,26 @@ def parse_args():
     p.add_argument('--device', type=str, default='cuda')
     p.add_argument('--fp16', action='store_true', default=True)
     p.add_argument('--gradient_checkpointing', action='store_true', default=True,
-                   help='启用梯度检查点节省激活值显存（训练慢~30%，节省~1.5GB）')
+                   help='启用梯度检查点节省激活值显存（训练慢~30%%，节省~1.5GB）')
     p.add_argument('--weight_decay', type=float, default=0.0)
-    p.add_argument('--patience', type=int, default=0,
+    p.add_argument('--patience', type=int, default=8,
                    help='Early stopping patience: #evals with no val improvement (0 = disabled)')
-    p.add_argument('--min_delta', type=float, default=0.0,
+    p.add_argument('--min_train_rounds', type=int, default=50,
+                   help='Minimum completed rounds before early stopping is allowed')
+    p.add_argument('--min_delta', type=float, default=0.001,
                    help='Min val-acc gain to count as an improvement (early stopping)')
     p.add_argument('--resume', action='store_true',
                    help='Resume from last checkpoint if available')
     p.add_argument('--max_new_tokens', type=int, default=32,
                    help='Max tokens to generate during evaluation')
-    return p.parse_args()
+    args = p.parse_args(argv)
+    if args.wk_iters != 0:
+        p.error('--wk_iters step caps are no longer supported; use --local_epochs 1')
+    if args.local_epochs < 1 or args.batch < 1 or args.iters < 1 or args.eval_every < 1:
+        p.error('epochs, batch, rounds and eval_every must be positive')
+    if args.min_delta < 0 or args.patience < 0 or args.min_train_rounds < 0:
+        p.error('early-stopping settings must be non-negative')
+    return args
 
 
 def main():
@@ -202,7 +213,7 @@ def main():
             best_val_mean = resumed.get('best_val_mean')
             best_no_improve = resumed.get('best_no_improve', 0)
             best_tacc = resumed.get('best_tacc', best_tacc)
-            print(f'[resume] continuing from round {start_iter}')
+            print(f'[resume] continuing at round {start_iter + 1}')
         else:
             print('[resume] no checkpoint found, starting fresh')
 
@@ -220,18 +231,21 @@ def main():
         ap = float(np.mean(client_accs))
         o_bar = float(np.mean([ag, ap, au]))
         print(f'\nA_G={ag:.4f}  A_P={ap:.4f}  A_U={au:.4f}  O={o_bar:.4f}')
-        _write_result(args, save_path, ag, ap, au, o_bar, best_epoch=0)
+        _write_result(
+            args, save_path, ag, ap, au, o_bar, best_round=0,
+            efficiency=algclass.efficiency_snapshot())
         return
 
     # ── training loop ──────────────────────────────────────────────────
-    print(f'\nStarting training (rounds {start_iter} → {args.iters})…')
+    print(f'\nStarting training (rounds {start_iter + 1} → {args.iters})…')
+    stopped_round = start_iter
     for a_iter in range(start_iter, args.iters):
         print(f'\n─── Round {a_iter + 1}/{args.iters} ───')
 
-        # 并行本地训练（每客户端 wk_iters 轮，GPU 锁保证线程安全）
+        # 每客户端完整遍历一次本地数据；GPU锁保证线程安全。
         client_losses = _parallel_train_round(
             algclass, train_loaders, a_iter,
-            args.n_clients, args.wk_iters,
+            args.n_clients, args.local_epochs,
         )
         for cid in range(args.n_clients):
             print(f'  C{cid} (GPU{cid % algclass.n_gpus}) '
@@ -242,6 +256,7 @@ def main():
 
         # Server aggregation
         algclass.server_aggre()
+        stopped_round = a_iter + 1
 
         # Periodic evaluation
         if (a_iter + 1) % args.eval_every == 0 or (a_iter + 1) == args.iters:
@@ -267,19 +282,29 @@ def main():
         ap = ckpt.get('A_P', 0.0)
         au = ckpt.get('A_U', 0.0)
         o_bar = ckpt.get('O_bar', 0.0)
-        best_ep = ckpt.get('best_epoch', 0)
-        print(f'Best round: {best_ep}')
+        best_round = ckpt.get(
+            'best_round', int(ckpt.get('best_epoch', -1)) + 1)
+        g_val = ckpt.get('G_val')
+        p_val = ckpt.get('P_val')
+        x_val = ckpt.get('X_val', ckpt.get('best_val_mean'))
+        efficiency = algclass.efficiency_snapshot()
+        print(f'Best round: {best_round}')
     else:
         ag = ap = au = o_bar = 0.0
-        best_ep = 0
+        best_round = 0
+        g_val = p_val = x_val = None
+        efficiency = algclass.efficiency_snapshot()
         print('(no checkpoint found)')
 
     print(f'A_G={ag:.4f}  A_P={ap:.4f}  A_U={au:.4f}  O={o_bar:.4f}')
-    _write_result(args, save_path, ag, ap, au, o_bar, best_epoch=best_ep)
+    _write_result(
+        args, save_path, ag, ap, au, o_bar, best_round=best_round,
+        efficiency=efficiency, g_val=g_val, p_val=p_val, x_val=x_val,
+        stopped_round=stopped_round)
     print('=' * 70)
 
 
-def _parallel_train_round(algclass, train_loaders, a_iter, n_clients, wk_iters):
+def _parallel_train_round(algclass, train_loaders, a_iter, n_clients, local_epochs=1):
     """并行训练所有客户端，每客户端分配固定 GPU（cid % n_gpus）。
 
     GPU 锁保证同一张卡不被两个线程同时使用；不同卡真正并行。
@@ -287,10 +312,10 @@ def _parallel_train_round(algclass, train_loaders, a_iter, n_clients, wk_iters):
     """
     def _train_one(cid):
         gpu_id = cid % algclass.n_gpus
-        # wk_iters=0 → one full epoch (local_steps=None); >0 → fixed mini-batch count
-        steps = None if wk_iters == 0 else wk_iters
+        if local_epochs != 1:
+            raise ValueError('the VLM benchmark requires exactly one local epoch')
         loss, _ = algclass.client_train(cid, train_loaders[cid], a_iter, gpu_id,
-                                        local_steps=steps)
+                                        local_steps=None)
         return cid, float(loss)
 
     results = {}
@@ -302,8 +327,7 @@ def _parallel_train_round(algclass, train_loaders, a_iter, n_clients, wk_iters):
                 results[cid] = avg_loss
             except Exception as e:
                 cid = futures[fut]
-                print(f'  [warn] C{cid} training raised: {e}')
-                results[cid] = float('nan')
+                raise RuntimeError(f'C{cid} training failed; round cannot be aggregated') from e
     return results
 
 
@@ -324,7 +348,7 @@ def _log_train_loss(save_path, a_iter, client_losses, n_clients):
 
 
 def _plot_loss_curve(save_path, alg):
-    """Plot training-loss curve from {alg}..._loss.csv → .png (saved under VLM/)."""
+    """Plot the training-loss CSV beside its checkpoint."""
     loss_csv = save_path.replace('.pth', '_loss.csv')
     if not os.path.exists(loss_csv):
         return
@@ -358,9 +382,29 @@ def _plot_loss_curve(save_path, alg):
         print(f'[plot] warn: {e}')
 
 
-def _write_result(args, save_path, ag, ap, au, o_bar, best_epoch):
-    # ── txt summary ──
+def _format_bytes(n_bytes):
+    value = float(n_bytes)
+    for unit in ('B', 'KiB', 'MiB', 'GiB', 'TiB'):
+        if value < 1024.0 or unit == 'TiB':
+            return f'{value:.2f} {unit}'
+        value /= 1024.0
+
+
+def _format_params(n_params):
+    return f'{n_params / 1e6:.2f}M'
+
+
+def _write_result(args, save_path, ag, ap, au, o_bar, best_round,
+                  efficiency, g_val=None, p_val=None, x_val=None, stopped_round=0):
     txt_path = save_path.replace('.pth', '_result.txt')
+    trainable = int(efficiency.get('trainable_params', 0))
+    total = int(efficiency.get('total_params', 0))
+    global_params = int(efficiency.get('global_params', 0))
+    private_params = int(efficiency.get('private_params', 0))
+    percentage = 100.0 * trainable / total if total else 0.0
+    complete = bool(efficiency.get('complete', True))
+    peaks = [int(v) for v in efficiency.get('client_peak_memory_bytes', [])]
+
     with open(txt_path, 'w') as f:
         f.write('Fed-SLAKE VLM Experiment Result\n')
         f.write('=' * 60 + '\n')
@@ -373,7 +417,7 @@ def _write_result(args, save_path, ag, ap, au, o_bar, best_epoch):
             pll = args.prompt_layer_list
             f.write(f'layer_list: {"all" if pll is None else pll}\n')
         elif args.alg == 'bitfit_vlm':
-            f.write(f'BitFit    : connector (all) + LLM biases\n')
+            f.write('BitFit    : connector (all) + LLM biases\n')
         elif args.alg == 'llmadapter_vlm':
             f.write(f'adapter_r : {args.adapter_size}\n')
         elif args.alg == 'feddat_vlm':
@@ -390,63 +434,49 @@ def _write_result(args, save_path, ag, ap, au, o_bar, best_epoch):
         f.write(f'wk_iters  : {args.wk_iters}\n')
         f.write(f'iters     : {args.iters}\n')
         f.write(f'Seed      : {args.seed}\n')
-        f.write(f'Best round: {best_epoch}\n\n')
+        f.write(f'Best round: {best_round}\n')
+        f.write(f'Actual training rounds: {stopped_round}\n')
+        f.write(f'Batch size: {args.batch}\n')
+        f.write(f'Local epochs: {getattr(args, "local_epochs", 1)}\n')
+        f.write('SLAKE languages: all (English and Chinese); U: fixed VQA-RAD\n')
+        f.write('P timing: after aggregation/broadcast, retaining private parameters\n')
+        if all(value is not None for value in (g_val, p_val, x_val)):
+            f.write(f'G_val     : {g_val:.4f}\n')
+            f.write(f'P_val     : {p_val:.4f}\n')
+            f.write(f'X_val     : {x_val:.4f}\n')
+        f.write('\n')
         f.write(f'A_G (global SLAKE test):   {ag:.4f}\n')
         f.write(f'A_P (personalized SLAKE):  {ap:.4f}\n')
         f.write(f'A_U (unseen VQA-RAD):      {au:.4f}\n')
-        f.write(f'O   (overall):             {o_bar:.4f}\n')
+        f.write(f'O   (overall):             {o_bar:.4f}\n\n')
+        f.write(f'Params (trainable):        {_format_params(trainable)} '
+                f'({percentage:.2f}%)\n')
+        f.write(f'Params (global):           {_format_params(global_params)}\n')
+        f.write(f'Params (private/client):   {_format_params(private_params)}\n')
+        if complete:
+            upload = int(efficiency.get('upload_bytes', 0))
+            download = int(efficiency.get('download_bytes', 0))
+            communication = int(efficiency.get(
+                'communication_bytes', upload + download))
+            f.write(f'Comm. upload:              {_format_bytes(upload)}\n')
+            f.write(f'Comm. download:            {_format_bytes(download)}\n')
+            f.write(f'Comm. total:               {_format_bytes(communication)}\n')
+            f.write(f'Comm. evaluation upload:   {_format_bytes(efficiency.get("evaluation_upload_bytes", 0))}\n')
+        else:
+            f.write('Comm.:                     unavailable (legacy resume)\n')
+        peak = int(efficiency.get('peak_memory_bytes', max(peaks, default=0)))
+        f.write(f'Memory peak/client max:    {_format_bytes(peak)}\n')
+        f.write('Comm. scope: estimated tensor bytes at actual dtype, upload + download '
+                'through actual stop; includes FedSA B collection once per evaluation; '
+                'excludes initial backbone distribution, centralized evaluation model '
+                'dispatch, scalar metrics and transport overhead\n')
+        f.write('Memory scope: maximum over clients of training-stage PyTorch peak '
+                'allocated memory; excludes generation/evaluation and reserved cache\n')
+        if peaks:
+            formatted = ', '.join(
+                f'C{i}={_format_bytes(value)}' for i, value in enumerate(peaks))
+            f.write(f'Memory peak/client:        {formatted}\n')
     print(f'Result saved → {txt_path}')
-
-    # ── auto-update results_slake.md ──
-    _update_results_md(args, ag, ap, au, o_bar)
-
-
-_ALG_DISPLAY = {
-    'zeroshot_vlm':   'Zero-shot LLaVA-Med',
-    'fedavg_vlm':     'FedAvg + Full-FT',
-    'fedavglora_vlm': 'FedLoRA',
-    'fedsalora_vlm':  'FedSA-LoRA',
-    'ffalora_vlm':    'FFA-LoRA',
-    'promptfl_vlm':   'PromptFL',
-    'fedpeptao_vlm':  'FedPepTAO',
-    'bitfit_vlm':      'BitFit',
-    'llmadapter_vlm':  'LLM-Adapters',
-    'feddat_vlm':      'FedDAT',
-    'surgicalft_vlm':  'Surgical FT',
-    'fedselect_vlm':   'FedSelect',
-}
-
-
-def _update_results_md(args, ag, ap, au, o_bar):
-    """Update the single-run table in results_slake.md."""
-    md_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                           'results_slake.md')
-    if not os.path.exists(md_path):
-        return
-
-    method = _ALG_DISPLAY.get(args.alg, args.alg)
-    fmt = lambda x: f'{x:.4f}' if x is not None else '-'
-    new_row = f'| {method} | {fmt(ag)} | {fmt(ap)} | {fmt(au)} | {fmt(o_bar)} |'
-
-    with open(md_path, 'r') as f:
-        content = f.read()
-
-    # Only touch the single-run table (before the aggregated section), so the
-    # 6-column "Per-method aggregated" table is left intact.
-    import re
-    marker = '## Per-method aggregated'
-    idx = content.find(marker)
-    head, tail = (content[:idx], content[idx:]) if idx >= 0 else (content, '')
-    pattern = rf'\| {re.escape(method)} \|[^\n]*'
-    if re.search(pattern, head):
-        head = re.sub(pattern, new_row, head)
-    else:
-        head += f'\n{new_row}\n'
-
-    with open(md_path, 'w') as f:
-        f.write(head + tail)
-    print(f'results_slake.md updated  ({method}: A_G={fmt(ag)} A_P={fmt(ap)} '
-          f'A_U={fmt(au)} O={fmt(o_bar)})')
 
 
 if __name__ == '__main__':

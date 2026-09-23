@@ -1,0 +1,363 @@
+{
+  "date": "2026-09-24",
+  "scope": "CLIP method roster cleanup; existing VLM, datasets, experiments and checkpoints untouched",
+  "files": [
+    {
+      "mode": "move",
+      "original": "alg/zeroshot.py",
+      "archived": "archive/retired_clip_20260924/files/alg/zeroshot.py",
+      "sha256": "87e8beb29691a09bdbf507e58c846f23f7c6758c8bebe5cec92ae1a90966ac70",
+      "bytes": 905
+    },
+    {
+      "mode": "move",
+      "original": "alg/ffalora.py",
+      "archived": "archive/retired_clip_20260924/files/alg/ffalora.py",
+      "sha256": "771da98e349b4b6dca3c8164d76b1e63ddf0860efe60bacf19db9dee99686760",
+      "bytes": 2224
+    },
+    {
+      "mode": "move",
+      "original": "alg/fedotp.py",
+      "archived": "archive/retired_clip_20260924/files/alg/fedotp.py",
+      "sha256": "315e3420861e6c554f444f5674c7d6eba660dec7c949ab1d210bb4fd370d56e3",
+      "bytes": 2726
+    },
+    {
+      "mode": "move",
+      "original": "alg/fedapt.py",
+      "archived": "archive/retired_clip_20260924/files/alg/fedapt.py",
+      "sha256": "275df64b9c495af45d1dd7658ee99430b9f19bd670d06b89430b6bf729d097fa",
+      "bytes": 3372
+    },
+    {
+      "mode": "move",
+      "original": "alg/facmic.py",
+      "archived": "archive/retired_clip_20260924/files/alg/facmic.py",
+      "sha256": "59f253145141c1f78243e5e8b9fc04e7333c06ff396865e786e0c63ed0a3ee0a",
+      "bytes": 9222
+    },
+    {
+      "mode": "move",
+      "original": "alg/faaclip.py",
+      "archived": "archive/retired_clip_20260924/files/alg/faaclip.py",
+      "sha256": "e03873697fbb09755521f26c8e3a805b9161fc4e3f670be16d5df8d2265f20e6",
+      "bytes": 17905
+    },
+    {
+      "mode": "move",
+      "original": "alg/lppp.py",
+      "archived": "archive/retired_clip_20260924/files/alg/lppp.py",
+      "sha256": "bcbc5494ea2715f9e1df55f792eb454f20071d271ffcf2cd1fd255621cc19e75",
+      "bytes": 13694
+    },
+    {
+      "mode": "move",
+      "original": "alg/bitfit.py",
+      "archived": "archive/retired_clip_20260924/files/alg/bitfit.py",
+      "sha256": "9e5750a16cefdd65b694fd3f84e5d1c339c93f9fb95a50b775253d3fcb0b61a3",
+      "bytes": 2044
+    },
+    {
+      "mode": "move",
+      "original": "alg/surgicalft.py",
+      "archived": "archive/retired_clip_20260924/files/alg/surgicalft.py",
+      "sha256": "4dcc232bd7149001434804519e71242336ff5ee18a3d672a96a0e122c14dc1ce",
+      "bytes": 10851
+    },
+    {
+      "mode": "move",
+      "original": "alg/fedtpg.py",
+      "archived": "archive/retired_clip_20260924/files/alg/fedtpg.py",
+      "sha256": "9213c31e8b08efcd7938f6908346a784e28ccc7efcd1d062a9e6fd936f27fcea",
+      "bytes": 5286
+    },
+    {
+      "mode": "move",
+      "original": "alg/fedprox.py",
+      "archived": "archive/retired_clip_20260924/files/alg/fedprox.py",
+      "sha256": "6f689eda8f042004fb1dc1dc237d5368c0d1a4772c05f61dfafda7aa36b090d6",
+      "bytes": 660
+    },
+    {
+      "mode": "move",
+      "original": "alg/fedbn.py",
+      "archived": "archive/retired_clip_20260924/files/alg/fedbn.py",
+      "sha256": "3135c21583a395ea6137c743dc884b42201cabf9e1aa0838975d4da025e18cec",
+      "bytes": 123
+    },
+    {
+      "mode": "move",
+      "original": "alg/base.py",
+      "archived": "archive/retired_clip_20260924/files/alg/base.py",
+      "sha256": "d16852cc8aaf9b5dfe2fc3c1e38aa586a67430dd4f7e397039174ec30ca29569",
+      "bytes": 165
+    },
+    {
+      "mode": "move",
+      "original": "alg/fedap.py",
+      "archived": "archive/retired_clip_20260924/files/alg/fedap.py",
+      "sha256": "df270c7b5131d2199ac6d5a467abefdd484526227f705a82a319780c46f41f61",
+      "bytes": 4549
+    },
+    {
+      "mode": "move",
+      "original": "alg/metafed.py",
+      "archived": "archive/retired_clip_20260924/files/alg/metafed.py",
+      "sha256": "a195f9f4c836b9a47e8c9b5fed7cfe1e9b3a24ec5f6624b9cc787db879b1a8c2",
+      "bytes": 4103
+    },
+    {
+      "mode": "move",
+      "original": "network/prompt.py",
+      "archived": "archive/retired_clip_20260924/files/network/prompt.py",
+      "sha256": "a9a108e715ebe04537c0342c504d5b7724d766f25dc0aa26c8f766a5baadc8d4",
+      "bytes": 6414
+    },
+    {
+      "mode": "move",
+      "original": "network/prompt_translator.py",
+      "archived": "archive/retired_clip_20260924/files/network/prompt_translator.py",
+      "sha256": "f301e7284d8ee399daaa7a5f1fe8f9f2aca41da8270daf94b4f9071193acdb5a",
+      "bytes": 5720
+    },
+    {
+      "mode": "move",
+      "original": "docs/CLIP_FedAG_integration_review.md",
+      "archived": "archive/retired_clip_20260924/files/docs/CLIP_FedAG_integration_review.md",
+      "sha256": "a4b7eddff79eeb4e89bbacd1fc6ea190725f445142e8911b4806cfb41c4c204a",
+      "bytes": 5085
+    },
+    {
+      "mode": "move",
+      "original": "docs/CLIP_实验参数与优化器.md",
+      "archived": "archive/retired_clip_20260924/files/docs/CLIP_实验参数与优化器.md",
+      "sha256": "384b0d8423837533c33a6f39968ef335ebaec5827af56eca9c548ad6f02ea34b",
+      "bytes": 11455
+    },
+    {
+      "mode": "snapshot",
+      "original": "network/models.py",
+      "archived": "archive/retired_clip_20260924/snapshots/network/models.py",
+      "sha256": "37286f2f005e6d8b18c1c8e1418e0da0780caf706cf22cd699bedf2551aa16c8",
+      "bytes": 82178
+    },
+    {
+      "mode": "snapshot",
+      "original": "util/modelsel.py",
+      "archived": "archive/retired_clip_20260924/snapshots/util/modelsel.py",
+      "sha256": "a7a25637131009e8ff8da592ea87537a2b4777593c23497aa1e860e7f512eef5",
+      "bytes": 12654
+    },
+    {
+      "mode": "snapshot",
+      "original": "alg/algs.py",
+      "archived": "archive/retired_clip_20260924/snapshots/alg/algs.py",
+      "sha256": "9cb9003f965cace152e7b705927f90d6e26d552ca381368960f9aefeb97aeba1",
+      "bytes": 1756
+    },
+    {
+      "mode": "snapshot",
+      "original": "alg/fedavglora.py",
+      "archived": "archive/retired_clip_20260924/snapshots/alg/fedavglora.py",
+      "sha256": "2db1affbf883e9de55055d2038f575248971ad9218f031e4039e249b865186d3",
+      "bytes": 7701
+    },
+    {
+      "mode": "snapshot",
+      "original": "alg/fedmedclip.py",
+      "archived": "archive/retired_clip_20260924/snapshots/alg/fedmedclip.py",
+      "sha256": "84ae93a79c3c3f47746b70e9cade92042274693b4056de5e103c5c09487b64a0",
+      "bytes": 13760
+    },
+    {
+      "mode": "snapshot",
+      "original": "main_leave_one_out.py",
+      "archived": "archive/retired_clip_20260924/snapshots/main_leave_one_out.py",
+      "sha256": "65b243067dc3c991fb3be29f0fe4d44726b859db0224fa9769bdb0f4cf2e34f6",
+      "bytes": 45994
+    },
+    {
+      "mode": "snapshot",
+      "original": "tools/aggregate_results.py",
+      "archived": "archive/retired_clip_20260924/snapshots/tools/aggregate_results.py",
+      "sha256": "91dd2ef7c637677c1766504a2b3d6adc5a149ef44a42a4d54dd8d16e39033174",
+      "bytes": 24465
+    },
+    {
+      "mode": "snapshot",
+      "original": "util/evalandprint.py",
+      "archived": "archive/retired_clip_20260924/snapshots/util/evalandprint.py",
+      "sha256": "15e9417ce18e03c9ca9676ff1cdb14a3b9312e54c85a812b007e94a6ce69b154",
+      "bytes": 54386
+    },
+    {
+      "mode": "snapshot",
+      "original": "util/clip_efficiency.py",
+      "archived": "archive/retired_clip_20260924/snapshots/util/clip_efficiency.py",
+      "sha256": "d3fe1536d6b4ecb8138be0e7d68cf9300fda0e7ccb62faee7083c981b78c4713",
+      "bytes": 23452
+    },
+    {
+      "mode": "snapshot",
+      "original": "util/clip_recording.py",
+      "archived": "archive/retired_clip_20260924/snapshots/util/clip_recording.py",
+      "sha256": "7175a205738a2b4427f50220cec7b035c9c6dbf70477c5637b30fcc4cd3bbb82",
+      "bytes": 16461
+    },
+    {
+      "mode": "snapshot",
+      "original": "tests/test_migrated_checks.py",
+      "archived": "archive/retired_clip_20260924/snapshots/tests/test_migrated_checks.py",
+      "sha256": "e60d53f813b58d88a2d7f70db4e69db4cad7a21b29ed95baaf75a031a7a82b61",
+      "bytes": 9588
+    },
+    {
+      "mode": "snapshot",
+      "original": "tests/test_clip_metrics.py",
+      "archived": "archive/retired_clip_20260924/snapshots/tests/test_clip_metrics.py",
+      "sha256": "02b9f4355685c284d2dc429ec6e033d27a222827d62f0394c00a6ee25b32f502",
+      "bytes": 39217
+    },
+    {
+      "mode": "snapshot",
+      "original": "tests/test_clip_efficiency.py",
+      "archived": "archive/retired_clip_20260924/snapshots/tests/test_clip_efficiency.py",
+      "sha256": "0418eb22fce3710cc5febed75cc0457f9261e474f714c3d299fda68e095697ed",
+      "bytes": 14312
+    },
+    {
+      "mode": "snapshot",
+      "original": "tests/test_benchmark_protocol.py",
+      "archived": "archive/retired_clip_20260924/snapshots/tests/test_benchmark_protocol.py",
+      "sha256": "ba7cae599c3ca39ff8310b860be9c8d7b8373f97d7fff48dbe7dfae0bb3b2dff",
+      "bytes": 15647
+    },
+    {
+      "mode": "snapshot",
+      "original": "tests/test_launcher_protocol.py",
+      "archived": "archive/retired_clip_20260924/snapshots/tests/test_launcher_protocol.py",
+      "sha256": "63e54fb0b3377a0ce1ab68e14a939a0668f5761def7ea52ada352adc18d2c76b",
+      "bytes": 16478
+    },
+    {
+      "mode": "snapshot",
+      "original": "tests/test_clip_fedmedclip.py",
+      "archived": "archive/retired_clip_20260924/snapshots/tests/test_clip_fedmedclip.py",
+      "sha256": "093b08b832509c15ebc5e347bc0f949ad83626b8ca264c84ea926055030a8657",
+      "bytes": 15995
+    },
+    {
+      "mode": "snapshot",
+      "original": "README.md",
+      "archived": "archive/retired_clip_20260924/snapshots/README.md",
+      "sha256": "444eb0feb858054d5c2c68015a403ec675cd32bdf1650eb3d335800725648496",
+      "bytes": 8076
+    },
+    {
+      "mode": "snapshot",
+      "original": "BENCHMARK_PROTOCOL.md",
+      "archived": "archive/retired_clip_20260924/snapshots/BENCHMARK_PROTOCOL.md",
+      "sha256": "247b9a4c11b5d064f128b673d88241ca1a0cf6d14fe76ba28a1b7b91b81e7cd1",
+      "bytes": 17232
+    },
+    {
+      "mode": "snapshot",
+      "original": "docs/USAGE_GUIDE.md",
+      "archived": "archive/retired_clip_20260924/snapshots/docs/USAGE_GUIDE.md",
+      "sha256": "53647d2ec5536b7bc49268625ce22c6e1890f3bc967867a12bfa61316a6ca1a3",
+      "bytes": 3932
+    },
+    {
+      "mode": "snapshot",
+      "original": "docs/CLIP_FedMedCLIP.md",
+      "archived": "archive/retired_clip_20260924/snapshots/docs/CLIP_FedMedCLIP.md",
+      "sha256": "4a0533b08e0e0ca7e2783675146b8ab7defe783b2defc0d90e9c6b9c023b4e51",
+      "bytes": 8686
+    },
+    {
+      "mode": "snapshot",
+      "original": "docs/CLIP_FedAvg_AST.md",
+      "archived": "archive/retired_clip_20260924/snapshots/docs/CLIP_FedAvg_AST.md",
+      "sha256": "0e98bd2f97a43bb6dc94330c5245c1b3b140b23f93cea41800158d7718bb9ff5",
+      "bytes": 9123
+    },
+    {
+      "mode": "snapshot",
+      "original": "docs/CLIP_FedAvg_LoRA.md",
+      "archived": "archive/retired_clip_20260924/snapshots/docs/CLIP_FedAvg_LoRA.md",
+      "sha256": "f832fe14ec499b24d1af3a8bef0a5de84f8a9d47e9fc1212c6c5fca18c0b7dc8",
+      "bytes": 6394
+    },
+    {
+      "mode": "snapshot",
+      "original": "run_isic_benchmark.sh",
+      "archived": "archive/retired_clip_20260924/snapshots/run_isic_benchmark.sh",
+      "sha256": "5c465fc9645a89fe6409cbe634ea4c73d356ab79c32583e277696f11e66c1e26",
+      "bytes": 9255
+    },
+    {
+      "mode": "snapshot",
+      "original": "run_gdr_benchmark.sh",
+      "archived": "archive/retired_clip_20260924/snapshots/run_gdr_benchmark.sh",
+      "sha256": "a2201f3ceaa68c3f5c0b1b27385c5acf60ed636b197f5b81fb61ecd58379bb13",
+      "bytes": 9176
+    },
+    {
+      "mode": "snapshot",
+      "original": "run_camelyon17_benchmark.sh",
+      "archived": "archive/retired_clip_20260924/snapshots/run_camelyon17_benchmark.sh",
+      "sha256": "a6cc1fad577a164270785a3d173e2607cf3d750a7d250c1b4969f106e6c564e2",
+      "bytes": 9194
+    },
+    {
+      "mode": "snapshot",
+      "original": "run_covidxr_benchmark.sh",
+      "archived": "archive/retired_clip_20260924/snapshots/run_covidxr_benchmark.sh",
+      "sha256": "a72ad817a038ab579bc4238caba699cc4cdabb420666fdcc3dc40d0b449e5cc3",
+      "bytes": 9187
+    },
+    {
+      "mode": "snapshot",
+      "original": "docs/CLIP_TRIP.md",
+      "archived": "archive/retired_clip_20260924/snapshots/docs/CLIP_TRIP.md",
+      "sha256": "5c1e4e919c7d2350cf29d11366517fa932f55f460a4434aacb8f7ab8e5c9b84c",
+      "bytes": 9348
+    },
+    {
+      "mode": "snapshot",
+      "original": "docs/CLIP_FedAvg_PEGO.md",
+      "archived": "archive/retired_clip_20260924/snapshots/docs/CLIP_FedAvg_PEGO.md",
+      "sha256": "97884d5ba43774505e2b527591c44ae02214137081dcaf2efb9f4d1f503affc1",
+      "bytes": 8748
+    },
+    {
+      "mode": "snapshot",
+      "original": "docs/LEAVE_ONE_OUT_README.md",
+      "archived": "archive/retired_clip_20260924/snapshots/docs/LEAVE_ONE_OUT_README.md",
+      "sha256": "27cd46cca18bd82c9a39984228f0f251972b4d46b9c374e3dfc5d189ed399349",
+      "bytes": 2499
+    },
+    {
+      "mode": "snapshot",
+      "original": "tests/test_clip_pego.py",
+      "archived": "archive/retired_clip_20260924/snapshots/tests/test_clip_pego.py",
+      "sha256": "73475e2336d1eeaa9a6c48fc393e7d05ba23b0b7a8b0617e9957572d3438e544",
+      "bytes": 10129
+    },
+    {
+      "mode": "snapshot",
+      "original": "alg/core/comm.py",
+      "archived": "archive/retired_clip_20260924/snapshots/alg/core/comm.py",
+      "sha256": "0a1ac3ada2b9573775377536748e2dd2e9c0be47859db189eb751e4af7a1782e",
+      "bytes": 2632
+    },
+    {
+      "mode": "move",
+      "original": "tools/log_to_metrics_csv.py",
+      "archived": "archive/retired_clip_20260924/files/tools/log_to_metrics_csv.py",
+      "sha256": "45f363b786938c8d595d3e88e1242ad23a815d3fab0eec68a2c37a6efe47ca04",
+      "bytes": 7929
+    }
+  ]
+}

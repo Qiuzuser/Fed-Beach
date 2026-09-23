@@ -1,7 +1,9 @@
-"""Local private MLP for FedMedCLIP-Full.
+"""Differentiable masked layers and private MLP for FedMedCLIP.
 
-Reference: /public/qky/fed/FedMedCLIP/nets/models.py  (BinaryStep, MaskedMLP, MLP)
-           /public/qky/fed/FedMedCLIP/Ours.py          (mlp[i] = MLP(...))
+Reference: AIPMLab/FedMedCLIP cead82aa73c4, nets/models.py.
+The published backward gates gradients outside |x| <= 1. We correct it to
+the bounded straight-through estimator below and preserve its >0.01 forward
+threshold and unmasked bias. See docs/CLIP_FedMedCLIP.md for this choice.
 
 Architecture
 ------------
@@ -84,24 +86,39 @@ class MaskedLinear(nn.Module):
             self.threshold.fill_(0.0)
 
     def _compute_mask(self) -> torch.Tensor:
-        abs_w    = self.weight.detach().abs()                         # (out, in)
+        abs_w    = self.weight.abs()                                  # (out, in)
         row_mean = abs_w.mean(dim=1, keepdim=True).expand_as(abs_w)  # (out, in)
-        thr      = self.threshold.detach().unsqueeze(1).expand_as(abs_w)
+        thr      = self.threshold.unsqueeze(1).expand_as(abs_w)
         score    = row_mean - thr                                     # (out, in)
         mask     = self._step(score)                                  # (out, in)
-        self.ratio = float(mask.sum().item() / mask.numel())
+        self.ratio = float(mask.detach().mean().item())
         return mask
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # Clamp threshold to prevent runaway
-        self.threshold.data.clamp_(-5.0, 5.0)
-        # Reset threshold if too many weights are masked
-        if self.ratio <= 0.01:
+        # Derive recovery from current parameters, not an uncheckpointed last
+        # batch ratio. Evaluation must never mutate the selected checkpoint.
+        if self.training:
             with torch.no_grad():
-                self.threshold.fill_(0.0)
+                self.threshold.clamp_(-5.0, 5.0)
+                scores = self.weight.abs().mean(1) - self.threshold
+                if (scores > .01).float().mean() <= .01:
+                    self.threshold.zero_()
         mask     = self._compute_mask()                 # (out, in)
         w_masked = self.weight * mask                   # (out, in)
         return F.linear(x, w_masked, self.bias)
+
+
+class FeatureInstanceNorm(nn.InstanceNorm1d):
+    """Per-image feature normalization, explicit (B, 1, D) layout.
+
+    Equivalent to the official affine=False InstanceNorm1d on (B, D), without
+    treating the batch axis as the unbatched channel count and warning about it.
+    """
+    def __init__(self):
+        super().__init__(1, affine=False, track_running_stats=False)
+
+    def forward(self, x):
+        return super().forward(x.unsqueeze(1)).squeeze(1)
 
 
 # ---------------------------------------------------------------------------

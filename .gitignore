@@ -97,6 +97,14 @@ dmypy.json
 *.BaiduPCS-Go-downloading
 
 # Project-specific: experiment artifacts (too large for git)
+# Historical reports already tracked by Git remain available; new runs stay local.
+/CLIP/
+/CLIP_*/
+/VLM/
+/VLM_*/
+/logs*/
+/checkpoints/
+/wandb/
 CLIP/**/*.pth
 CLIP/**/logs*/
 CLIP/**/logs_pending*/
@@ -120,6 +128,7 @@ VLM/logs/
 
 # Keep result tables but ignore generated HTML plots if large
 results_*.html
+!/archive/reports/results_*.html
 
 # OS
 .DS_Store

@@ -1,404 +1,256 @@
-"""FedMedCLIP (simplified) and FedMedCLIP-Full: Federated Medical CLIP.
-
-FedMedCLIP      — FAM-only (fea_attn), CE loss, FedAvg on fea_attn.
-FedMedCLIP-Full — FAM + private LocalMLP, combined loss, ensemble inference.
-
-
-Reference: /public/qky/fed/FedMedCLIP  (Ours.py, nets/models.py,
-           utils/training.py method='ours', utils/aggregation.py aggmode='att')
-
-Paper highlights vs FACMIC
---------------------------
-* fea_attn uses InstanceNorm1d (per-sample, no shared batch stats) + ReLU6
-  instead of BatchNorm1d + LeakyReLU.  InstanceNorm1d is batch-size independent
-  — beneficial for FL where clients can have very small/heterogeneous batches.
-* Training uses only CE classification loss over attended image features vs
-  frozen class-name text features.  No LMMD / adversarial term.
-  (The LMMD / adv objects in Ours.py are created but not invoked in the 'ours'
-  training branch, which is the published method.)
-* Global aggregation is FedAvg on fea_attn parameters only (aggmode='att').
-
-Optimizer (from Ours.py defaults)
-----------------------------------
-    AdamW(fea_attn.parameters(),
-          lr=5e-4,  betas=(0.9, 0.98),  eps=1e-6,  weight_decay=0.02)
-
-BiomedCLIP adaptation notes
------------------------------
-* Feature dim = 512 (ViT-B/16 projection head).
-* Text encoder (bidirectional PubMedBERT) is always frozen.
-* Per-sample text features = model.text_features[label], the pre-computed
-  and normalised class-name embeddings stored as a buffer.
-"""
-
+"""Complete FedMedCLIP; official recipe and declared corrections in docs/CLIP_FedMedCLIP.md."""
+from collections.abc import Mapping
+import math
 import numpy as np
 import torch
-import torch.nn as nn
+from torch import nn
 import torch.nn.functional as F
-import torch.optim as optim
+from torchvision import transforms
 
-from util.modelsel import modelsel
-from util.traineval import test
+from alg.fedclip import fedclip_contrastive_loss
 from network.fedmedclip_mlp import LocalMLP
+from util.modelsel import modelsel
+from util.traineval import clip_autocast, test
+from util.fedmedclip_codec import pack_fam, unpack_fam
 
 
-# ---------------------------------------------------------------------------
-# Local training
-# ---------------------------------------------------------------------------
-
-def _fedmedclip_train(model, dataloader, optimizer, device):
-    """One local epoch of FedMedCLIP training.
-
-    Loss = CrossEntropy(logit_scale * norm(fea_attn(f) ⊙ f) @ text_feat.T, y)
-
-    This is equivalent to the CLIP contrastive objective in Ours.py (method='ours')
-    but adapted to the image-label (not image-text) dataloader format: each
-    sample's 'text pair' is its class-name text feature indexed by label.
-    """
-    model.train()
-    loss_all, total, correct = 0.0, 0, 0
-
-    for images, labels in dataloader:
-        images = images.to(device).float()
-        labels = labels.to(device).long()
-
-        raw_feats  = model.encode_image(images)          # (B, D), frozen backbone
-        att_feats  = model.attn_features(raw_feats)      # (B, D), fea_attn gating
-        norm_feats = F.normalize(att_feats, dim=-1)      # (B, D)
-        logits     = model.logit_scale.exp() * norm_feats @ model.text_features.t()
-
-        loss = F.cross_entropy(logits, labels)
-        optimizer.zero_grad()
-        loss.backward()
-        optimizer.step()
-
-        loss_all += loss.item()
-        total    += labels.size(0)
-        correct  += logits.argmax(dim=1).eq(labels).sum().item()
-
-    n = max(len(dataloader), 1)
-    return loss_all / n, correct / total if total else 0.0
+def _crkd_loss(z_s, z_t, T=2.):
+    """Mean class-wise KL(target || source), normalized over the batch."""
+    if z_s.shape != z_t.shape or z_s.ndim != 2:
+        raise ValueError('FAM and private MLP must share the local label space')
+    return F.kl_div(F.log_softmax(z_s.float() / T, dim=0),
+                    F.softmax(z_t.float() / T, dim=0), reduction='sum') / z_s.shape[1]
 
 
-# ---------------------------------------------------------------------------
-# Server aggregation  (FedAvg on fea_attn only, aggmode='att')
-# ---------------------------------------------------------------------------
-
-def _fedmedclip_communication(server_model, client_models, client_weights):
-    """Weighted FedAvg restricted to fea_attn parameters.
-
-    Matches communication() in utils/aggregation.py (aggmode='att'):
-      - 'num_batches_tracked' keys are not averaged (copy from first client).
-      - All other fea_attn keys are weighted-averaged and broadcast back.
-    """
-    server_sd  = server_model.state_dict()
-    client_sds = [m.state_dict() for m in client_models]
-    keys = [k for k in server_sd if k.startswith('fea_attn.')]
-
-    with torch.no_grad():
-        for key in keys:
-            if 'num_batches_tracked' in key:
-                server_sd[key].data.copy_(client_sds[0][key])
-                for sd in client_sds:
-                    sd[key].data.copy_(server_sd[key])
-                continue
-            agg = torch.zeros_like(server_sd[key], dtype=torch.float32)
-            for w, sd in zip(client_weights, client_sds):
-                agg += w * sd[key].float()
-            server_sd[key].data.copy_(agg.to(server_sd[key].dtype))
-            for sd in client_sds:
-                sd[key].data.copy_(server_sd[key])
-
-    return server_model, client_models
+def fedmedclip_objective(similarities, mlp_logits, labels, scale):
+    """Official equal-direction KL branch; both networks receive gradients."""
+    contrastive = fedclip_contrastive_loss(scale * similarities.float(), labels)
+    if mlp_logits is None:
+        zero = contrastive.new_zeros(())
+        return contrastive, contrastive, zero, zero
+    classification = F.cross_entropy(mlp_logits.float(), labels)
+    mutual = (_crkd_loss(similarities, mlp_logits)
+              + _crkd_loss(mlp_logits, similarities)) / 2
+    return contrastive + classification + .04 * mutual, contrastive, classification, mutual
 
 
-# ---------------------------------------------------------------------------
-# Federated algorithm class
-# ---------------------------------------------------------------------------
-
-class fedmedclip(torch.nn.Module):
-    """FedMedCLIP federated learning algorithm.
-
-    Trains the attention module (fea_attn) with CE loss; aggregates fea_attn
-    parameters via weighted FedAvg.  CLIP backbone is always frozen.
-
-    Hyper-parameters:
-        args.lr          -- learning rate (default 5e-4, from Ours.py)
-        args.wk_iters    -- local iterations per round (default 1)
-    """
-
-    def __init__(self, args):
-        super(fedmedclip, self).__init__()
-        self.server_model, self.client_model, self.client_weight = modelsel(
-            args, args.device)
-
-        # Optimiser: AdamW matching Ours.py defaults (beta1=0.9, beta2=0.98,
-        # eps=1e-6, weight_decay=0.02).  Only fea_attn parameters are trained.
-        self.optimizers = [
-            optim.AdamW(
-                [p for p in self.client_model[i].parameters() if p.requires_grad],
-                lr=args.lr,
-                betas=(0.9, 0.98),
-                eps=1e-6,
-                weight_decay=0.02,
-            )
-            for i in range(args.n_clients)
-        ]
-
-        self.loss_fun = nn.CrossEntropyLoss()
-        self.args = args
-
-    def client_train(self, c_idx, dataloader, round):
-        return _fedmedclip_train(
-            self.client_model[c_idx],
-            dataloader,
-            self.optimizers[c_idx],
-            self.args.device,
-        )
-
-    def server_aggre(self):
-        self.server_model, self.client_model = _fedmedclip_communication(
-            self.server_model, self.client_model, self.client_weight)
-
-    def client_eval(self, c_idx, dataloader):
-        return test(self.client_model[c_idx], dataloader,
-                    self.loss_fun, self.args.device)
-
-    def server_eval(self, dataloader):
-        return test(self.server_model, dataloader,
-                    self.loss_fun, self.args.device)
-
-
-# ===========================================================================
-# FedMedCLIP-Full  —  FAM + private LocalMLP + KL regularisation
-# ===========================================================================
-
-def _crkd_loss(z_s: torch.Tensor, z_t: torch.Tensor, T: float = 2.0) -> torch.Tensor:
-    """Class-wise KL divergence (crkd_loss from utils/clip_util.py).
-
-    For each class column c, softmax over the batch dimension to get
-    discrete distributions, then compute KL(z_s[:, c] || z_t[:, c]).
-
-    Args:
-        z_s: (B, C) source logits / similarities
-        z_t: (B, C) target logits / similarities
-    Returns:
-        scalar loss (mean over C classes)
-    """
-    B, C = z_s.shape
-    loss = 0.0
-    for c in range(C):
-        t_prob      = F.softmax(z_t[:, c] / T, dim=0)
-        s_log_prob  = F.log_softmax(z_s[:, c] / T, dim=0)
-        loss       += F.kl_div(s_log_prob, t_prob, reduction='sum')
-    return loss / C
+def ensemble_probabilities(similarities, mlp_logits):
+    """Paper Eq. 10/12: lower Shannon entropy gives the branch more weight."""
+    if similarities.shape != mlp_logits.shape:
+        raise ValueError('FedMedCLIP ensemble class dimensions differ')
+    fam = F.softmax(100. * similarities.float(), dim=-1)
+    local = F.softmax(mlp_logits.float(), dim=-1)
+    h_fam = -(fam * fam.clamp_min(1e-8).log()).sum(-1, keepdim=True)
+    h_local = -(local * local.clamp_min(1e-8).log()).sum(-1, keepdim=True)
+    alpha = (h_fam + 1e-8) / (h_fam + h_local + 2e-8)
+    return (1 - alpha) * fam + alpha * local
 
 
 def _fedmedclip_full_train(model, local_mlp, dataloader, optimizer, device):
-    """One local epoch: FAM (fea_attn) + LocalMLP joint training.
-
-    Loss (from Ours.py / training.py 'attn_mlp' branch):
-        L_contr   — InfoNCE between normalised gated image features and
-                    class-indexed text features (FAM alignment)
-        L_MLP     — CrossEntropy of LocalMLP on normalised gated features
-        L_sim     — class-wise KL between FAM similarity and MLP logits
-        total     = L_contr + L_MLP + 0.04 * L_sim
-
-    BiomedCLIP adaptation notes
-    ----------------------------
-    * We use model.text_features[labels] as per-sample text proxies because
-      the dataloader does not carry raw text.  Each sample's "text partner"
-      is its class-name embedding — equivalent to the reference code where
-      all per-sample texts are class names.
-    * Normalised gated features (norm_feats) are passed to both MLP and the
-      similarity computation, matching the reference.
-    """
     model.train()
-    local_mlp.train()
-    loss_all, total, correct = 0.0, 0, 0
-
+    if local_mlp is not None:
+        local_mlp.train()
+    totals = dict(total_loss=0., contrastive_loss=0., mlp_loss=0., class_kl_loss=0.)
+    batches, samples, correct, skipped = 0, 0, 0, 0
     for images, labels in dataloader:
-        images = images.to(device).float()
-        labels = labels.to(device).long()
-        B = images.size(0)
-
-        # ---- Feature extraction ----
-        with torch.no_grad():
-            raw_feats = model.encode_image(images)          # (B, D), frozen backbone
-
-        att_feats  = model.attn_features(raw_feats)         # (B, D), fea_attn gating
-        norm_feats = F.normalize(att_feats, dim=-1)         # (B, D), L2-normalised
-
-        # ---- L_contr: InfoNCE (image ↔ per-sample text proxy) ----
-        text_feat_batch = model.text_features[labels]       # (B, D), class prototypes
-        # text_features buffer is already L2-normalised
-        scale = model.logit_scale.exp()
-        logits_per_img = scale * norm_feats @ text_feat_batch.T    # (B, B)
-        logits_per_txt = logits_per_img.T
-        gt = torch.arange(B, device=device)
-        L_contr = (F.cross_entropy(logits_per_img, gt) +
-                   F.cross_entropy(logits_per_txt, gt)) / 2.0
-
-        # ---- L_MLP: classification loss of private MLP ----
-        outputs = local_mlp(norm_feats)                     # (B, C)
-        L_mlp   = F.cross_entropy(outputs, labels)
-
-        # ---- L_sim: class-wise KL between FAM similarity and MLP logits ----
-        # Raw dot-product similarity (no temperature scaling), same as reference
-        similarities = norm_feats @ model.text_features.T   # (B, C)
-        L_sim = (_crkd_loss(similarities, outputs) +
-                 _crkd_loss(outputs, similarities)) / 2.0
-
-        loss = L_contr + L_mlp + 0.04 * L_sim
-
-        optimizer.zero_grad()
-        loss.backward()
+        if len(labels) < 2:
+            skipped += len(labels)
+            continue
+        images, labels = images.to(device).float(), labels.to(device).long()
+        optimizer.zero_grad(set_to_none=True)
+        with clip_autocast(device):
+            features = F.normalize(model.attn_features(model.encode_image(images)), dim=-1)
+            similarities = features @ model.text_features.t()
+            outputs = local_mlp(features) if local_mlp is not None else None
+        values = fedmedclip_objective(similarities, outputs, labels, model.logit_scale.exp())
+        if not torch.isfinite(values[0]):
+            raise FloatingPointError('non-finite FedMedCLIP objective')
+        values[0].backward()
         optimizer.step()
-
-        loss_all += loss.item()
-        total    += B
-        correct  += logits_per_img.argmax(dim=1).eq(gt).sum().item()
-
-    n = max(len(dataloader), 1)
-    return loss_all / n, correct / total if total else 0.0
+        for key, value in zip(totals, values):
+            totals[key] += value.item()
+        batches += 1
+        samples += len(labels)
+        with torch.no_grad():
+            scores = (ensemble_probabilities(similarities, outputs) if outputs is not None else similarities)
+            correct += (scores.argmax(1) == labels).sum().item()
+    components = {name: value / max(batches, 1) for name, value in totals.items()}
+    components.update(fam_learning_rate=optimizer.param_groups[0]['lr'],
+                      mlp_learning_rate=(optimizer.param_groups[1]['lr'] if local_mlp is not None else 0.),
+                      trained_samples=samples, skipped_singleton_samples=skipped)
+    return components['total_loss'], correct / samples if samples else 0., components
 
 
 def _test_ensemble(fam_model, local_mlp, dataloader, device):
-    """Entropy-weighted FAM + LocalMLP ensemble inference.
-
-    Matches the 'attn_mlp' evaluation in testing.py (lines 104-188):
-        similarity (FAM, softmaxed)  +  softmax(MLP logits)
-        per-sample weight alpha = w_mlp / (w_fam + w_mlp)
-        where w_i = 1 / (entropy_i + eps)
-        ensemble = (1 - alpha) * similarity + alpha * softmax(MLP)
-    """
     fam_model.eval()
     local_mlp.eval()
-    loss_all    = 0.0
-    all_preds   = []
-    all_targets = []
-
+    losses, predictions, targets = [], [], []
     with torch.no_grad():
         for images, labels in dataloader:
-            images = images.to(device).float()
-            labels = labels.to(device).long()
-
-            # FAM path
-            raw_feats  = fam_model.encode_image(images)
-            att_feats  = fam_model.attn_features(raw_feats)
-            norm_feats = F.normalize(att_feats, dim=-1)
-
-            # FAM similarity (softmaxed, matches get_similarity in reference)
-            similarity = F.softmax(
-                100.0 * norm_feats @ fam_model.text_features.T, dim=-1)  # (B, C)
-
-            # MLP path
-            p_mlp = F.softmax(local_mlp(norm_feats), dim=-1)             # (B, C)
-
-            # Per-sample entropy
-            eps   = 1e-8
-            H_fam = -(similarity * (similarity + eps).log()).sum(-1)     # (B,)
-            H_mlp = -(p_mlp     * (p_mlp     + eps).log()).sum(-1)       # (B,)
-            w_fam = 1.0 / (H_fam + eps)
-            w_mlp = 1.0 / (H_mlp + eps)
-            alpha = (w_mlp / (w_fam + w_mlp)).unsqueeze(1)               # (B, 1)
-
-            ensemble = (1.0 - alpha) * similarity + alpha * p_mlp        # (B, C)
-
-            # NLL loss on log-probabilities
-            loss = F.nll_loss(ensemble.clamp_min(eps).log(), labels)
-            loss_all += loss.item()
-
-            all_preds.append(ensemble.argmax(dim=1).cpu())
-            all_targets.append(labels.cpu())
-
-    all_preds   = torch.cat(all_preds)
-    all_targets = torch.cat(all_targets)
-    classes     = all_targets.unique()
-    recalls     = []
-    for c in classes:
-        mask = all_targets == c
-        if mask.sum() > 0:
-            recalls.append((all_preds[mask] == c).float().mean().item())
-    bacc = float(np.mean(recalls)) if recalls else 0.0
-    return loss_all / max(len(dataloader), 1), bacc
+            images, labels = images.to(device).float(), labels.to(device).long()
+            with clip_autocast(device):
+                features = F.normalize(fam_model.attn_features(fam_model.encode_image(images)), dim=-1)
+                similarities = features @ fam_model.text_features.t()
+                outputs = local_mlp(features)
+            probabilities = ensemble_probabilities(similarities, outputs)
+            losses.append(F.nll_loss(probabilities.clamp_min(1e-8).log(), labels).item())
+            predictions.append(probabilities.argmax(1).cpu())
+            targets.append(labels.cpu())
+    if not targets:
+        raise ValueError('BACC requires a non-empty evaluation set')
+    predictions, targets = torch.cat(predictions), torch.cat(targets)
+    recalls = [(predictions[targets == c] == c).float().mean().item() for c in targets.unique()]
+    return float(np.mean(losses)), float(np.mean(recalls))
 
 
-class fedmedclip_full(torch.nn.Module):
-    """FedMedCLIP-Full federated learning algorithm.
-
-    Differences from fedmedclip (simplified):
-        * Each client has a private LocalMLP (MaskedLinear-based, never aggregated).
-        * Training uses a composite loss: L_contr + L_MLP + 0.04 * L_sim.
-        * Client evaluation uses entropy-weighted FAM + MLP ensemble.
-        * Server evaluation uses FAM-only (no local MLP on server).
-
-    Hyper-parameters:
-        args.lr      — learning rate for fea_attn (default 5e-4)
-        args.lr_mlp  — learning rate for LocalMLP (default 1e-4)
-        args.wk_iters — local iterations per round
-    """
+class fedmedclip(nn.Module):
+    """Main benchmark method: complete masked FAM + private masked MLP."""
+    use_private_mlp = True
 
     def __init__(self, args):
-        super(fedmedclip_full, self).__init__()
-        self.server_model, self.client_model, self.client_weight = modelsel(
-            args, args.device)
-
-        num_classes = args.num_classes
-        feat_dim    = 512                    # BiomedCLIP projected feature dim
-
-        # Per-client private MLPs (not aggregated)
-        self.client_mlps = [
-            LocalMLP(feat_dim=feat_dim, hidden_dim=feat_dim, num_classes=num_classes
-                     ).to(args.device)
-            for _ in range(args.n_clients)
-        ]
-
-        lr_mlp = getattr(args, 'lr_mlp', 1e-4)
-
-        # Joint optimizer: fea_attn + local_mlp per client
-        self.optimizers = [
-            optim.AdamW(
-                [
-                    {'params': [p for p in self.client_model[i].parameters()
-                                if p.requires_grad],
-                     'lr': args.lr, 'betas': (0.9, 0.98)},
-                    {'params': self.client_mlps[i].parameters(),
-                     'lr': lr_mlp, 'betas': (0.9, 0.98)},
-                ],
-                eps=1e-6,
-                weight_decay=0.02,
-            )
-            for i in range(args.n_clients)
-        ]
-
-        self.loss_fun = nn.CrossEntropyLoss()
+        super().__init__()
         self.args = args
+        self.server_model, self.client_model, self.client_weight = modelsel(args, args.device)
+        # modelsel has already installed each client's own class text buffers.
+        self.client_mlps = nn.ModuleList([
+            LocalMLP(m.text_features.shape[1], m.text_features.shape[1], m.text_features.shape[0])
+            .to(args.device) if self.use_private_mlp else None for m in self.client_model
+        ])
+        self.loss_fun = nn.CrossEntropyLoss()
+        self.optimizer_rounds = [-1] * args.n_clients
+        self.completed_rounds = 0
+        self.last_payload_bytes = [{'upload': 0, 'download': 0} for _ in self.client_model]
+        self.optimizers = [self._optimizer(cid, 0) for cid in range(args.n_clients)]
+
+    def _optimizer(self, cid, round_idx):
+        multiplier = getattr(self.args, 'fedmedclip_gamma', .97) ** round_idx
+        groups = [{'params': self.client_model[cid].fea_attn.parameters(), 'lr': self.args.lr * multiplier}]
+        if self.client_mlps[cid] is not None:
+            groups.append({'params': self.client_mlps[cid].parameters(),
+                           'lr': getattr(self.args, 'lr_mlp', 1e-4) * multiplier})
+        return torch.optim.AdamW(groups, betas=(.9, .98), eps=1e-6,
+                                 weight_decay=getattr(self.args, 'weight_decay', .02))
+
+    @staticmethod
+    def _prepare_loader(loader):
+        if loader is None:
+            return
+        dataset = loader.dataset
+        while isinstance(dataset, torch.utils.data.Subset):
+            dataset = dataset.dataset
+        if hasattr(dataset, 'transform'):
+            # The official FedMedCLIP loader explicitly uses ImageNet stats.
+            dataset.transform = transforms.Compose([
+                transforms.Resize((224, 224)), transforms.ToTensor(),
+                transforms.Normalize((.485, .456, .406), (.229, .224, .225)),
+            ])
+
+    def attach_train_loaders(self, loaders):
+        for cid, loader in enumerate(loaders):
+            if self.client_weight[cid] > 0:
+                self._prepare_loader(loader)
+
+    def attach_eval_loaders(self, val_loaders, test_loaders):
+        for loader in [*val_loaders, *test_loaders, getattr(self.args, 'unseen_data', None)]:
+            self._prepare_loader(loader)
 
     def client_train(self, c_idx, dataloader, round):
-        return _fedmedclip_full_train(
-            self.client_model[c_idx],
-            self.client_mlps[c_idx],
-            dataloader,
-            self.optimizers[c_idx],
-            self.args.device,
-        )
+        if self.client_weight[c_idx] <= 0 or round != self.completed_rounds:
+            raise ValueError('FedMedCLIP trains visible clients in the current round only')
+        if self.optimizer_rounds[c_idx] != round:
+            self.optimizers[c_idx] = self._optimizer(c_idx, round)
+            self.optimizer_rounds[c_idx] = round
+        return _fedmedclip_full_train(self.client_model[c_idx], self.client_mlps[c_idx],
+                                     dataloader, self.optimizers[c_idx], self.args.device)
 
+    @torch.no_grad()
     def server_aggre(self):
-        # FedAvg only on fea_attn — same as simplified FedMedCLIP
-        self.server_model, self.client_model = _fedmedclip_communication(
-            self.server_model, self.client_model, self.client_weight)
-        # LocalMLP parameters are NOT touched; each client keeps its own.
+        visible = [cid for cid, weight in enumerate(self.client_weight) if weight > 0]
+        if (not visible or any(not math.isfinite(w) or w < 0 for w in self.client_weight)
+                or any(not math.isclose(self.client_weight[cid], 1. / len(visible)) for cid in visible)):
+            raise ValueError('official FedMedCLIP averages visible clients equally')
+        if any(self.optimizer_rounds[cid] != self.completed_rounds for cid in visible):
+            raise RuntimeError('all visible clients must train before aggregation')
+        template = self.server_model.fea_attn.state_dict()
+        average = {name: torch.zeros_like(value, device='cpu', dtype=torch.float32)
+                   for name, value in template.items()}
+        payloads = [{'upload': 0, 'download': 0} for _ in self.client_model]
+        for cid in visible:
+            packet = pack_fam(self.client_model[cid].fea_attn.state_dict())
+            decoded = unpack_fam(packet, template)
+            payloads[cid]['upload'] = len(packet)
+            for name, value in decoded.items():
+                average[name].add_(value, alpha=self.client_weight[cid])
+        broadcast = pack_fam(average)
+        averaged = unpack_fam(broadcast, template)
+        # G/U and P use exactly the same broadcast shared FAM.
+        self.server_model.fea_attn.load_state_dict(averaged)
+        for cid in visible:
+            self.client_model[cid].fea_attn.load_state_dict(averaged)
+            payloads[cid]['download'] = len(broadcast)
+        self.last_payload_bytes = payloads
+        self.completed_rounds += 1
 
     def client_eval(self, c_idx, dataloader):
-        return _test_ensemble(
-            self.client_model[c_idx],
-            self.client_mlps[c_idx],
-            dataloader,
-            self.args.device,
-        )
+        if self.client_mlps[c_idx] is None:
+            return test(self.client_model[c_idx], dataloader, self.loss_fun, self.args.device)
+        return _test_ensemble(self.client_model[c_idx], self.client_mlps[c_idx], dataloader, self.args.device)
 
     def server_eval(self, dataloader):
-        # Server has no local MLP — evaluate FAM-only
-        return test(self.server_model, dataloader,
-                    self.loss_fun, self.args.device)
+        return test(self.server_model, dataloader, self.loss_fun, self.args.device)
+
+    def clip_efficiency_extra_parameters(self, client_id):
+        module = self.client_mlps[client_id]
+        if module is None:
+            return 0, 0
+        return (sum(p.numel() for p in module.parameters() if p.requires_grad),
+                sum(p.numel() for p in module.parameters()))
+
+    def clip_efficiency_payload(self, client_id):
+        """Actual compressed packet bytes incl. metadata, excluding transport."""
+        return dict(self.last_payload_bytes[client_id])
+
+    def clip_efficiency_memory_payload(self, client_id):
+        return self.client_mlps[client_id]
+
+    def clip_checkpoint_state_dict(self):
+        return {'version': 2, 'completed_rounds': self.completed_rounds,
+                'optimizer_rounds': list(self.optimizer_rounds), 'client_weight': list(self.client_weight),
+                'last_payload_bytes': [dict(item) for item in self.last_payload_bytes],
+                'client_mlps': [None if m is None else m.state_dict() for m in self.client_mlps]}
+
+    def validate_clip_checkpoint_state_dict(self, state):
+        if state.get('version') != 2 or state.get('client_weight') != self.client_weight:
+            raise ValueError('incompatible FedMedCLIP recipe or aggregation weights')
+        completed, rounds = state.get('completed_rounds'), state.get('optimizer_rounds')
+        if (type(completed) is not int or completed < 0 or not isinstance(rounds, list)
+                or len(rounds) != len(self.client_model)
+                or any(type(r) is not int or not -1 <= r <= completed for r in rounds)):
+            raise ValueError('invalid FedMedCLIP round state')
+        modules = state.get('client_mlps')
+        if not isinstance(modules, list) or len(modules) != len(self.client_mlps):
+            raise ValueError('missing FedMedCLIP private classifiers')
+        for module, saved in zip(self.client_mlps, modules):
+            if module is None:
+                if saved is not None:
+                    raise ValueError('FAM-only ablation cannot load a private classifier')
+                continue
+            expected = module.state_dict()
+            if (not isinstance(saved, Mapping) or set(saved) != set(expected)
+                    or any(not isinstance(saved[k], torch.Tensor) or saved[k].shape != v.shape
+                           for k, v in expected.items())):
+                raise ValueError('FedMedCLIP private classifier label dimensions changed')
+        payloads = state.get('last_payload_bytes')
+        if (not isinstance(payloads, list) or len(payloads) != len(self.client_model)
+                or any(not isinstance(item, Mapping) or set(item) != {'upload', 'download'}
+                       or any(type(v) is not int or v < 0 for v in item.values()) for item in payloads)):
+            raise ValueError('invalid FedMedCLIP communication byte counts')
+
+    def load_clip_checkpoint_state_dict(self, state):
+        self.validate_clip_checkpoint_state_dict(state)
+        for module, saved in zip(self.client_mlps, state['client_mlps']):
+            if module is not None:
+                module.load_state_dict(saved)
+        self.completed_rounds = state['completed_rounds']
+        self.optimizer_rounds = list(state['optimizer_rounds'])
+        self.last_payload_bytes = [dict(item) for item in state['last_payload_bytes']]

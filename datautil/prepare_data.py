@@ -282,8 +282,8 @@ def get_whole_dataset(data_name):
 # ───────────────────────── Fed-ISIC2019 ─────────────────────────
 
 ISIC_LABEL_NAMES = [
-    'Melanocytic nevi',
     'Melanoma',
+    'Melanocytic nevi',
     'Basal cell carcinoma',
     'Actinic keratosis',
     'Benign keratosis',
@@ -358,12 +358,12 @@ def _load_isic_parquet(root_dir):
 def fed_isic2019(args):
     """Load Fed-ISIC2019 dataset with 6 clients.
 
-    Data split for each client:
+    Data split for each participating client:
     - Original: 80% train, 20% test (from dataset)
-    - Modified: From the 80% train, we split into:
-        - 70% final train (87.5% of original train)
-        - 10% validation (12.5% of original train)
-        - 20% test (unchanged from original)
+    - Keep the original training split intact.
+    - Shuffle the original test split with args.seed and divide it equally
+      into validation and test (approximately 80% / 10% / 10% overall).
+    - For an odd test-split size, the extra sample stays in the final test set.
 
     For Leave-One-Out evaluation:
     - Set args.unseen_client to specify which client is unseen (0-5)
@@ -376,6 +376,7 @@ def fed_isic2019(args):
     n_clients = 6  # Fixed to 6 clients
     args.n_clients = n_clients
     args.num_classes = 8
+    args.dataset_split_protocol = 'isic2019_train80_test_halves_v1'
 
     # Get unseen client index (for Leave-One-Out)
     unseen_client = getattr(args, 'unseen_client', -1)
@@ -398,20 +399,15 @@ def fed_isic2019(args):
             vad.append(None)
             ted.append(None)
         else:
-            # Participating clients: 70% train, 10% val, 20% test
-            n_tr = len(tr_df)
-            idx = np.arange(n_tr)
-            np.random.seed(args.seed)
-            np.random.shuffle(idx)
-
-            # Split train into 87.5% train and 12.5% val (to get 70% and 10% of total)
-            val_size = max(1, int(n_tr * 0.125))
-            tr_idx = idx[val_size:]
+            # Preserve all original training samples; split only official test.
+            idx = np.random.RandomState(args.seed).permutation(len(te_df))
+            val_size = len(te_df) // 2
             va_idx = idx[:val_size]
+            te_idx = idx[val_size:]
 
-            train_ds = FedISIC2019Dataset(tr_df.iloc[tr_idx], transform=ISIC_TRAIN_TRANSFORM)
-            val_ds = FedISIC2019Dataset(tr_df.iloc[va_idx], transform=ISIC_TEST_TRANSFORM)
-            test_ds = FedISIC2019Dataset(te_df, transform=ISIC_TEST_TRANSFORM)
+            train_ds = FedISIC2019Dataset(tr_df, transform=ISIC_TRAIN_TRANSFORM)
+            val_ds = FedISIC2019Dataset(te_df.iloc[va_idx], transform=ISIC_TEST_TRANSFORM)
+            test_ds = FedISIC2019Dataset(te_df.iloc[te_idx], transform=ISIC_TEST_TRANSFORM)
 
             trd.append(torch.utils.data.DataLoader(
                 train_ds, batch_size=args.batch, shuffle=True, num_workers=4, pin_memory=True))
