@@ -110,7 +110,7 @@ class LauncherTests(unittest.TestCase):
                     args = call['args']
                     self.assertIn('main_leave_one_out.py', args)
                     self.assertEqual(option(args, 'dataset'), dataset)
-                    if script == 'run_isic_benchmark.sh':
+                    if script in ('run_isic_benchmark.sh', 'run_camelyon17_benchmark.sh'):
                         self.assertEqual(Path(option(args, 'save_path')).name, option(args, 'alg'))
                         self.assertIn('--record_details', args)
                         self.assertEqual(option(args, 'checkpoint_every'), '10')

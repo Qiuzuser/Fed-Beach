@@ -175,7 +175,7 @@ def write_run_config(args, algorithm, loaders, checkpoint, tracker):
             'search_scheduler': 'CosineAnnealingLR over search_epochs * local_batches',
         } if args.alg == 'clipast' else None),
         'checkpoint_policy': {
-            'latest_every_rounds': getattr(args, 'checkpoint_every', 5),
+            'latest_every_rounds': getattr(args, 'checkpoint_every', 10),
             'save_latest_on_final_round': True,
             'save_latest_on_early_stop': True,
             'evaluation_every_rounds': args.eval_every,
