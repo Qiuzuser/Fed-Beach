@@ -12,6 +12,7 @@ usage() {
     echo "Environment: VLM_PYTHON, VLM_MODEL, VLM_DATA_ROOT, VLM_SAVE_DIR, VLM_SEED."
     echo "Methods run sequentially; full FedAvg uses the first GPU, PEFT uses all listed GPUs."
     echo "Protocol: 200 rounds, 1 local epoch, batch 16, eval 5, patience 8, minimum 50 rounds."
+    echo "Latest checkpoints: every 10 rounds and at completion/early stopping; best: validation improvement."
 }
 if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then usage; exit 0; fi
 if (( $# > 2 )); then usage >&2; exit 2; fi
@@ -27,6 +28,7 @@ ITERS=200
 BATCH=16
 LOCAL_EPOCHS=1
 EVAL_EVERY=5
+CHECKPOINT_EVERY=10
 PATIENCE=8
 MIN_TRAIN_ROUNDS=50
 MIN_DELTA=0.001
@@ -96,7 +98,7 @@ for ALG in "${METHODS[@]}"; do
         --alg "$ALG" --model_name "$MODEL" --root_dir "$ROOT_DIR" \
         --save_path "$SAVE_DIR" --seed "$SEED" \
         --iters "$ITERS" --batch "$BATCH" --local_epochs "$LOCAL_EPOCHS" \
-        --eval_every "$EVAL_EVERY" --patience "$PATIENCE" \
+        --eval_every "$EVAL_EVERY" --checkpoint_every "$CHECKPOINT_EVERY" --patience "$PATIENCE" \
         --min_train_rounds "$MIN_TRAIN_ROUNDS" --min_delta "$MIN_DELTA" \
         --lr "$LR" "${EXTRA[@]}" --resume
 done

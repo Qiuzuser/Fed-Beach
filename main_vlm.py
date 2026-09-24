@@ -29,7 +29,7 @@ os.environ.setdefault('HF_ENDPOINT', 'https://hf-mirror.com')
 from alg.algs_vlm import VLM_ALGORITHMS, get_vlm_algorithm
 from datautil.prepare_data_vlm import fed_slake_vlm, N_VLM_CLIENTS, CLIENT_NAMES
 from util.evalandprint_vlm import (
-    evalandprint_vlm, load_vlm_resume, load_vlm_checkpoint,
+    evalandprint_vlm, load_vlm_resume, load_vlm_checkpoint, save_vlm_last_checkpoint,
 )
 
 
@@ -68,6 +68,9 @@ def parse_args(argv=None):
                    help='Complete local epochs per communication round')
     p.add_argument('--eval_every', type=int, default=5,
                    help='Evaluate every N rounds')
+    p.add_argument('--checkpoint_every', type=int, default=10,
+                   help='Save latest checkpoint every N rounds and at completion or early stopping; '
+                        'best validation checkpoints are saved independently')
     # LoRA
     p.add_argument('--lora_r', type=int, default=None,
                    help='FedAvg+LoRA: 16; PEGO: 4 per group; other LoRA methods: 8')
@@ -206,6 +209,8 @@ def parse_args(argv=None):
         p.error('--wk_iters step caps are no longer supported; use --local_epochs 1')
     if args.local_epochs < 1 or args.batch < 1 or args.iters < 1 or args.eval_every < 1:
         p.error('epochs, batch, rounds and eval_every must be positive')
+    if args.checkpoint_every < 1:
+        p.error('--checkpoint_every must be positive')
     if args.min_delta < 0 or args.patience < 0 or args.min_train_rounds < 0:
         p.error('early-stopping settings must be non-negative')
     if args.alg in ('fedavg_vlm', 'fedavglora_vlm', 'fedpego_vlm', 'spider_vlm'):
@@ -503,7 +508,9 @@ def main():
             with open(save_path.replace('.pth', '_algorithm_rounds.jsonl'), 'a') as output:
                 output.write(json.dumps(record(), sort_keys=True, allow_nan=False) + '\n')
 
-        # Periodic evaluation
+        # Latest checkpoints have their own cadence; best saves follow validation.
+        checkpoint_due = (stopped_round % args.checkpoint_every == 0
+                          or stopped_round == args.iters)
         if (a_iter + 1) % args.eval_every == 0 or (a_iter + 1) == args.iters:
             print(f'\n[Eval @ round {a_iter + 1}]')
             (best_val_mean, best_tacc, best_changed,
@@ -511,10 +518,16 @@ def main():
                 args, algclass, train_loaders, val_loaders, test_loaders,
                 save_path, best_val_mean, best_tacc, a_iter,
                 best_changed, best_no_improve,
+                save_latest=checkpoint_due,
             )
             if should_stop:
                 print('Early stopping triggered.')
                 break
+        elif checkpoint_due:
+            save_vlm_last_checkpoint(
+                algclass, save_path, stopped_round, best_val_mean,
+                best_tacc, best_no_improve,
+            )
 
     # ── load best checkpoint and report final metrics ──────────────────
     _plot_loss_curve(save_path, args.alg)
@@ -756,6 +769,8 @@ def _write_result(args, save_path, ag, ap, au, o_bar, best_round,
         f.write('=' * 60 + '\n')
         f.write(f'Algorithm : {args.alg}\n')
         f.write(f'Model     : {args.model_name}\n')
+        f.write(f'Latest checkpoint interval: {getattr(args, "checkpoint_every", 10)} rounds '
+                '(also at completion/early stopping)\n')
         if args.alg == 'fedavg_vlm':
             import json
             from alg.fedavg_vlm import fullft_config

@@ -18,6 +18,7 @@ from util.benchmark_protocol import PROTOCOL_VERSION, update_selection
 
 
 def _fingerprint(args):
+    # checkpoint_every changes disk I/O only; exclude it to allow existing resumes.
     fields = ('alg', 'model_name', 'root_dir', 'n_clients', 'seed', 'batch',
               'local_epochs', 'wk_iters', 'lr', 'weight_decay', 'lora_r',
               'lora_alpha', 'n_prompt', 'adapter_size', 'dat_alpha', 'dat_beta',
@@ -165,9 +166,31 @@ def load_vlm_checkpoint(algclass, save_path: str):
     return ckpt
 
 
+def save_vlm_last_checkpoint(algclass, save_path, completed_round, best_val_mean,
+                             best_tacc, best_no_improve, val_metrics=None):
+    """Save resumable state even on rounds without validation.
+
+    Current validation metrics are omitted on non-evaluation rounds; best score,
+    patience, efficiency and method-specific training state remain recoverable.
+    """
+    extra = {
+        'completed_round': completed_round,
+        'round_index_base': 1,
+        'best_val_mean': best_val_mean,
+        'best_x_val': best_val_mean,
+        'best_no_improve': best_no_improve,
+        'early_stop_ref': getattr(algclass, 'early_stop_ref', None),
+        'best_tacc': best_tacc,
+        'efficiency': algclass.efficiency_snapshot(),
+    }
+    if val_metrics is not None:
+        extra.update(val_metrics)
+    save_vlm_checkpoint(algclass, _last_ckpt(save_path), extra=extra)
+
+
 def evalandprint_vlm(args, algclass, train_loaders, val_loaders, test_loaders,
                      save_path, best_val_mean, best_tacc, a_iter, best_changed,
-                     best_no_improve=0):
+                     best_no_improve=0, save_latest=None):
     """Evaluate validation X, checkpoint improvements, and log metrics."""
     n_clients = args.n_clients
     round_num = a_iter + 1
@@ -253,22 +276,19 @@ def evalandprint_vlm(args, algclass, train_loaders, val_loaders, test_loaders,
         save_vlm_checkpoint(algclass, save_path, extra=extra)
         print(f' Saved best checkpoint → {save_path}')
 
-    last = _last_ckpt(save_path)
     efficiency = algclass.efficiency_snapshot()
-    last_extra = {
-        'completed_round': round_num,
-        'round_index_base': 1,
-        'G_val': g_val,
-        'P_val': p_val,
-        'X_val': x_val,
-        'best_val_mean': best_val_mean,
-        'best_x_val': best_val_mean,
-        'best_no_improve': best_no_improve,
-        'early_stop_ref': algclass.early_stop_ref,
-        'best_tacc': best_tacc,
-        'efficiency': efficiency,
-    }
-    save_vlm_checkpoint(algclass, last, extra=last_extra)
+    patience = int(getattr(args, 'patience', 0) or 0)
+    min_train_rounds = int(getattr(args, 'min_train_rounds', 0) or 0)
+    should_stop = (patience > 0
+                   and best_no_improve >= patience
+                   and round_num >= min_train_rounds)
+    if save_latest is None:
+        save_latest = round_num % getattr(args, 'checkpoint_every', 10) == 0
+    if save_latest or should_stop or round_num == getattr(args, 'iters', None):
+        save_vlm_last_checkpoint(
+            algclass, save_path, round_num, best_val_mean, best_tacc,
+            best_no_improve, val_metrics={'G_val': g_val, 'P_val': p_val, 'X_val': x_val},
+        )
 
     csv_p = _csv_path(save_path)
     write_header = not os.path.exists(csv_p)
@@ -314,11 +334,6 @@ def evalandprint_vlm(args, algclass, train_loaders, val_loaders, test_loaders,
     except Exception as e:
         print(f' [csv] warn: {e}')
 
-    patience = int(getattr(args, 'patience', 0) or 0)
-    min_train_rounds = int(getattr(args, 'min_train_rounds', 0) or 0)
-    should_stop = (patience > 0
-                   and best_no_improve >= patience
-                   and round_num >= min_train_rounds)
     if should_stop:
         print(f' [early-stop] no improvement for {best_no_improve} evals '
               f'(patience={patience}, completed_rounds={round_num})')

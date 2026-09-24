@@ -40,7 +40,7 @@ checkpoint 保存 A/B、Projector、各客户端 Adam 状态、调度状态，�
 
 模型加载严格检查全部可训练参数的键和形状，注入时检查每层七个目标均存在。评估不把 LoRA 合并进 BF16 基座，避免重复合并/解除合并带来的舍入漂移。
 
-无私有模型参数，广播后 G/P 使用相同模型。验证 X=(G_val+P_val)/2 严格新高选模，min_delta 只控制早停；默认每 5 轮验证并保存 latest，最佳权重即时保存。性能指标为 normalized EM-ACC，U 为固定 VQA-RAD，保留 SLAKE 中英文数据。200/1/16、patience=8、至少50轮的协议不变。
+无私有模型参数，广播后 G/P 使用相同模型。验证 X=(G_val+P_val)/2 严格新高选模，min_delta 只控制早停；默认每5轮验证，每10轮保存latest，正常结束或早停时补存，验证新高即时保存最佳权重。性能指标为 normalized EM-ACC，U 为固定 VQA-RAD，保留 SLAKE 中英文数据。200/1/16、patience=8、至少50轮的协议不变。
 
 参数配方写入 checkpoint、结果文本和恢复指纹。通信仅包含上传/下发的 A/B 与 Projector，按实际张量精度估算；本地优化器 checkpoint 写盘不计作网络通信。冻结基础模型仍须通过同一 `model_name` 加载。
 

@@ -67,7 +67,7 @@ VLM_SAVE_DIR=./VLM_v3/fedpego_vlm \
 
 默认文件前缀 `fedpego_vlm_g4_r4_seed0`：
 
-- `.pth` / `_last.pth`：最佳及最新 checkpoint；默认每5轮评估时保存 latest，验证新高保存 best，最终预算轮也评估。保存全部分组 A/B、Projector、客户端 FP32 Adam 状态、RNG、配方及现有选模/效率状态。冻结基座依原 `model_name` 重新加载。
+- `.pth` / `_last.pth`：最佳及最新 checkpoint；默认每10轮保存latest，正常结束或早停时补存；每5轮及最终预算轮评估，验证新高保存best。保存全部分组 A/B、Projector、客户端 FP32 Adam 状态、RNG、配方及现有选模/效率状态。冻结基座依原 `model_name` 重新加载。
 - `_loss.csv` / `_loss.png`：每轮各客户端总训练损失及均值曲线。
 - `_loss_components.csv` / `_loss_components.png`：每轮每客户端任务 CE、Preserve、Diversify、加权正则、总损失；曲线在正常结束或早停时生成。客户端的各项 loss 为该轮 batch 算术均值，曲线对客户端等权平均。验证的 teacher-forcing loss 仅为 CE，与训练总目标区分。
 - `_result.txt`：最佳 checkpoint 的 G/P/U/O、验证 X、最佳轮与实际停止轮、效率指标及 PEGO 配方。终端打印既有逐轮/评估记录；需要持久终端日志时可由运行环境重定向。

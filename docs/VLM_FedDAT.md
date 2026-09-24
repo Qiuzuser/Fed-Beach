@@ -89,6 +89,6 @@ T = 3；α = β = 1
 bash run_vlm_benchmark.sh 0 feddat_vlm
 ```
 
-直接入口 `python main_vlm.py --alg feddat_vlm` 使用相同算法默认值。默认文件前缀为 `feddat_vlm_rf16_seed0`，位于 `VLM_SAVE_DIR` / `--save_path`。保存最佳权重、最近评估点权重、每轮loss CSV/曲线、能力与效率指标，以及 `*_loss_components.csv` 中的两个 CE、两个 KD、两个阶段损失、总损失和轮末LR。完整 recipe 写入启动日志、结果文本和 checkpoint。`--adapter_size` 可显式覆盖宽度，但属于偏离默认 reduction16 的实验配置。
+直接入口 `python main_vlm.py --alg feddat_vlm` 使用相同算法默认值。默认文件前缀为 `feddat_vlm_rf16_seed0`，位于 `VLM_SAVE_DIR` / `--save_path`。保存最佳权重、每10轮及正常结束/早停时的最新权重、每轮loss CSV/曲线、能力与效率指标，以及 `*_loss_components.csv` 中的两个 CE、两个 KD、两个阶段损失、总损失和轮末LR。完整 recipe 写入启动日志、结果文本和 checkpoint。`--adapter_size` 可显式覆盖宽度，但属于偏离默认 reduction16 的实验配置。
 
 本轮验证包括 Adapter 对照官方代码、KL数值和梯度、三前向/两更新顺序、聚合与私有隔离、官方学习率曲线、冻结副本恢复和精确续训，以及 CPU 上真实小型 CLIP+Mistral 的 FP32/BF16 因果对齐、梯度检查点一致性和两种分支的缓存生成。未启动完整7B正式实验，未测量其实际峰值显存、耗时或性能。

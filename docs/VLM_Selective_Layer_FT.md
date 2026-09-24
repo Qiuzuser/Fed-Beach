@@ -102,7 +102,7 @@ Comm 包括每客户端选中权重上传、更新层并集与 Projector 下发�
 的累计全局权重（BF16约14GB），不会只存最后一轮选中层。客户端无私有权重，
 不重复保存六份全模型。保存预算、选择结果、轮次、分数、SGD配置、随机状态和
 通信/显存累计值；恢复校验配方、预算及训练数据数量。此独立入口不兼容旧固定层
-或 FedSelect checkpoint。VLM 沿用公共每次验证保存 latest、X 创新高保存 best 的规则。
+或 FedSelect checkpoint。VLM统一每10轮保存latest，正常结束或早停时补存；每5轮及最后一轮验证，X创新高保存best。
 
 `*_algorithm_rounds.jsonl` 每轮记录选择层、预算、梯度分数、探测统计、本地loss
 对应的训练batch/样本数/学习率、广播并集、上下行字节和各客户端Params。

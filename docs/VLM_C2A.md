@@ -78,6 +78,6 @@ checkpoint 保存共享模型及各客户端副本、轮次、优化器审计快
 bash run_vlm_benchmark.sh 0 c2a_vlm
 ```
 
-直接入口 `python main_vlm.py --alg c2a_vlm` 采用相同默认参数。默认产物前缀 `c2a_vlm_r16_t8_s32_seed0`，输出到 `VLM_SAVE_DIR` / `--save_path`；包括最佳与最近评估 checkpoint、每轮loss CSV/曲线、能力/效率CSV、结果文本及 recipe。`--max_new_tokens` 用于 G/P/U 的实际生成上限。
+直接入口 `python main_vlm.py --alg c2a_vlm` 采用相同默认参数。默认产物前缀 `c2a_vlm_r16_t8_s32_seed0`，输出到 `VLM_SAVE_DIR` / `--save_path`；包括最佳checkpoint、每10轮及正常结束/早停时的最新checkpoint、每轮loss CSV/曲线、能力/效率CSV、结果文本及 recipe。`--max_new_tokens` 用于 G/P/U 的实际生成上限。
 
 验证包含官方超网络生成数值对照、转置共享与梯度、参数唯一性、前缀/答案/补齐隔离、样本加权聚合、通信字节、优化器重建、精确恢复，以及真实小型 CLIP+Mistral 的 FP32/BF16 梯度和生成测试。改变真实答案时，前缀 logits 和生成的 Adapter 保持不变；缓存生成与完整前缀重算一致，且激活检查点更新与未启用检查点一致。本轮未启动正式7B实验，也未复现论文的分类准确率。

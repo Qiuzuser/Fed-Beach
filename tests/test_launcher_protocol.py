@@ -71,7 +71,7 @@ class LauncherTests(unittest.TestCase):
         expected = dict(PROTOCOL)
         if vlm:
             expected.pop('wk_iters')
-            expected.update(local_epochs='1', batch='16')
+            expected.update(local_epochs='1', batch='16', checkpoint_every='10')
         for flag, value in expected.items():
             self.assertEqual(args.count('--' + flag), 1, args)
             self.assertEqual(option(args, flag), value)

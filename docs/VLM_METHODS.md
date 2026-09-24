@@ -33,6 +33,8 @@ bash run_vlm_benchmark.sh 0 spider_vlm
 
 协议继续为非量化 BF16、最多200轮、本地epoch1、batch16、每5轮验证；SLAKE六个可见客户端，VQA-RAD仅用于U评估，按可见验证X选模。清理没有修改这13种方法的优化器、学习率、聚合规则和训练目标。
 
+13种方法统一每10轮覆盖保存最新 `_last.pth`（`--checkpoint_every 10`），正常结束或早停轮补存。每5轮验证及最后一轮验证时，X严格创新高立即保存最佳 `.pth`；训练loss仍每轮记录。最新权重保存不要求该轮验证，保存间隔不进入训练配置指纹，已有兼容checkpoint仍可续训。
+
 ## 旧方法与兼容性
 
 2026-09-25将 VLM Zero-shot、FFA-LoRA、FedPepTAO、LLM-Adapter、BitFit、旧FedSelect及Surgical FT移出活动代码。入口不再接受这些方法，也不接受其专属参数。旧算法及清理前模型快照见[归档目录](../archive/retired_vlm_20260925/README.md)；归档不会被当前注册器、启动器或默认测试发现加载。

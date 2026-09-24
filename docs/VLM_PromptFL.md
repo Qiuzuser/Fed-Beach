@@ -64,7 +64,7 @@ normalized EM-ACC、O=(G+P+U)/3、验证X严格新高选模、独立min_delta早
 
 完整配方写入终端、结果文件和checkpoint。checkpoint包含服务器/客户端Prompt、各客户端SGD动量、epoch调度、Torch CPU/CUDA/NumPy/Python随机状态及既有选模和效率状态。恢复指纹包含初始化/模式版本、n_prompt、优化配置、调度周期、训练问答数量；旧AdamW或缺失完整状态的checkpoint不能直接续训。参数键必须只有 `prompt_embeddings`，形状必须一致；CPU快照也独立复制，防止被之后的训练覆盖。
 
-默认每5轮评估时保存 `_last.pth`，验证X创新高保存最佳 `.pth`；最后预算轮额外评估。每轮loss、最终loss图、评估CSV与结果文本沿用VLM入口。重复相同配置和目录可续训；不同配方应使用新目录，避免混用旧结果。RNG恢复不保证多GPU并发调度下逐位复现。
+默认每10轮保存 `_last.pth`，正常结束或早停时补存；每5轮及最后预算轮评估，验证X创新高保存最佳 `.pth`。每轮loss、最终loss图、评估CSV与结果文本沿用VLM入口。重复相同配置和目录可续训；不同配方应使用新目录，避免混用旧结果。RNG恢复不保证多GPU并发调度下逐位复现。
 
 每个客户端每轮Prompt单向传输为 `16×4096×4=262,144 bytes`（256 KiB），上下行合计512 KiB。记录累计到实际停止轮；基座初始化分发、本地checkpoint写盘、生成通信不计入该训练通信口径。Memory为各客户端训练阶段PyTorch peak allocated的最大值，仍包含冻结模型与激活，不应把“小Prompt参数量”理解为“不需要7B基座显存”。
 
