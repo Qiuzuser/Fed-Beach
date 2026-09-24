@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the ISIC launcher plan with persistent queues and a live dataset report.
+"""Run a CLIP launcher plan with persistent queues and a live dataset report.
 
 The shell launcher remains the source of training commands. This supervisor
 does not load models or checkpoints; completed folds are reused only when the
@@ -18,6 +18,10 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+DATASETS = {
+    'isic': ('run_isic_benchmark.sh', 6, 'ISIC'),
+    'camelyon17': ('run_camelyon17_benchmark.sh', 5, 'Camelyon17'),
+}
 if __package__ in (None, ''):
     sys.path.insert(0, str(ROOT))
 
@@ -174,12 +178,13 @@ class AdoptedProcess:
 
 
 def create_plan(args):
+    launcher, folds, _ = DATASETS[getattr(args, 'dataset', 'isic')]
     env = dict(os.environ, CLIP_PYTHON=sys.executable, CLIP_PLAN_ONLY='1',
                CLIP_SAVE_DIR=str(args.save_dir), CLIP_DATA_ROOT=str(args.data_root), CLIP_SEED=str(args.seed))
-    output = subprocess.run(['bash', str(ROOT / 'run_isic_benchmark.sh'), args.gpus, 'all', 'all'],
+    output = subprocess.run(['bash', str(ROOT / launcher), args.gpus, 'all', 'all'],
                             cwd=ROOT, env=env, text=True, capture_output=True, check=True)
     tasks = [json.loads(line) for line in output.stdout.splitlines()]
-    if len(tasks) != 6 * len(CLIP_METHODS):
+    if len(tasks) != folds * len(CLIP_METHODS):
         raise ValueError('Incomplete launcher plan')
     order = {row[0]: i for i, row in enumerate(CLIP_METHODS)}
     # Run one fold from each method before the next fold, exposing setup errors early.
@@ -193,14 +198,15 @@ def create_plan(args):
 
 
 def report(directory, tasks, seed, suite_state):
+    _, folds, label = DATASETS[suite_state.get('dataset', 'isic')]
     results = collect(str(directory), seed)
-    title = 'ISIC — 13 methods, six held-out clients (BACC)'
-    atomic_text(directory / 'results.md', build_markdown(results, title, expected_folds=6))
+    title = f'{label} — 13 methods, {folds} held-out clients (BACC)'
+    atomic_text(directory / 'results.md', build_markdown(results, title, expected_folds=folds))
     atomic_text(directory / 'results.html', build_html(results, title=title))
-    atomic_text(directory / 'progress.md', progress_table(str(directory), seed, expected_folds=6))
+    atomic_text(directory / 'progress.md', progress_table(str(directory), seed, expected_folds=folds))
     write_json(directory / 'suite_status.json', dict(suite_state, updated_at_utc=now(), tasks=tasks))
     configs = {}
-    rows = ['# ISIC 超参数与优化器', '',
+    rows = [f'# {label} 超参数与优化器', '',
             '计划值取自启动脚本及当前算法；每折的 actual_configs 保存实际运行记录。',
             '待运行方法不填造实测值；完整参数、日程和各折优化器参数组见 hyperparameters.json。', '',
             '| 方法 | 优化器 | 初始学习率 | Weight decay | 日程 | 完成折数 |',
@@ -224,7 +230,7 @@ def report(directory, tasks, seed, suite_state):
                         'planned_optimizer': recipe, 'actual_configs': actual}
         done = sum(t['status'] in ('completed', 'completed_existing') for t in jobs)
         lr = f"{recipe['lr']:g}" + (f" / MLP {recipe['mlp_lr']:g}" if 'mlp_lr' in recipe else '')
-        rows.append(f"| {label} | {recipe['optimizer']} | {lr} | {recipe['weight_decay']:g} | {recipe['scheduler']} | {done}/6 |")
+        rows.append(f"| {label} | {recipe['optimizer']} | {lr} | {recipe['weight_decay']:g} | {recipe['scheduler']} | {done}/{folds} |")
     write_json(directory / 'hyperparameters.json', {'updated_at_utc': now(), 'methods': configs})
     atomic_text(directory / 'hyperparameters.md', '\n'.join(rows) + '\n')
 
@@ -240,11 +246,14 @@ def run(args):
     status_path = args.save_dir / 'suite_status.json'
     if args.adopt:
         previous = json.loads(status_path.read_text())
-    migrate_flat_fedavg(args.save_dir)
+    dataset = getattr(args, 'dataset', 'isic')
+    launcher, _, _ = DATASETS[dataset]
+    if dataset == 'isic':
+        migrate_flat_fedavg(args.save_dir)
     tasks = create_plan(args)
     state = {'supervisor_pid': os.getpid(), 'started_at_utc': now(), 'status': 'prepared',
              'gpus': args.gpus.split(','), 'seed': args.seed, 'data_root': str(args.data_root),
-             'save_dir': str(args.save_dir), 'plan_source': 'run_isic_benchmark.sh',
+             'save_dir': str(args.save_dir), 'dataset': dataset, 'plan_source': launcher,
              'queue_order': 'fold then method; one training process per GPU'}
     active = {}
     if previous:
@@ -333,6 +342,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--dataset', choices=DATASETS, default='isic')
     parser.add_argument('--gpus', required=True)
     parser.add_argument('--save-dir', type=Path, required=True)
     parser.add_argument('--data-root', type=Path, required=True)

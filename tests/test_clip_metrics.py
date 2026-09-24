@@ -113,6 +113,37 @@ class PrivateStateAlgorithm(FakeAlgorithm):
 
 
 class CLIPMetricTests(unittest.TestCase):
+    def test_checkpoint_shared_storage_preserves_private_values_and_independent_restore(self):
+        server = nn.Linear(2, 2)
+        clients = [copy.deepcopy(server) for _ in range(2)]
+        clients[1].weight.requires_grad_(False)
+        with torch.no_grad():
+            clients[1].weight.add_(1)
+        algorithm = SimpleNamespace(server_model=server, client_model=clients)
+        expected = [copy.deepcopy(m.state_dict()) for m in [server, *clients]]
+        state = eval_module._checkpoint_models(algorithm)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'weights.pth'
+            torch.save(state, path)
+            loaded = torch.load(path, weights_only=True)
+        self.assertEqual(loaded['server_model']['weight'].data_ptr(),
+                         loaded['client_model_0']['weight'].data_ptr())
+        self.assertNotEqual(loaded['server_model']['weight'].data_ptr(),
+                            loaded['client_model_1']['weight'].data_ptr())
+        restored = [nn.Linear(2, 2) for _ in range(3)]
+        for model, key, reference in zip(
+                restored, ('server_model', 'client_model_0', 'client_model_1'), expected):
+            model.load_state_dict(loaded[key])
+            for name, value in model.state_dict().items():
+                torch.testing.assert_close(value, reference[name], rtol=0, atol=0)
+        with torch.no_grad():
+            restored[1].weight.add_(7)
+        torch.testing.assert_close(restored[0].weight, expected[0]['weight'], rtol=0, atol=0)
+        torch.testing.assert_close(restored[2].weight, expected[2]['weight'], rtol=0, atol=0)
+        for model, reference in zip([server, *clients], expected):
+            for name, value in model.state_dict().items():
+                torch.testing.assert_close(value, reference[name], rtol=0, atol=0)
+
     def test_protocol_defaults_and_five_round_schedule(self):
         args = parse_args([])
         self.assertEqual(args.batch, 32)

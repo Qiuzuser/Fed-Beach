@@ -647,6 +647,35 @@ def _checkpoint_runtime_state(algclass, checkpoint):
     }
 
 
+def _checkpoint_models(algclass):
+    """Share identical tensor storage only inside the serialized snapshot.
+
+    Federated clients often have identical backbones (or aggregated weights).
+    torch.save writes shared storage once, while ordinary load_state_dict copies
+    values into each model's independent parameters. Never mutate live models or
+    assume that frozen/private client weights are equal.
+    """
+    models = [('server_model', algclass.server_model)] + [
+        (f'client_model_{idx}', model)
+        for idx, model in enumerate(algclass.client_model)]
+    states, candidates = {}, {}
+    for key, model in models:
+        state = model.state_dict()
+        for name, value in state.items():
+            if not torch.is_tensor(value) or value.layout != torch.strided:
+                continue
+            signature = (name, value.shape, value.dtype, value.device)
+            matches = candidates.setdefault(signature, [])
+            for candidate in matches:
+                if torch.equal(value, candidate):
+                    state[name] = candidate
+                    break
+            else:
+                matches.append(value)
+        states[key] = state
+    return states
+
+
 def _collect_state(algclass, completed_round, best_acc, best_tacc,
                    best_no_improve, best_val_mean, tracker=None,
                    best_val_metrics=None, extra=None,
@@ -671,9 +700,7 @@ def _collect_state(algclass, completed_round, best_acc, best_tacc,
         'rng_state': _rng_state(algclass),
         'selection_state': _selection_state(algclass),
     }
-    for client_idx, model in enumerate(algclass.client_model):
-        state[f'client_model_{client_idx}'] = model.state_dict()
-    state['server_model'] = algclass.server_model.state_dict()
+    state.update(_checkpoint_models(algclass))
 
     algorithm_state = _algorithm_state(algclass, cpu=True)
     if algorithm_state is not None:
