@@ -11,6 +11,7 @@ usage() {
     echo "         fedclip fedmedclip clipadapter lastkblocks fedselect clipast"
     echo "TRIP: TRIP_EXPERTS=4, TRIP_N_CTX=4; use 8 and 32 for the official script budget."
     echo "Environment: CLIP_PYTHON, CLIP_DATA_ROOT, CLIP_SAVE_DIR, CLIP_SEED."
+    echo "Data: fixed patient-disjoint 80/10/10 manifest; prepare with tools/prepare_camelyon17_split.py first."
     echo "One serial queue per GPU; different GPUs run different method/fold tasks."
     echo "Protocol: 200 rounds, 1 local epoch, batch 32, eval 5, patience 8, minimum 50 rounds."
 }
@@ -23,7 +24,7 @@ UNSEEN=${3:-all}
 PYTHON=${CLIP_PYTHON:-python}
 ROOT_DIR=${CLIP_DATA_ROOT:-/data/zlh/databases/}
 ROOT_DIR="${ROOT_DIR%/}/"
-SAVE_PATH=${CLIP_SAVE_DIR:-./CLIP_v3/Camelyon17/}
+SAVE_PATH=${CLIP_SAVE_DIR:-./CLIP_v3/Camelyon17_patient_80_10_10/}
 SEED=${CLIP_SEED:-0}
 DATASET=fed_camelyon17
 N_FOLDS=5

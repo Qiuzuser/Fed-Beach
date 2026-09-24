@@ -74,6 +74,9 @@ def write_run_config(args, algorithm, loaders, checkpoint, tracker):
             if frame is not None and 'image' in frame and 'label' in frame:
                 for image, label in zip(frame['image'], frame['label']):
                     writer.writerow([cid, split, image.get('path', ''), int(label)])
+            elif hasattr(loader.dataset, 'img_paths') and hasattr(loader.dataset, 'labels'):
+                for image_path, label in zip(loader.dataset.img_paths, loader.dataset.labels):
+                    writer.writerow([cid, split, image_path, int(label)])
 
     optimizer_configs = []
     for optimizer in getattr(algorithm, 'optimizers', []):
@@ -104,6 +107,10 @@ def write_run_config(args, algorithm, loaders, checkpoint, tracker):
             source_hashes[relative] = _sha256(source)
             archive.write(source, relative)
     dataset_files = {}
+    if getattr(args, 'dataset_split_manifest', None):
+        split_manifest = Path(args.dataset_split_manifest)
+        for source in (split_manifest, split_manifest.parent / 'assignments.csv'):
+            dataset_files[str(source)] = {'bytes': source.stat().st_size, 'sha256': _sha256(source)}
     if args.dataset == 'fed_isic2019':
         for source in sorted((Path(args.root_dir) / 'fed-isic2019' / 'data').glob('*.parquet')):
             dataset_files[str(source)] = {'bytes': source.stat().st_size,

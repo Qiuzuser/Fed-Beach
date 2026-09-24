@@ -620,110 +620,79 @@ class FedCamelyon17Dataset(Dataset):
         return img, self.labels[idx]
 
 
-def fed_camelyon17(args):
-    """Load Fed-Camelyon17 dataset with 5 clients (hospitals).
+def _load_camelyon17_assignments(args):
+    from datautil.camelyon_split import load_split
 
-    Each client corresponds to one hospital (center 0-4):
-    0: RUMC, 1: UMCU, 2: RST, 3: CWZ, 4: LPON
-
-    Uses WILDS split: split=0 as source (further split into train/val),
-    split=1 as test.
-
-    For Leave-One-Out evaluation:
-    - Set args.unseen_client to specify which client is unseen (0-4)
-    - Unseen client's ALL data is used for generalization test
-    """
-    root_dir = args.root_dir + 'camelyon17_v1.0/'
-
-    n_clients = 5
-    args.n_clients = n_clients
+    root_dir = os.path.join(args.root_dir, 'camelyon17_v1.0')
+    frame, manifest, manifest_path = load_split(root_dir, getattr(args, 'camelyon_split_dir', None))
+    if set(frame.center) != set(range(5)):
+        raise ValueError('CAMELYON17 must have hospitals 0..4')
+    args.n_clients = 5
     args.num_classes = 2
     args.label_names = CAMELYON_LABEL_NAMES
+    args.dataset_split_protocol = manifest['protocol']
+    args.dataset_split_fingerprint = manifest['assignments_sha256']
+    args.dataset_split_manifest = str(manifest_path)
+    return root_dir, frame
 
+
+def _camelyon17_dataset(root_dir, frame, transform):
+    dataset = FedCamelyon17Dataset(
+        [os.path.join(root_dir, path) for path in frame.relative_path],
+        frame.tumor.tolist(), transform=transform)
+    dataset.patient_ids = frame.patient.tolist()
+    dataset.sample_ids = frame.sample_id.tolist()
+    dataset.rgb_sha256 = frame.rgb_sha256.tolist()
+    return dataset
+
+
+def fed_camelyon17(args):
+    """Five hospitals with a fixed, audited patient-disjoint 80/10/10 target.
+
+    Preparation must have created the manifest before training. All methods,
+    training seeds and folds reuse it; the original WILDS split is not used.
+    A held-out hospital contributes all its images to U and none to train/val.
+    """
+    root_dir, frame = _load_camelyon17_assignments(args)
     unseen_client = getattr(args, 'unseen_client', -1)
-
-    meta_df = pd.read_csv(root_dir + 'metadata.csv', index_col=0)
-    patches_dir = root_dir + 'patches/'
-
-    def _build_paths(df):
-        paths = []
-        for _, row in df.iterrows():
-            p = int(row['patient'])
-            n = int(row['node'])
-            x = int(row['x_coord'])
-            y = int(row['y_coord'])
-            fname = f'patches/patient_{p:03d}_node_{n}/patch_patient_{p:03d}_node_{n}_x_{x}_y_{y}.png'
-            paths.append(root_dir + fname)
-        return paths
-
+    if unseen_client not in range(-1, 5):
+        raise ValueError('unseen_client must be -1 or 0..4')
     trd, vad, ted = [], [], []
     unseen_data = None
 
-    for cid in range(n_clients):
-        cdf = meta_df[meta_df['center'] == cid]
-        train_df = cdf[cdf['split'] == 0]
-        test_df = cdf[cdf['split'] == 1]
-
+    for cid in range(args.n_clients):
+        cdf = frame[frame.center == cid]
         if cid == unseen_client:
-            all_df = pd.concat([train_df, test_df], ignore_index=True)
-            all_paths = _build_paths(all_df)
-            all_labels = all_df['tumor'].values.tolist()
-            unseen_ds = FedCamelyon17Dataset(all_paths, all_labels, transform=CAMELYON_TEST_TRANSFORM)
+            unseen_ds = _camelyon17_dataset(root_dir, cdf, CAMELYON_TEST_TRANSFORM)
             unseen_data = torch.utils.data.DataLoader(
                 unseen_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True)
             trd.append(None)
             vad.append(None)
             ted.append(None)
+            print(f'[Camelyon17 hospital {cid}] unseen={len(cdf)}; no training/validation')
         else:
-            n_tr = len(train_df)
-            idx = np.arange(n_tr)
-            np.random.seed(args.seed)
-            np.random.shuffle(idx)
-
-            val_size = max(1, int(n_tr * 0.125))
-            tr_idx = idx[val_size:]
-            va_idx = idx[:val_size]
-
-            tr_df = train_df.iloc[tr_idx]
-            va_df = train_df.iloc[va_idx]
-
-            tr_paths = _build_paths(tr_df)
-            tr_labels = tr_df['tumor'].values.tolist()
-            va_paths = _build_paths(va_df)
-            va_labels = va_df['tumor'].values.tolist()
-            te_paths = _build_paths(test_df)
-            te_labels = test_df['tumor'].values.tolist()
-
-            train_ds = FedCamelyon17Dataset(tr_paths, tr_labels, transform=CAMELYON_TRAIN_TRANSFORM)
-            val_ds = FedCamelyon17Dataset(va_paths, va_labels, transform=CAMELYON_TEST_TRANSFORM)
-            test_ds = FedCamelyon17Dataset(te_paths, te_labels, transform=CAMELYON_TEST_TRANSFORM)
-
-            trd.append(torch.utils.data.DataLoader(
-                train_ds, batch_size=args.batch, shuffle=True, num_workers=4, pin_memory=True))
-            vad.append(torch.utils.data.DataLoader(
-                val_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True))
-            ted.append(torch.utils.data.DataLoader(
-                test_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True))
-
+            sizes = []
+            for split, loaders, transform in (
+                    ('train', trd, CAMELYON_TRAIN_TRANSFORM),
+                    ('validation', vad, CAMELYON_TEST_TRANSFORM),
+                    ('test', ted, CAMELYON_TEST_TRANSFORM)):
+                dataset = _camelyon17_dataset(root_dir, cdf[cdf.split == split], transform)
+                loaders.append(torch.utils.data.DataLoader(
+                    dataset, batch_size=args.batch, shuffle=split == 'train', num_workers=4, pin_memory=True))
+                sizes.append(len(dataset))
+            print(f'[Camelyon17 hospital {cid}] train={sizes[0]}, validation={sizes[1]}, test={sizes[2]}')
     args.unseen_data = unseen_data
-
     return trd, vad, ted
 
 
 def fed_camelyon17_w(args):
-    root_dir = args.root_dir + 'camelyon17_v1.0/'
-    args.num_classes = 2
-    meta_df = pd.read_csv(root_dir + 'metadata.csv', index_col=0)
-    train_df = meta_df[meta_df['split'] == 0]
-    paths = []
-    for _, row in train_df.iterrows():
-        p = int(row['patient'])
-        n = int(row['node'])
-        x = int(row['x_coord'])
-        y = int(row['y_coord'])
-        paths.append(root_dir + f'patches/patient_{p:03d}_node_{n}/patch_patient_{p:03d}_node_{n}_x_{x}_y_{y}.png')
-    labels = train_df['tumor'].values.tolist()
-    return FedCamelyon17Dataset(paths, labels, transform=CAMELYON_TRAIN_TRANSFORM)
+    """Pooled training helper: same manifest, excluding the held-out hospital."""
+    root_dir, frame = _load_camelyon17_assignments(args)
+    unseen_client = getattr(args, 'unseen_client', -1)
+    if unseen_client not in range(-1, 5):
+        raise ValueError('unseen_client must be -1 or 0..4')
+    train = frame[(frame.split == 'train') & (frame.center != unseen_client)]
+    return _camelyon17_dataset(root_dir, train, CAMELYON_TRAIN_TRANSFORM)
 
 # ============================================================
 # FL-COVID-XR + RSNA: Label-Heterogeneous Federated Benchmark

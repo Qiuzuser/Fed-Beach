@@ -62,6 +62,9 @@ def _experiment_metadata(args):
     split_protocol = getattr(args, 'dataset_split_protocol', None)
     if split_protocol is not None:
         identity['dataset_split_protocol'] = split_protocol
+    split_fingerprint = getattr(args, 'dataset_split_fingerprint', None)
+    if split_fingerprint is not None:
+        identity['dataset_split_fingerprint'] = split_fingerprint
     if (getattr(args, 'dataset', None) == 'fed_isic2019'
             and getattr(args, 'label_names', None) is not None):
         identity['label_names'] = list(args.label_names)

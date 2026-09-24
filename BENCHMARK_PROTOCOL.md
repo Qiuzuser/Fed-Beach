@@ -46,6 +46,8 @@ G：同一个当前全局模型在各可见客户端测试集的性能宏平均�
 
 CLIP最新checkpoint由`--checkpoint_every`独立控制，训练入口默认每5轮，ISIC FedAvg和四个CLIP数据集的FedAvg+LoRA、FedSA-LoRA启动配置为每10轮；正常结束或早停轮额外保存。验证仍默认每5轮，最佳checkpoint按验证X严格新高立即保存，不受最新checkpoint间隔限制。启用`--record_details`时，每轮每客户端的训练loss与耗时照常追加记录。保存间隔不改变训练预算和选模规则，也不改变checkpoint的训练配置兼容性。
 
+CAMELYON17-WILDS：五家医院内部按患者分组，以训练/验证/测试80%/10%/10%为软目标；患者完整性优先，不强求图像比例。准备工具逐图核查RGB内容SHA256，同院重复内容连接的患者整体分组，跨医院重复直接报错。固定清单由所有方法、种子和留一折复用，忽略原始WILDS的split字段。每折留出医院全部图像只用于U，可见医院以validation选模、test评价G/P。协议名和划分SHA256进入checkpoint指纹，旧划分不可续训；默认结果目录改为`CLIP_v3/Camelyon17_patient_80_10_10/`。患者和图像清单、实际比例及审计方法见[划分说明](docs/CAMELYON17_SPLIT.md)。这是自定义联邦划分，引用SiloBN的患者隔离原则，不宣称使用其原始FL-C17划分。
+
 | 效率字段 | 口径 |
 |---|---|
 | Best Round | 验证 X 严格最大 checkpoint 的通信轮数，平局保留较早轮 |

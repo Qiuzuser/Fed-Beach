@@ -37,6 +37,8 @@ def parse_args(argv=None):
                         help='Automatically selected from --alg; only the matching CLIP model is accepted')
     parser.add_argument('--dataset', type=str, default='fed_isic2019')
     parser.add_argument('--root_dir', type=str, default='/public/qky/datasets/')
+    parser.add_argument('--camelyon_split_dir', type=str, default=None,
+                        help='Audited CAMELYON17 split directory; default is the fixed patient_80_10_10_seed0_v1 manifest under the dataset')
     parser.add_argument('--save_path', type=str, default='./CLIP_v3/ISIC/')
 
     # Training hyperparameters

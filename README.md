@@ -96,6 +96,12 @@ set `CLIP_DATA_ROOT` to the parent of `fed-isic2019/`, `FedGDR/`,
 and `VLM_MODEL`. Output roots and seeds are configurable via `CLIP_SAVE_DIR`,
 `CLIP_SEED`, `VLM_SAVE_DIR`, and `VLM_SEED`.
 
+Camelyon17 now requires a fixed patient-disjoint split targeting 80/10/10.
+Prepare it once with `python tools/prepare_camelyon17_split.py --root /data/zlh/databases/camelyon17_v1.0`.
+All methods, seeds and folds reuse this audited manifest; old image-level split
+checkpoints are incompatible. See [preparation and leakage checks](docs/CAMELYON17_SPLIT.md).
+Its launcher uses the separate output root `CLIP_v3/Camelyon17_patient_80_10_10/`.
+
 All launchers use 200 maximum rounds, one local epoch by default (CLIP FedSelect
 uses the two-pass LocalAlt exception above), evaluation every five
 rounds, patience eight, and at least 50 training rounds. Batch size is 32 for CLIP
