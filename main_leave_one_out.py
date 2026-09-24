@@ -49,7 +49,7 @@ def parse_args(argv=None):
     parser.add_argument('--wk_iters', type=int, default=1, help='Local iterations per round')
     parser.add_argument('--eval_every', type=int, default=5,
                         help='Evaluate every N completed rounds, and on the final round')
-    parser.add_argument('--checkpoint_every', type=int, default=5,
+    parser.add_argument('--checkpoint_every', type=int, default=10,
                         help='Save the latest checkpoint every N completed rounds, '
                              'and at normal completion or early stopping; '
                              'best validation checkpoints are saved independently')
@@ -549,7 +549,7 @@ def run_single_experiment(args, unseen_client_id):
         should_evaluate = _should_evaluate(
             round_num, args.iters, args.eval_every)
         checkpoint_due = _should_evaluate(
-            round_num, args.iters, getattr(args, 'checkpoint_every', 5))
+            round_num, args.iters, getattr(args, 'checkpoint_every', 10))
         # Best saves follow validation maxima; latest saves follow their own
         # cadence. evalandprint also saves latest when early stopping triggers.
         if should_evaluate:

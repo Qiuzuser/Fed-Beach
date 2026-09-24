@@ -148,6 +148,7 @@ class CLIPMetricTests(unittest.TestCase):
         args = parse_args([])
         self.assertEqual(args.batch, 32)
         self.assertEqual(args.eval_every, 5)
+        self.assertEqual(args.checkpoint_every, 10)
         self.assertEqual(args.patience, 8)
         self.assertEqual(args.min_train_rounds, 50)
         self.assertEqual(args.min_delta, 0.001)

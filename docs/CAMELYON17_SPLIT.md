@@ -60,5 +60,6 @@ Camelyon启动脚本默认使用新结果目录 `CLIP_v3/Camelyon17_patient_80_1
 每种方法使用独立目录 `CLIP_SAVE_DIR/METHOD/`，该方法各折的日志保存在
 `CLIP_SAVE_DIR/METHOD/logs/`，指标和检查点也保存在该方法目录中。
 启动器为全部13种方法启用详细记录；`CLIP_PLAN_ONLY=1` 可打印运行计划而不启动训练。
+全部方法每10轮保存最新检查点，结束或早停时也会保存；每5轮评估，验证指标改善时更新最佳模型。
 
 参考：[SiloBN 第5.1节](https://arxiv.org/pdf/2008.07424#page=6)。

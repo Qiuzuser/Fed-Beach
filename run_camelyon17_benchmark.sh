@@ -15,6 +15,7 @@ usage() {
     echo "Data: fixed patient-disjoint 80/10/10 manifest; prepare with tools/prepare_camelyon17_split.py first."
     echo "One serial queue per GPU; different GPUs run different method/fold tasks."
     echo "Protocol: 200 rounds, 1 local epoch, batch 32, eval 5, patience 8, minimum 50 rounds."
+    echo "Latest checkpoints: every 10 rounds; best models: on validation improvement."
 }
 if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then usage; exit 0; fi
 if (( $# > 3 )); then usage >&2; exit 2; fi
@@ -39,7 +40,7 @@ export TRANSFORMERS_OFFLINE=${TRANSFORMERS_OFFLINE:-1}
 configure_method() {
     EXTRA=()
     case "$1" in
-        fedavg) MODEL=biomedclip; LR=1e-4; EXTRA=(--record_details) ;;
+        fedavg) MODEL=biomedclip; LR=1e-4; EXTRA=(--checkpoint_every 10 --record_details) ;;
         promptfl)
             MODEL=biomedclip_prompt; LR=1e-3
             EXTRA=(--n_ctx 16 --weight_decay 5e-4 --prompt_warmup_lr 1e-5
@@ -52,8 +53,9 @@ configure_method() {
                    --checkpoint_every 10 --record_details) ;;
         fedpgp)
             MODEL=biomedclip_fedpgp; LR=1e-3
-            EXTRA=(--n_ctx 16 --bottleneck 4 --fedpgp_mu 1.0 --fedpgp_temp 0.5 --record_details) ;;
-        fedclip) MODEL=biomedclip_fedclip; LR=5e-5; EXTRA=(--record_details) ;;
+            EXTRA=(--n_ctx 16 --bottleneck 4 --fedpgp_mu 1.0 --fedpgp_temp 0.5
+                   --checkpoint_every 10 --record_details) ;;
+        fedclip) MODEL=biomedclip_fedclip; LR=5e-5; EXTRA=(--checkpoint_every 10 --record_details) ;;
         fedmedclip)
             MODEL=biomedclip_fedmedclip; LR=5e-4
             EXTRA=(--lr_mlp 1e-4 --weight_decay 0.02 --fedmedclip_gamma 0.97
