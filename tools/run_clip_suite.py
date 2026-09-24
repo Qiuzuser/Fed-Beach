@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASETS = {
     'isic': ('run_isic_benchmark.sh', 6, 'ISIC'),
     'camelyon17': ('run_camelyon17_benchmark.sh', 5, 'Camelyon17'),
+    'gdr': ('run_gdr_benchmark.sh', 6, 'FedGDR'),
 }
 if __package__ in (None, ''):
     sys.path.insert(0, str(ROOT))
