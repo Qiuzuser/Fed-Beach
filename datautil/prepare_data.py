@@ -1,4 +1,6 @@
 import os
+import hashlib
+import json
 import torch
 import torchvision.transforms as transforms
 import numpy as np
@@ -441,6 +443,8 @@ GDR_LABEL_NAMES = [
 
 # 6 clients used in experiments (from the 8 available datasets)
 GDR_CLIENT_DATASETS = ['APTOS', 'DEEPDR', 'FGADR', 'IDRID', 'MESSIDOR', 'RLDR']
+GDR_SPLIT_PROTOCOL = 'gdr_official_train_crossval_halves_v1'
+GDR_SPLIT_SEED = 0
 
 GDR_TRAIN_TRANSFORM = transforms.Compose([
     transforms.Resize((224, 224)),
@@ -482,7 +486,7 @@ class FedGDRDataset(Dataset):
 
 def _load_gdr_split(root_dir, dataset_name, split='train'):
     """Load image paths and labels from a GDR split file."""
-    split_file = root_dir + f'splits/{dataset_name}_{split}.txt'
+    split_file = os.path.join(root_dir, 'splits', f'{dataset_name}_{split}.txt')
     img_paths = []
     labels = []
     with open(split_file, 'r') as f:
@@ -493,47 +497,90 @@ def _load_gdr_split(root_dir, dataset_name, split='train'):
             parts = line.rsplit(' ', 1)
             rel_path = parts[0]
             label = int(parts[1])
-            img_paths.append(root_dir + rel_path)
+            img_paths.append(os.path.normpath(os.path.join(root_dir, rel_path)))
             labels.append(label)
     return img_paths, labels
 
 
-def fed_gdr(args):
-    """Load Fed-GDR dataset with 6 clients.
+def _load_gdr_partitions(args):
+    """Keep official train intact; stratify crossval into fixed val/test halves.
 
-    Each client corresponds to one fundus dataset:
-    0: APTOS, 1: DEEPDR, 2: FGADR, 3: IDRID, 4: MESSIDOR, 5: RLDR
-
-    Data split for each client:
-    - Original: 80% train (train.txt), 20% test (crossval.txt)
-    - Modified: From the 80% train, we split into:
-        - 70% final train (87.5% of original train)
-        - 10% validation (12.5% of original train)
-        - 20% test (unchanged, from crossval.txt)
-
-    For Leave-One-Out evaluation:
-    - Set args.unseen_client to specify which client is unseen (0-5)
-    - Unseen client's data is not used for training
-    - Unseen client's ALL data (train+test) is used for generalization test
+    The lists establish image-path isolation, not patient/content isolation.
+    Split seed is independent of training seeds and held-out client selection.
     """
-    root_dir = args.root_dir + 'FedGDR/FundusDG_mini/'
+    from sklearn.model_selection import train_test_split
 
-    n_clients = 6
-    args.n_clients = n_clients
-    args.num_classes = 5
+    root_dir = os.path.join(args.root_dir, 'FedGDR', 'FundusDG_mini')
+    args.n_clients = len(GDR_CLIENT_DATASETS)
+    args.num_classes = len(GDR_LABEL_NAMES)
+    unseen_client = getattr(args, 'unseen_client', -1)
+    if unseen_client not in range(-1, args.n_clients):
+        raise ValueError('GDR unseen_client must be -1 or 0..5')
+    partitions, membership, source_files = [], [], []
+    for name in GDR_CLIENT_DATASETS:
+        train = _load_gdr_split(root_dir, name, 'train')
+        crossval = _load_gdr_split(root_dir, name, 'crossval')
+        tr_paths, tr_labels = train
+        cv_paths, cv_labels = crossval
+        if not tr_paths or not cv_paths:
+            raise ValueError(f'{name}: official train and crossval must be nonempty')
+        if len(set(tr_paths)) != len(tr_paths) or len(set(cv_paths)) != len(cv_paths):
+            raise ValueError(f'{name}: duplicate image paths in official split lists')
+        if set(tr_paths) & set(cv_paths):
+            raise ValueError(f'{name}: official train/crossval image paths overlap')
+        if not set(tr_labels + cv_labels) <= set(range(args.num_classes)):
+            raise ValueError(f'{name}: GDR labels must be integers 0..4')
 
+        # Canonical ordering keeps membership stable if a crossval list is reordered.
+        ordered = sorted(zip(cv_paths, cv_labels))
+        try:
+            val_indices, test_indices = train_test_split(
+                np.arange(len(ordered)), test_size=0.5, random_state=GDR_SPLIT_SEED,
+                stratify=[label for _, label in ordered])
+        except ValueError as error:
+            raise ValueError(f'{name}: cannot stratify official crossval into two halves: {error}') from error
+
+        def subset(indices):
+            rows = [ordered[i] for i in sorted(indices)]
+            return [p for p, _ in rows], [label for _, label in rows]
+
+        split = (train, subset(val_indices), subset(test_indices))
+        partitions.append(split)
+        membership.append((name, [
+            [(os.path.relpath(path, root_dir), label) for path, label in zip(paths, labels)]
+            for paths, labels in split]))
+        source_files.extend(os.path.join(root_dir, 'splits', f'{name}_{kind}.txt')
+                            for kind in ('train', 'crossval'))
+
+    args.dataset_split_protocol = GDR_SPLIT_PROTOCOL
+    args.dataset_split_seed = GDR_SPLIT_SEED
+    args.dataset_split_fingerprint = hashlib.sha256(
+        json.dumps(membership, separators=(',', ':')).encode('utf-8')).hexdigest()
+    args.gdr_source_split_files = source_files
+    return partitions
+
+
+def fed_gdr(args):
+    """Six GDRBench clients with official train and fixed crossval halves.
+
+    Approximate image proportions: train/validation/test = 80/10/10.
+    The original source-domain validation pool (crossval.txt) supplies both
+    validation and local test data. A held-out client uses all its images for U.
+    """
+    partitions = _load_gdr_partitions(args)
     unseen_client = getattr(args, 'unseen_client', -1)
 
     trd, vad, ted = [], [], []
     unseen_data = None
 
-    for cid, ds_name in enumerate(GDR_CLIENT_DATASETS):
-        train_paths, train_labels = _load_gdr_split(root_dir, ds_name, 'train')
-        test_paths, test_labels = _load_gdr_split(root_dir, ds_name, 'crossval')
+    for cid, (train, validation, test) in enumerate(partitions):
+        train_paths, train_labels = train
+        val_paths, val_labels = validation
+        test_paths, test_labels = test
 
         if cid == unseen_client:
-            all_paths = train_paths + test_paths
-            all_labels = train_labels + test_labels
+            all_paths = train_paths + val_paths + test_paths
+            all_labels = train_labels + val_labels + test_labels
             unseen_ds = FedGDRDataset(all_paths, all_labels, transform=GDR_TEST_TRANSFORM)
             unseen_data = torch.utils.data.DataLoader(
                 unseen_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True)
@@ -541,22 +588,8 @@ def fed_gdr(args):
             vad.append(None)
             ted.append(None)
         else:
-            n_tr = len(train_paths)
-            idx = np.arange(n_tr)
-            np.random.seed(args.seed)
-            np.random.shuffle(idx)
-
-            val_size = max(1, int(n_tr * 0.125))
-            tr_idx = idx[val_size:]
-            va_idx = idx[:val_size]
-
-            tr_paths = [train_paths[i] for i in tr_idx]
-            tr_labels = [train_labels[i] for i in tr_idx]
-            va_paths = [train_paths[i] for i in va_idx]
-            va_labels = [train_labels[i] for i in va_idx]
-
-            train_ds = FedGDRDataset(tr_paths, tr_labels, transform=GDR_TRAIN_TRANSFORM)
-            val_ds = FedGDRDataset(va_paths, va_labels, transform=GDR_TEST_TRANSFORM)
+            train_ds = FedGDRDataset(train_paths, train_labels, transform=GDR_TRAIN_TRANSFORM)
+            val_ds = FedGDRDataset(val_paths, val_labels, transform=GDR_TEST_TRANSFORM)
             test_ds = FedGDRDataset(test_paths, test_labels, transform=GDR_TEST_TRANSFORM)
 
             trd.append(torch.utils.data.DataLoader(
@@ -572,11 +605,14 @@ def fed_gdr(args):
 
 
 def fed_gdr_w(args):
-    root_dir = args.root_dir + 'FedGDR/FundusDG_mini/'
-    args.num_classes = 5
+    """Pool only official training images from visible GDR clients."""
+    partitions = _load_gdr_partitions(args)
+    unseen_client = getattr(args, 'unseen_client', -1)
     all_paths, all_labels = [], []
-    for ds_name in GDR_CLIENT_DATASETS:
-        paths, labels = _load_gdr_split(root_dir, ds_name, 'train')
+    for cid, (train, _, _) in enumerate(partitions):
+        if cid == unseen_client:
+            continue
+        paths, labels = train
         all_paths.extend(paths)
         all_labels.extend(labels)
     return FedGDRDataset(all_paths, all_labels, transform=GDR_TRAIN_TRANSFORM)

@@ -102,6 +102,13 @@ All methods, seeds and folds reuse this audited manifest; old image-level split
 checkpoints are incompatible. See [preparation and leakage checks](docs/CAMELYON17_SPLIT.md).
 Its launcher uses the separate output root `CLIP_v3/Camelyon17_patient_80_10_10/`.
 
+GDRBench keeps each source's official `train.txt` intact and splits `crossval.txt`
+into stratified validation/test halves (approximately 80/10/10 overall).
+The split seed is fixed at 0, independent of training seeds and held-out folds.
+The held-out domain uses all its images for U. Old split checkpoints are incompatible;
+the default output root is `CLIP_v3/GDR_official_train_crossval_halves/`.
+See [counts, provenance and split limitations](docs/GDR_SPLIT.md).
+
 All launchers use 200 maximum rounds, one local epoch by default (CLIP FedSelect
 uses the two-pass LocalAlt exception above), evaluation every five
 rounds, patience eight, and at least 50 training rounds. Batch size is 32 for CLIP
@@ -114,7 +121,8 @@ utility is at `tools/setup_vlm_env.sh`; the optional GPU diagnostic is at
 
 ## Results
 
-CLIP logs and per-fold outputs are under `CLIP_v3/{ISIC,GDR,Camelyon17,COVIDXR}/`.
+CLIP logs and per-fold outputs are under each launcher's `CLIP_v3/` dataset
+directory (GDR and Camelyon17 use the split-specific roots above).
 Each launcher refreshes `results.md` and `results.html` in its output directory
 after its selected tasks finish successfully. VLM outputs are under `VLM_v3/`.
 Historical root-level `results_*.md` / `results_*.html` reports are preserved in

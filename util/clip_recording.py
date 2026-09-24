@@ -53,7 +53,7 @@ def write_run_config(args, algorithm, loaders, checkpoint, tracker):
     """Capture actual optimizer groups, data membership and source at startup."""
     packages = {}
     for name in ('torch', 'torchvision', 'open_clip_torch', 'transformers',
-                 'numpy', 'pandas', 'pyarrow', 'Pillow', 'timm'):
+                 'numpy', 'pandas', 'pyarrow', 'Pillow', 'timm', 'scikit-learn'):
         try:
             packages[name] = version(name)
         except PackageNotFoundError:
@@ -107,6 +107,9 @@ def write_run_config(args, algorithm, loaders, checkpoint, tracker):
             source_hashes[relative] = _sha256(source)
             archive.write(source, relative)
     dataset_files = {}
+    for name in getattr(args, 'gdr_source_split_files', []):
+        source = Path(name)
+        dataset_files[str(source)] = {'bytes': source.stat().st_size, 'sha256': _sha256(source)}
     if getattr(args, 'dataset_split_manifest', None):
         split_manifest = Path(args.dataset_split_manifest)
         for source in (split_manifest, split_manifest.parent / 'assignments.csv'):
