@@ -39,6 +39,8 @@ def parse_args(argv=None):
     parser.add_argument('--root_dir', type=str, default='/public/qky/datasets/')
     parser.add_argument('--camelyon_split_dir', type=str, default=None,
                         help='Audited CAMELYON17 split directory; default is the fixed patient_80_10_10_seed0_v1 manifest under the dataset')
+    parser.add_argument('--covidxr_split_dir', type=str, default=None,
+                        help='Audited QU/GZ/UMontreal/RSNA manifest directory; unresolved patient identities block training')
     parser.add_argument('--save_path', type=str, default='./CLIP_v3/ISIC/')
 
     # Training hyperparameters
@@ -640,8 +642,8 @@ def main():
         args.num_classes = 2
         args.label_names = CAMELYON_LABEL_NAMES
     elif args.dataset == 'fed_covidxr':
-        args.n_clients = 5
-        args.num_classes = 7
+        args.n_clients = len(COVIDXR_CLIENT_LABELS)
+        args.num_classes = len(COVIDXR_GLOBAL_LABELS)
         args.label_names = COVIDXR_GLOBAL_LABELS
         args.client_label_names = COVIDXR_CLIENT_LABELS
 

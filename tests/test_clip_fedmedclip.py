@@ -140,7 +140,7 @@ class FedMedCLIPTests(unittest.TestCase):
 
     def test_covidxr_local_classifier_dimensions_and_label_swaps(self):
         args = parse_args(['--alg', 'fedmedclip', '--dataset', 'fed_covidxr', '--device', 'cpu'])
-        args.n_clients, args.num_classes, args.unseen_client = 5, 7, 4
+        args.n_clients, args.num_classes, args.unseen_client = len(COVIDXR_CLIENT_LABELS), len(COVIDXR_GLOBAL_LABELS), -1
         args.label_names, args.client_label_names = COVIDXR_GLOBAL_LABELS, COVIDXR_CLIENT_LABELS
         with patch('util.modelsel.BiomedCLIPFedMedCLIPClassifier', side_effect=lambda **kw: make_model(kw['label_names'])), \
                 patch('util.modelsel._build_text_features', side_effect=lambda names, device, **kw:

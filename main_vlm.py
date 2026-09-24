@@ -2,15 +2,11 @@
 """
 Main training script for VLM federated experiments.
 
-Supported algorithms: zeroshot_vlm, fedavg_vlm, fedavglora_vlm,
-                      fedsalora_vlm, ffalora_vlm
+Supported algorithms: full FedAvg plus the twelve methods in docs/VLM_METHODS.md.
 
 Example:
-    # Zero-shot evaluation
-    python main_vlm.py --alg zeroshot_vlm
-
     # FedLoRA training (200 rounds)
-    python main_vlm.py --alg fedavglora_vlm --iters 200 --lr 2e-4 --lora_r 8
+    python main_vlm.py --alg fedavglora_vlm --iters 200 --lr 2e-4 --lora_r 16
 
     # Resume from checkpoint
     python main_vlm.py --alg fedavglora_vlm --resume
@@ -30,7 +26,7 @@ import torch
 
 os.environ.setdefault('HF_ENDPOINT', 'https://hf-mirror.com')
 
-from alg.algs_vlm import get_vlm_algorithm
+from alg.algs_vlm import VLM_ALGORITHMS, get_vlm_algorithm
 from datautil.prepare_data_vlm import fed_slake_vlm, N_VLM_CLIENTS, CLIENT_NAMES
 from util.evalandprint_vlm import (
     evalandprint_vlm, load_vlm_resume, load_vlm_checkpoint,
@@ -41,10 +37,7 @@ def parse_args(argv=None):
     p = argparse.ArgumentParser(description='Federated VLM (LLaVA-Med) experiments')
     # Algorithm & model
     p.add_argument('--alg', type=str, default='fedavglora_vlm',
-                   choices=['zeroshot_vlm', 'fedavg_vlm', 'fedavglora_vlm',
-                            'fedsalora_vlm', 'ffalora_vlm', 'promptfl_vlm',
-                            'fedpeptao_vlm', 'bitfit_vlm', 'llmadapter_vlm',
-                            'feddat_vlm', 'surgicalft_vlm', 'fedselect_vlm'])
+                   choices=VLM_ALGORITHMS)
     p.add_argument('--model_name', type=str,
                    default='/data/zlh/models/llava-med-v1.5-mistral-7b',
                    help='HuggingFace model ID or local path')
@@ -55,7 +48,16 @@ def parse_args(argv=None):
     p.add_argument('--save_path', type=str, default='./VLM_v3/',
                    help='Directory to save checkpoints and logs')
     # Training
-    p.add_argument('--lr', type=float, default=2e-4)
+    p.add_argument('--lr', type=float, default=None,
+                   help='Full FedAvg 2e-5; FedSA 0.005; PEGO/TRIP 5e-4; PromptFL/FedPGP/FedSDAF 1e-3; FedDAT 1e-4; C2A 3e-4; Selective Layer FT/SubFLOT 0.01; otherwise 2e-4')
+    p.add_argument('--warmup_ratio', type=float, default=None,
+                   help='Full FedAvg: 0.03; FedDAT: 0.1; LoRA methods: 0; PromptFL uses its own epoch warmup')
+    p.add_argument('--adam_beta1', type=float, default=0.9,
+                   help='Full FedAvg / FedAvg+LoRA AdamW, or PEGO Adam beta1')
+    p.add_argument('--adam_beta2', type=float, default=0.999,
+                   help='Full FedAvg / FedAvg+LoRA AdamW, or PEGO Adam beta2')
+    p.add_argument('--adam_epsilon', type=float, default=1e-8,
+                   help='Full FedAvg / FedAvg+LoRA AdamW, or PEGO Adam epsilon')
     p.add_argument('--batch', type=int, default=16,
                    help='Batch size per client')
     p.add_argument('--iters', type=int, default=200,
@@ -67,44 +69,89 @@ def parse_args(argv=None):
     p.add_argument('--eval_every', type=int, default=5,
                    help='Evaluate every N rounds')
     # LoRA
-    p.add_argument('--lora_r', type=int, default=8)
-    p.add_argument('--lora_alpha', type=float, default=16.0)
+    p.add_argument('--lora_r', type=int, default=None,
+                   help='FedAvg+LoRA: 16; PEGO: 4 per group; other LoRA methods: 8')
+    p.add_argument('--lora_alpha', type=float, default=None,
+                   help='FedAvg+LoRA: 1; PEGO: rank (unit scaling); other LoRA methods: 16')
+    p.add_argument('--lora_dropout', type=float, default=None,
+                   help='LoRA branch dropout: FedAvg+LoRA 0.25; FedSA-LoRA 0.05; PEGO 0')
+    p.add_argument('--lora_eta_min', type=float, default=1e-6,
+                   help='FedAvg+LoRA only: cosine minimum learning rate')
+    p.add_argument('--pego_groups', type=int, default=4,
+                   help='PEGO independent LoRA groups per projection')
+    p.add_argument('--pego_lambda', type=float, default=1e-3,
+                   help='Coefficient of the full Preserve + Diversify L1 sum')
+    p.add_argument('--pego_chunk_rows', type=int, default=256,
+                   help='Row tile size for exact PEGO regularization (memory control)')
     # PromptFL
     p.add_argument('--n_prompt', type=int, default=16,
-                   help='Number of learnable prefix-prompt tokens (promptfl_vlm only)')
-    # FedPepTAO
-    p.add_argument('--n_prefix_tokens', type=int, default=20,
-                   help='Number of prefix KV tokens per layer (fedpeptao_vlm only)')
-    p.add_argument('--prompt_layer_list', type=int, nargs='+', default=None,
-                   help='Layer indices for global aggregation in FedPepTAO '
-                        '(default: all layers — no local personalization)')
-    # LLM-Adapters / FedDAT
-    p.add_argument('--adapter_size', type=int, default=64,
-                   help='Bottleneck dimension r for series adapters (llmadapter_vlm / feddat_vlm)')
+                   help='Input soft tokens; for TRIP, total token parameter budget across all experts')
+    p.add_argument('--prompt_warmup_lr', type=float, default=1e-5,
+                   help='PromptFL: constant learning rate for the first local epoch')
+    p.add_argument('--fedpgp_rank', type=int, default=4,
+                   help='FedPGP private input-prompt factorization rank')
+    p.add_argument('--fedpgp_mu', type=float, default=1., help='FedPGP contrastive loss coefficient')
+    p.add_argument('--fedpgp_temp', type=float, default=.5, help='FedPGP contrastive temperature')
+    p.add_argument('--trip_experts', type=int, default=4, help='TRIP experts; each has n_prompt / experts tokens')
+    p.add_argument('--trip_capacity_train', type=float, default=1.)
+    p.add_argument('--trip_capacity_infer', type=float, default=2.)
+    p.add_argument('--trip_anchor', type=float, default=1., help='TRIP reverse-KL coefficient for the VQA adaptation')
+    p.add_argument('--trip_gamma', type=float, default=.8, help='TRIP learning-rate multiplier per round')
+    p.add_argument('--trip_cluster_iters', type=int, default=100)
+    p.add_argument('--trip_cache_size', type=int, default=4096, help='Maximum cached image routing weights')
+    p.add_argument('--trip_cpu_threads', type=int, default=4)
+    p.add_argument('--trip_loss_chunk_tokens', type=int, default=128, help='Answer vocabulary loss chunk size')
+    # FedDAT / C2A / FedSDAF
+    p.add_argument('--adapter_size', type=int, default=None,
+                   help='Bottleneck width; C2A 16; FedDAT hidden_size/16; FedSDAF hidden_size/4')
+    p.add_argument('--c2a_task_dim', type=int, default=8, help='C2A context/layer embedding dimension')
+    p.add_argument('--c2a_con_dim', type=int, default=32, help='C2A hypernetwork factor dimension (source CLI default)')
     # FedDAT MKD coefficients
-    p.add_argument('--dat_alpha', type=float, default=0.5,
-                   help='KL weight for As update: L_s = CE + dat_alpha*KL(As‖DAT)')
-    p.add_argument('--dat_beta',  type=float, default=0.5,
-                   help='KL weight for Ac update: L_DAT = CE + dat_beta*KL(DAT‖As)')
-    # FedSelect
-    p.add_argument('--fedselect_frac', type=float, default=0.25,
-                   help='Fraction of LLM decoder layers selected per client per round '
-                        '(fedselect_vlm only; default 0.25 = 8/32 for Mistral-7B)')
-    p.add_argument('--fedselect_probe', type=int, default=2,
-                   help='Number of mini-batches for gradient probe in FedSelect '
-                        '(fedselect_vlm only; default 2)')
-    # Surgical FT
-    p.add_argument('--surgical_n_layers', type=int, default=8,
-                   help='Number of LLM decoder layers to unfreeze from the front '
-                        '(surgicalft_vlm only; paper: first-block layers best for '
-                        'input-level domain shifts)')
+    p.add_argument('--dat_alpha', type=float, default=None,
+                   help='Shared update: (answer CE + dat_alpha*T^2*KL(As‖DAT))/2')
+    p.add_argument('--dat_beta', type=float, default=None,
+                   help='Private update: (answer CE + dat_beta*T^2*KL(DAT‖As))/2')
+    p.add_argument('--dat_reduction_factor', type=int, default=16,
+                   help='Official adapter reduction factor; Mistral-7B width 4096/16=256')
+    p.add_argument('--dat_temperature', type=float, default=3.)
+    p.add_argument('--dat_schedule_epochs', type=int, default=15,
+                   help='Official num_epochs scheduler horizon multiplier, NOT local training epochs')
+    # Selective Layer FT (fed_sel_tune strategy=pro)
+    p.add_argument('--sel_layers', type=int, default=1, help='Decoder blocks per client; projector is outside budget')
+    p.add_argument('--sel_client_budgets', type=int, nargs='+', default=None,
+                   help='Optional explicit block budget for each visible SLAKE client')
+    p.add_argument('--sel_balance', type=float, default=0.,
+                   help='Source CLI default 0 disables agreement penalty; nonzero enables joint regulation')
+    p.add_argument('--sel_gap', type=int, default=1, help='Select every N rounds; -1 selects once')
+    p.add_argument('--sel_batch', type=int, default=-1, help='Training batches for gradient scores; -1 uses full loader')
+    p.add_argument('--sel_lr_decay', type=float, default=1.)
+    p.add_argument('--sel_lr_decay_step', type=int, default=1)
+    # SPIDER, reconstruction PDF pp35–40.
+    p.add_argument('--spider_layers', type=int, default=2, help='SPIDER last L decoder block candidates')
+    p.add_argument('--spider_projector_lr', type=float, default=2e-5)
+    p.add_argument('--spider_scheduler', choices=['linear', 'cosine', 'constant'], default='linear',
+                   help='Released TrainingArguments inherits HF linear/no-warmup defaults')
+    p.add_argument('--spider_max_grad_norm', type=float, default=1.)
+    # SubFLOT structured adaptation, reconstruction PDF pp23–35.
+    p.add_argument('--subflot_budget_ratio', type=float, default=.05,
+                   help='Trainable attention/MLP parameter cap / full LLM; projector is additional')
+    p.add_argument('--subflot_client_budgets', type=float, nargs='+', default=None,
+                   help='Optional budget ratios per visible client (not number of modules)')
+    p.add_argument('--subflot_mlp_groups', type=int, default=32)
+    p.add_argument('--subflot_mu', type=float, default=.5, help='Source SAR proximal strength')
+    p.add_argument('--subflot_dynamic_mu', type=int, choices=[0, 1], default=1)
+    p.add_argument('--subflot_mix_ratio', type=float, default=.5, help='Source global/history anchor mixture')
+    p.add_argument('--subflot_lr_decay', type=float, default=1.,
+                   help='Per-round factor; default 1 corresponds to source learning_rate_decay=False')
     # Other
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--device', type=str, default='cuda')
-    p.add_argument('--fp16', action='store_true', default=True)
+    p.add_argument('--fp16', action='store_true', default=True,
+                   help='Legacy flag name; actual model precision is BF16, not FP16')
     p.add_argument('--gradient_checkpointing', action='store_true', default=True,
                    help='启用梯度检查点节省激活值显存（训练慢~30%%，节省~1.5GB）')
-    p.add_argument('--weight_decay', type=float, default=0.0)
+    p.add_argument('--weight_decay', type=float, default=None,
+                   help='FedAvg+LoRA/TRIP/FedDAT/C2A: 0.01; PromptFL/FedPGP/FedSDAF: 5e-4; otherwise 0')
     p.add_argument('--patience', type=int, default=8,
                    help='Early stopping patience: #evals with no val improvement (0 = disabled)')
     p.add_argument('--min_train_rounds', type=int, default=50,
@@ -116,12 +163,163 @@ def parse_args(argv=None):
     p.add_argument('--max_new_tokens', type=int, default=32,
                    help='Max tokens to generate during evaluation')
     args = p.parse_args(argv)
+    if args.lr is None:
+        args.lr = {'fedavg_vlm': 2e-5, 'fedsalora_vlm': 0.005,
+                   'fedpego_vlm': 5e-4, 'promptfl_vlm': 1e-3, 'fedpgp_vlm': 1e-3,
+                   'trip_vlm': 5e-4, 'feddat_vlm': 1e-4, 'c2a_vlm': 3e-4,
+                   'fedsdaf_vlm': 1e-3, 'selectivelayer_vlm': .01, 'subflot_vlm': .01}.get(args.alg, 2e-4)
+    is_fedlora = args.alg == 'fedavglora_vlm'
+    is_fedsa = args.alg == 'fedsalora_vlm'
+    is_pego = args.alg == 'fedpego_vlm'
+    is_prompt = args.alg == 'promptfl_vlm'
+    is_pgp = args.alg == 'fedpgp_vlm'
+    is_trip = args.alg == 'trip_vlm'
+    is_dat = args.alg == 'feddat_vlm'
+    is_c2a = args.alg == 'c2a_vlm'
+    is_sdaf = args.alg == 'fedsdaf_vlm'
+    is_selective = args.alg == 'selectivelayer_vlm'
+    is_subflot = args.alg == 'subflot_vlm'
+    is_spider = args.alg == 'spider_vlm'
+    # Other methods fingerprint these legacy, unused fields too. Preserve
+    # their values so fixing FedDAT does not invalidate unrelated checkpoints.
+    if args.dat_alpha is None:
+        args.dat_alpha = 1. if is_dat else .5
+    if args.dat_beta is None:
+        args.dat_beta = 1. if is_dat else .5
+    if args.adapter_size is None and not is_dat and not is_sdaf:
+        args.adapter_size = 16 if is_c2a else 64
+    if args.lora_r is None:
+        args.lora_r = {'fedavglora_vlm': 16, 'fedpego_vlm': 4}.get(args.alg, 8)
+    if args.lora_alpha is None:
+        args.lora_alpha = {'fedavglora_vlm': 1.0, 'fedpego_vlm': float(args.lora_r)}.get(args.alg, 16.0)
+    if args.lora_dropout is None:
+        args.lora_dropout = {'fedavglora_vlm': 0.25, 'fedsalora_vlm': 0.05}.get(args.alg, 0.0)
+    if args.weight_decay is None:
+        args.weight_decay = {'fedavglora_vlm': 0.01, 'promptfl_vlm': 5e-4, 'fedpgp_vlm': 5e-4,
+                             'trip_vlm': .01, 'feddat_vlm': .01, 'c2a_vlm': .01,
+                             'fedsdaf_vlm': 5e-4}.get(args.alg, 0.0)
+    if args.warmup_ratio is None:
+        args.warmup_ratio = 0.0 if is_fedlora or is_fedsa or is_pego or is_prompt or is_pgp or is_trip or is_c2a or is_sdaf or is_selective or is_subflot or is_spider else 0.03
+        if is_dat:
+            args.warmup_ratio = .1
     if args.wk_iters != 0:
         p.error('--wk_iters step caps are no longer supported; use --local_epochs 1')
     if args.local_epochs < 1 or args.batch < 1 or args.iters < 1 or args.eval_every < 1:
         p.error('epochs, batch, rounds and eval_every must be positive')
     if args.min_delta < 0 or args.patience < 0 or args.min_train_rounds < 0:
         p.error('early-stopping settings must be non-negative')
+    if args.alg in ('fedavg_vlm', 'fedavglora_vlm', 'fedpego_vlm', 'spider_vlm'):
+        if args.local_epochs != 1:
+            p.error('FedAvg benchmark requires --local_epochs 1')
+        if not (0 <= args.warmup_ratio < 1):
+            p.error('--warmup_ratio must be in [0, 1)')
+        if not (0 <= args.adam_beta1 < 1 and 0 <= args.adam_beta2 < 1):
+            p.error('AdamW betas must be in [0, 1)')
+        if not (np.isfinite(args.adam_epsilon) and args.adam_epsilon > 0
+                and np.isfinite(args.lr) and args.lr > 0
+                and np.isfinite(args.weight_decay) and args.weight_decay >= 0):
+            p.error('FedAvg learning rate/epsilon must be positive and weight decay non-negative')
+    if is_fedlora:
+        if (args.lora_r < 1 or not np.isfinite(args.lora_alpha) or args.lora_alpha <= 0
+                or not 0 <= args.lora_dropout < 1
+                or not 0 <= args.lora_eta_min <= args.lr):
+            p.error('Invalid FedAvg+LoRA rank, alpha, dropout or minimum learning rate')
+        if args.warmup_ratio != 0:
+            p.error('FedAvg+LoRA uses the specified CLIP-LoRA recipe without warmup')
+    if is_fedsa:
+        if args.local_epochs != 1:
+            p.error('FedSA-LoRA benchmark requires --local_epochs 1')
+        if (args.lora_r < 1 or not np.isfinite(args.lora_alpha) or args.lora_alpha <= 0
+                or not 0 <= args.lora_dropout < 1
+                or not np.isfinite(args.lr) or args.lr <= 0
+                or not np.isfinite(args.weight_decay) or args.weight_decay < 0):
+            p.error('Invalid FedSA-LoRA rank, alpha, dropout, learning rate or weight decay')
+        if args.warmup_ratio != 0:
+            p.error('Official FedSA-LoRA LLM recipe has no warmup or scheduler')
+    if is_pego:
+        if (args.lora_r < 1 or args.pego_groups < 1 or args.pego_chunk_rows < 1
+                or not np.isfinite(args.pego_lambda) or args.pego_lambda < 0):
+            p.error('PEGO requires positive rank/groups/chunk rows and a nonnegative finite lambda')
+        if args.lora_alpha != args.lora_r or args.lora_dropout != 0 or args.warmup_ratio != 0:
+            p.error('PEGO uses unit scaling (alpha=r), no dropout, and no warmup')
+    if is_prompt:
+        if args.local_epochs != 1 or args.n_prompt < 1:
+            p.error('PromptFL requires one complete local epoch and positive n_prompt')
+        if (not np.isfinite(args.lr) or args.lr <= 0
+                or not np.isfinite(args.prompt_warmup_lr) or args.prompt_warmup_lr <= 0
+                or not np.isfinite(args.weight_decay) or args.weight_decay < 0):
+            p.error('Invalid PromptFL learning rate, warmup rate or weight decay')
+        if args.warmup_ratio != 0:
+            p.error('PromptFL uses one constant warmup epoch, not a warmup ratio')
+    if is_pgp:
+        if args.local_epochs != 1 or args.n_prompt < 1 or args.fedpgp_rank < 1:
+            p.error('FedPGP requires one local epoch and positive prompt dimensions')
+        if (not np.isfinite(args.lr) or args.lr <= 0
+                or not np.isfinite(args.weight_decay) or args.weight_decay < 0
+                or not np.isfinite(args.fedpgp_mu) or args.fedpgp_mu < 0
+                or not np.isfinite(args.fedpgp_temp) or args.fedpgp_temp <= 0):
+            p.error('Invalid FedPGP learning rate, decay, mu or temperature')
+        if args.warmup_ratio != 0:
+            p.error('FedPGP uses the official PLOT config with no warmup and gamma=1')
+    if is_trip:
+        if (args.local_epochs != 1 or args.trip_experts < 1 or args.n_prompt < 1
+                or args.n_prompt % args.trip_experts):
+            p.error('TRIP requires one local epoch and n_prompt divisible by trip_experts')
+        if (not np.isfinite(args.lr) or args.lr <= 0
+                or not np.isfinite(args.weight_decay) or args.weight_decay < 0
+                or not np.isfinite(args.trip_anchor) or args.trip_anchor < 0
+                or not 0 < args.trip_gamma <= 1
+                or any(not np.isfinite(c) or c < 1 for c in (args.trip_capacity_train, args.trip_capacity_infer))
+                or args.trip_cluster_iters < 1 or args.trip_cache_size < 0
+                or args.trip_cpu_threads < 1 or args.trip_loss_chunk_tokens < 1):
+            p.error('Invalid TRIP optimizer, routing or loss settings')
+        if args.warmup_ratio != 0:
+            p.error('TRIP published training loop uses no warmup')
+    if is_dat:
+        if (args.local_epochs != 1 or args.dat_reduction_factor < 1 or args.dat_schedule_epochs < 1
+                or (args.adapter_size is not None and args.adapter_size < 1)):
+            p.error('FedDAT requires one local epoch and positive adapter/scheduler dimensions')
+        if (not np.isfinite(args.lr) or args.lr <= 0
+                or not np.isfinite(args.weight_decay) or args.weight_decay < 0
+                or not 0 <= args.warmup_ratio < 1
+                or not np.isfinite(args.dat_temperature) or args.dat_temperature <= 0
+                or any(not np.isfinite(v) or v < 0 for v in (args.dat_alpha, args.dat_beta))):
+            p.error('Invalid FedDAT learning rate, decay, warmup, temperature or KL coefficient')
+    if is_c2a:
+        if (args.local_epochs != 1 or args.adapter_size < 1 or args.c2a_task_dim < 1 or args.c2a_con_dim < 1):
+            p.error('C2A requires one local epoch and positive adapter/hypernetwork dimensions')
+        if (not np.isfinite(args.lr) or args.lr <= 0
+                or not np.isfinite(args.weight_decay) or args.weight_decay < 0 or args.warmup_ratio != 0):
+            p.error('C2A requires positive lr, nonnegative decay and no warmup/scheduler')
+    if is_sdaf:
+        if (args.local_epochs != 1 or (args.adapter_size is not None and args.adapter_size < 1)
+                or not np.isfinite(args.lr) or args.lr <= 0
+                or not np.isfinite(args.weight_decay) or args.weight_decay < 0
+                or args.warmup_ratio != 0):
+            p.error('FedSDAF requires one local epoch, positive width/lr, nonnegative decay and no warmup')
+    if is_selective:
+        if (args.local_epochs != 1 or args.sel_layers < 1
+                or (args.sel_client_budgets is not None and any(k < 1 for k in args.sel_client_budgets))
+                or args.sel_gap == 0 or args.sel_gap < -1 or args.sel_batch == 0 or args.sel_batch < -1
+                or not np.isfinite(args.sel_balance) or args.sel_balance < 0
+                or not 0 < args.sel_lr_decay <= 1 or args.sel_lr_decay_step < 1
+                or not np.isfinite(args.lr) or args.lr <= 0
+                or args.weight_decay != 0 or args.warmup_ratio != 0):
+            p.error('Invalid Selective Layer FT budget/probe/lr settings; source SGD uses no decay or warmup')
+    if is_spider:
+        if (args.spider_layers < 1 or not np.isfinite(args.spider_projector_lr)
+                or args.spider_projector_lr <= 0 or not np.isfinite(args.spider_max_grad_norm)
+                or args.spider_max_grad_norm <= 0):
+            p.error('Invalid SPIDER layer count, projector learning rate or gradient clipping')
+    if is_subflot:
+        ratios = args.subflot_client_budgets or [args.subflot_budget_ratio]
+        if (args.local_epochs != 1 or args.subflot_mlp_groups < 1
+                or any(not np.isfinite(r) or not 0 < r < 1 for r in ratios)
+                or not np.isfinite(args.subflot_mu) or args.subflot_mu < 0
+                or not 0 <= args.subflot_mix_ratio <= 1 or not 0 < args.subflot_lr_decay <= 1
+                or not np.isfinite(args.lr) or args.lr <= 0
+                or args.weight_decay != 0 or args.warmup_ratio != 0):
+            p.error('Invalid SubFLOT budget/SAR/SGD settings; source has no weight decay or warmup')
     return args
 
 
@@ -135,23 +333,32 @@ def main():
 
     args.n_clients = N_VLM_CLIENTS
 
-    if args.alg == 'promptfl_vlm':
+    if args.alg == 'fedpego_vlm':
+        ckpt_name = f'{args.alg}_g{args.pego_groups}_r{args.lora_r}_seed{args.seed}.pth'
+    elif args.alg == 'trip_vlm':
+        ckpt_name = f'{args.alg}_m{args.trip_experts}_n{args.n_prompt // args.trip_experts}_seed{args.seed}.pth'
+    elif args.alg == 'fedpgp_vlm':
+        ckpt_name = f'{args.alg}_n{args.n_prompt}_b{args.fedpgp_rank}_seed{args.seed}.pth'
+    elif args.alg == 'promptfl_vlm':
         ckpt_name = f'{args.alg}_n{args.n_prompt}_seed{args.seed}.pth'
-    elif args.alg == 'fedpeptao_vlm':
-        pll = args.prompt_layer_list
-        g_tag = '' if pll is None else f'_g{len(pll)}'
-        ckpt_name = f'{args.alg}_p{args.n_prefix_tokens}{g_tag}_seed{args.seed}.pth'
-    elif args.alg == 'bitfit_vlm':
+    elif args.alg == 'fedavg_vlm':
         ckpt_name = f'{args.alg}_seed{args.seed}.pth'
-    elif args.alg == 'llmadapter_vlm':
-        ckpt_name = f'{args.alg}_a{args.adapter_size}_seed{args.seed}.pth'
     elif args.alg == 'feddat_vlm':
-        ckpt_name = f'{args.alg}_a{args.adapter_size}_seed{args.seed}.pth'
-    elif args.alg == 'surgicalft_vlm':
-        ckpt_name = f'{args.alg}_l{args.surgical_n_layers}_seed{args.seed}.pth'
-    elif args.alg == 'fedselect_vlm':
-        frac_pct = int(args.fedselect_frac * 100)
-        ckpt_name = f'{args.alg}_f{frac_pct}_seed{args.seed}.pth'
+        width_tag = f'rf{args.dat_reduction_factor}' if args.adapter_size is None else f'a{args.adapter_size}'
+        ckpt_name = f'{args.alg}_{width_tag}_seed{args.seed}.pth'
+    elif args.alg == 'c2a_vlm':
+        ckpt_name = f'{args.alg}_r{args.adapter_size}_t{args.c2a_task_dim}_s{args.c2a_con_dim}_seed{args.seed}.pth'
+    elif args.alg == 'fedsdaf_vlm':
+        width_tag = 'rf4' if args.adapter_size is None else f'a{args.adapter_size}'
+        ckpt_name = f'{args.alg}_{width_tag}_seed{args.seed}.pth'
+    elif args.alg == 'spider_vlm':
+        ckpt_name = f'{args.alg}_last{args.spider_layers}_seed{args.seed}.pth'
+    elif args.alg == 'subflot_vlm':
+        budget_tag = '-'.join(f'{r:g}' for r in args.subflot_client_budgets) if args.subflot_client_budgets else f'{args.subflot_budget_ratio:g}'
+        ckpt_name = f'{args.alg}_budget{budget_tag}_seed{args.seed}.pth'
+    elif args.alg == 'selectivelayer_vlm':
+        budget_tag = '-'.join(map(str, args.sel_client_budgets)) if args.sel_client_budgets else str(args.sel_layers)
+        ckpt_name = f'{args.alg}_k{budget_tag}_lambda{args.sel_balance:g}_seed{args.seed}.pth'
     else:
         ckpt_name = f'{args.alg}_r{args.lora_r}_seed{args.seed}.pth'
     save_path = os.path.join(args.save_path, ckpt_name)
@@ -160,33 +367,71 @@ def main():
     print(f'Algorithm : {args.alg}')
     print(f'Model     : {args.model_name}')
     print(f'Rounds    : {args.iters}   LR: {args.lr}')
-    if args.alg == 'promptfl_vlm':
+    if args.alg == 'trip_vlm':
+        print(f'Prompt bank: {args.trip_experts} experts x {args.n_prompt // args.trip_experts} tokens')
+    elif args.alg in ('promptfl_vlm', 'fedpgp_vlm'):
         print(f'n_prompt  : {args.n_prompt}')
-    elif args.alg == 'fedpeptao_vlm':
-        print(f'n_prefix  : {args.n_prefix_tokens}')
-        pll = args.prompt_layer_list
-        print(f'layer_list: {"all" if pll is None else pll}')
-    elif args.alg == 'bitfit_vlm':
-        print(f'BitFit    : connector (all) + LLM biases')
-    elif args.alg == 'llmadapter_vlm':
-        print(f'adapter_r : {args.adapter_size}')
+    elif args.alg == 'fedavg_vlm':
+        print('Full FT   : CLIP vision + projector + Mistral; BF16, non-quantized')
+        print(f'Optimizer : AdamW; warmup={args.warmup_ratio}, cosine decay')
     elif args.alg == 'feddat_vlm':
-        print(f'adapter_r : {args.adapter_size}  α={args.dat_alpha}  β={args.dat_beta}')
-    elif args.alg == 'surgicalft_vlm':
-        print(f'surgical_n: {args.surgical_n_layers} layers (layers 0–{args.surgical_n_layers-1})')
-    elif args.alg == 'fedselect_vlm':
-        n_total = 32  # Mistral-7B
-        n_sel = max(1, int(args.fedselect_frac * n_total))
-        print(f'select_frac: {args.fedselect_frac:.2f}  → top-{n_sel}/{n_total} layers/client/round')
-        print(f'probe_batches: {args.fedselect_probe}')
+        width = args.adapter_size or f'hidden_size/{args.dat_reduction_factor}'
+        print(f'adapter_r : {width}  α={args.dat_alpha}  β={args.dat_beta}  T={args.dat_temperature}')
+    elif args.alg == 'c2a_vlm':
+        print(f'C2A       : generated Adapter r={args.adapter_size}, shared hypernet t={args.c2a_task_dim}, s={args.c2a_con_dim}')
+    elif args.alg == 'fedsdaf_vlm':
+        print(f'FedSDAF   : dual GELU adapters width={args.adapter_size or "hidden_size/4"}; SCAFFOLD SGD')
+    elif args.alg == 'selectivelayer_vlm':
+        print(f'Selective : dynamic blocks={args.sel_client_budgets or args.sel_layers}, lambda={args.sel_balance}')
+    elif args.alg == 'subflot_vlm':
+        print(f'SubFLOT   : structured attention/MLP budgets={args.subflot_client_budgets or args.subflot_budget_ratio}; SAR SGD')
+    elif args.alg == 'spider_vlm':
+        print(f'SPIDER    : last {args.spider_layers} blocks + projector; immutable pretrained anchor')
     else:
         print(f'LoRA r/α  : {args.lora_r} / {args.lora_alpha}')
     print(f'Save path : {save_path}')
+    if args.alg == 'fedavglora_vlm':
+        from alg.fedavglora_vlm import fedlora_config
+        print(f'FedAvg+LoRA recipe: {fedlora_config(args)}')
+    elif args.alg == 'fedsalora_vlm':
+        from alg.fedsalora_vlm import fedsa_config
+        print(f'FedSA-LoRA-LLaVA recipe: {fedsa_config(args)}')
+    elif args.alg == 'fedpego_vlm':
+        from alg.fedpego_vlm import pego_config
+        print(f'FedAvg+PEGO-LLaVA recipe: {pego_config(args)}')
+    elif args.alg == 'promptfl_vlm':
+        from alg.promptfl_vlm import promptfl_config
+        print(f'PromptFL-LLaVA recipe: {promptfl_config(args)}')
+    elif args.alg == 'fedpgp_vlm':
+        from alg.fedpgp_vlm import fedpgp_config
+        print(f'FedPGP-LLaVA recipe: {fedpgp_config(args)}')
+    elif args.alg == 'trip_vlm':
+        from alg.trip_vlm import trip_config
+        print(f'TRIP-LLaVA recipe: {trip_config(args)}')
+    elif args.alg == 'feddat_vlm':
+        from alg.feddat_vlm import feddat_config
+        print(f'FedDAT-LLaVA recipe: {feddat_config(args)}')
+    elif args.alg == 'c2a_vlm':
+        from alg.c2a_vlm import c2a_config
+        print(f'C2A-LLaVA recipe: {c2a_config(args)}')
+    elif args.alg == 'fedsdaf_vlm':
+        from alg.fedsdaf_vlm import fedsdaf_config
+        print(f'FedSDAF-LLaVA recipe: {fedsdaf_config(args)}')
+    elif args.alg == 'selectivelayer_vlm':
+        from alg.selectivelayer_vlm import selective_config
+        print(f'Selective Layer FT-LLaVA recipe: {selective_config(args)}')
+    elif args.alg == 'subflot_vlm':
+        from alg.subflot_vlm import subflot_config
+        print(f'SubFLOT structured LLaVA recipe: {subflot_config(args)}')
+    elif args.alg == 'spider_vlm':
+        from alg.spider_vlm import spider_config
+        print(f'FedAvg + SPIDER recipe: {spider_config(args)}')
     print('=' * 70)
 
     # ── data ───────────────────────────────────────────────────────────
     print('\nLoading data…')
     train_loaders, val_loaders, test_loaders = fed_slake_vlm(args)
+    args.train_sample_counts = [len(loader.dataset) for loader in train_loaders]
     print(f'VQA-RAD unseen loader: {len(args.unseen_data.dataset)} samples')
     for cid, name in enumerate(CLIENT_NAMES):
         print(f'  C{cid} ({name}): '
@@ -217,24 +462,11 @@ def main():
         else:
             print('[resume] no checkpoint found, starting fresh')
 
-    # ── zero-shot eval (no training loop) ────────────────────────────
-    if args.alg == 'zeroshot_vlm':
-        print('\n--- Zero-shot evaluation ---')
-        server_accs, client_accs = [], []
-        for cid in range(args.n_clients):
-            _, acc = algclass.server_eval(test_loaders[cid])
-            server_accs.append(acc)
-            client_accs.append(acc)
-            print(f'  C{cid}: {acc:.4f}')
-        _, au = algclass.server_eval(args.unseen_data)
-        ag = float(np.mean(server_accs))
-        ap = float(np.mean(client_accs))
-        o_bar = float(np.mean([ag, ap, au]))
-        print(f'\nA_G={ag:.4f}  A_P={ap:.4f}  A_U={au:.4f}  O={o_bar:.4f}')
-        _write_result(
-            args, save_path, ag, ap, au, o_bar, best_round=0,
-            efficiency=algclass.efficiency_snapshot())
-        return
+    metadata = getattr(algclass, 'experiment_metadata', None)
+    if metadata is not None:
+        import json
+        with open(save_path.replace('.pth', '_config.json'), 'w') as output:
+            json.dump(metadata(), output, indent=2, sort_keys=True, allow_nan=False)
 
     # ── training loop ──────────────────────────────────────────────────
     print(f'\nStarting training (rounds {start_iter + 1} → {args.iters})…')
@@ -253,10 +485,23 @@ def main():
 
         # log per-round mean training loss (for the loss curve)
         _log_train_loss(save_path, a_iter, client_losses, args.n_clients)
+        if args.alg == 'fedpego_vlm':
+            _log_pego_components(save_path, a_iter, algclass.last_train_components)
+        elif args.alg == 'fedpgp_vlm':
+            _log_fedpgp_components(save_path, a_iter, algclass.last_train_components)
+        elif args.alg == 'trip_vlm':
+            _log_trip_components(save_path, a_iter, algclass.last_train_components)
+        elif args.alg in ('feddat_vlm', 'fedsdaf_vlm'):
+            _log_feddat_components(save_path, a_iter, algclass.last_train_components)
 
         # Server aggregation
         algclass.server_aggre()
         stopped_round = a_iter + 1
+        record = getattr(algclass, 'round_record', None)
+        if record is not None:
+            import json
+            with open(save_path.replace('.pth', '_algorithm_rounds.jsonl'), 'a') as output:
+                output.write(json.dumps(record(), sort_keys=True, allow_nan=False) + '\n')
 
         # Periodic evaluation
         if (a_iter + 1) % args.eval_every == 0 or (a_iter + 1) == args.iters:
@@ -273,6 +518,8 @@ def main():
 
     # ── load best checkpoint and report final metrics ──────────────────
     _plot_loss_curve(save_path, args.alg)
+    if args.alg == 'fedpego_vlm':
+        _plot_pego_components(save_path)
 
     print('\n' + '=' * 70)
     print('Final results from best checkpoint:')
@@ -310,6 +557,12 @@ def _parallel_train_round(algclass, train_loaders, a_iter, n_clients, local_epoc
     GPU 锁保证同一张卡不被两个线程同时使用；不同卡真正并行。
     返回 {cid: avg_loss} 字典。
     """
+    # Coordinated selection must finish for every source client before any
+    # client starts local updates. This hook receives training loaders only.
+    prepare = getattr(algclass, 'prepare_round', None)
+    if prepare is not None:
+        prepare(a_iter, train_loaders)
+
     def _train_one(cid):
         gpu_id = cid % algclass.n_gpus
         if local_epochs != 1:
@@ -319,6 +572,16 @@ def _parallel_train_round(algclass, train_loaders, a_iter, n_clients, local_epoc
         return cid, float(loss)
 
     results = {}
+    if algclass.n_gpus == 1:
+        # Full FT shares a single model: deterministic client order, no racing
+        # threads competing for the same lock and random-number stream.
+        for cid in range(n_clients):
+            try:
+                _, loss = _train_one(cid)
+                results[cid] = loss
+            except Exception as exc:
+                raise RuntimeError(f'C{cid} training failed; round cannot be aggregated') from exc
+        return results
     with concurrent.futures.ThreadPoolExecutor(max_workers=n_clients) as ex:
         futures = {ex.submit(_train_one, cid): cid for cid in range(n_clients)}
         for fut in concurrent.futures.as_completed(futures):
@@ -345,6 +608,89 @@ def _log_train_loss(save_path, a_iter, client_losses, n_clients):
             w.writerow(['round', 'train_loss_mean'] +
                        [f'C{c}_loss' for c in range(n_clients)])
         w.writerow([a_iter + 1, f'{mean_loss:.6f}'] + [f'{v:.6f}' for v in vals])
+
+
+def _log_pego_components(save_path, a_iter, components):
+    import csv
+    path = save_path.replace('.pth', '_loss_components.csv')
+    columns = ['task_loss', 'preserve_loss', 'diversify_loss',
+               'weighted_regularization', 'total_loss']
+    write_header = not os.path.exists(path)
+    with open(path, 'a', newline='') as f:
+        writer = csv.writer(f)
+        if write_header:
+            writer.writerow(['round', 'client', *columns])
+        for cid, values in sorted(components.items()):
+            writer.writerow([a_iter + 1, cid, *[values[k] for k in columns]])
+
+
+def _log_fedpgp_components(save_path, a_iter, components):
+    import csv
+    path = save_path.replace('.pth', '_loss_components.csv')
+    columns = ['task_loss', 'contrastive_loss', 'weighted_regularization', 'total_loss']
+    write_header = not os.path.exists(path)
+    with open(path, 'a', newline='') as f:
+        writer = csv.writer(f)
+        if write_header:
+            writer.writerow(['round', 'client', *columns])
+        for cid, values in sorted(components.items()):
+            writer.writerow([a_iter + 1, cid, *[values[k] for k in columns]])
+
+
+def _log_trip_components(save_path, a_iter, components):
+    import csv
+    path = save_path.replace('.pth', '_loss_components.csv')
+    columns = ['task_loss', 'anchor_loss', 'weighted_regularization', 'total_loss', 'learning_rate']
+    write_header = not os.path.exists(path)
+    with open(path, 'a', newline='') as f:
+        writer = csv.writer(f)
+        if write_header:
+            writer.writerow(['round', 'client', *columns])
+        for cid, values in sorted(components.items()):
+            writer.writerow([a_iter + 1, cid, *[values[k] for k in columns]])
+
+
+def _log_feddat_components(save_path, a_iter, components):
+    import csv
+    path = save_path.replace('.pth', '_loss_components.csv')
+    columns = ['shared_ce', 'shared_kl', 'shared_loss', 'personal_ce', 'personal_kl',
+               'personal_loss', 'total_loss', 'ending_lr']
+    write_header = not os.path.exists(path)
+    with open(path, 'a', newline='') as f:
+        writer = csv.writer(f)
+        if write_header:
+            writer.writerow(['round', 'client', *columns])
+        for cid, values in sorted(components.items()):
+            writer.writerow([a_iter + 1, cid, *[values[k] for k in columns]])
+
+
+def _plot_pego_components(save_path):
+    import csv
+    from collections import defaultdict
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    path = save_path.replace('.pth', '_loss_components.csv')
+    if not os.path.exists(path):
+        return
+    by_round = defaultdict(list)
+    with open(path) as f:
+        for row in csv.DictReader(f):
+            by_round[int(row['round'])].append(row)
+    rounds = sorted(by_round)
+    fig, axes = plt.subplots(3, 1, figsize=(9, 9), sharex=True)
+    for ax, columns in zip(axes, [('task_loss', 'total_loss'),
+                                ('preserve_loss', 'diversify_loss'),
+                                ('weighted_regularization',)]):
+        for column in columns:
+            values = [np.mean([float(row[column]) for row in by_round[r]]) for r in rounds]
+            ax.plot(rounds, values, label=column)
+        ax.legend()
+        ax.grid(alpha=.3)
+    axes[-1].set_xlabel('Communication round')
+    fig.tight_layout()
+    fig.savefig(save_path.replace('.pth', '_loss_components.png'), dpi=160)
+    plt.close(fig)
 
 
 def _plot_loss_curve(save_path, alg):
@@ -410,25 +756,59 @@ def _write_result(args, save_path, ag, ap, au, o_bar, best_round,
         f.write('=' * 60 + '\n')
         f.write(f'Algorithm : {args.alg}\n')
         f.write(f'Model     : {args.model_name}\n')
-        if args.alg == 'promptfl_vlm':
-            f.write(f'n_prompt  : {args.n_prompt}\n')
-        elif args.alg == 'fedpeptao_vlm':
-            f.write(f'n_prefix  : {args.n_prefix_tokens}\n')
-            pll = args.prompt_layer_list
-            f.write(f'layer_list: {"all" if pll is None else pll}\n')
-        elif args.alg == 'bitfit_vlm':
-            f.write('BitFit    : connector (all) + LLM biases\n')
-        elif args.alg == 'llmadapter_vlm':
-            f.write(f'adapter_r : {args.adapter_size}\n')
+        if args.alg == 'fedavg_vlm':
+            import json
+            from alg.fedavg_vlm import fullft_config
+            f.write('Full FT: CLIP vision + projector + full Mistral LLM\n')
+            f.write('Full-FT recipe: ' + json.dumps(fullft_config(args), sort_keys=True) + '\n')
+        elif args.alg == 'fedavglora_vlm':
+            import json
+            from alg.fedavglora_vlm import fedlora_config
+            f.write('FedAvg+LoRA recipe: ' + json.dumps(fedlora_config(args), sort_keys=True) + '\n')
+        elif args.alg == 'fedsalora_vlm':
+            import json
+            from alg.fedsalora_vlm import fedsa_config
+            f.write('FedSA-LoRA-LLaVA recipe: ' + json.dumps(fedsa_config(args), sort_keys=True) + '\n')
+        elif args.alg == 'fedpego_vlm':
+            import json
+            from alg.fedpego_vlm import pego_config
+            f.write('FedAvg+PEGO-LLaVA recipe: ' + json.dumps(pego_config(args), sort_keys=True) + '\n')
+        elif args.alg == 'promptfl_vlm':
+            import json
+            from alg.promptfl_vlm import promptfl_config
+            f.write('PromptFL-LLaVA recipe: ' + json.dumps(promptfl_config(args), sort_keys=True) + '\n')
+        elif args.alg == 'fedpgp_vlm':
+            import json
+            from alg.fedpgp_vlm import fedpgp_config
+            f.write('FedPGP-LLaVA recipe: ' + json.dumps(fedpgp_config(args), sort_keys=True) + '\n')
+        elif args.alg == 'trip_vlm':
+            import json
+            from alg.trip_vlm import trip_config
+            f.write('TRIP-LLaVA recipe: ' + json.dumps(trip_config(args), sort_keys=True) + '\n')
         elif args.alg == 'feddat_vlm':
-            f.write(f'adapter_r : {args.adapter_size}\n')
-            f.write(f'dat_alpha : {args.dat_alpha}\n')
-            f.write(f'dat_beta  : {args.dat_beta}\n')
-        elif args.alg == 'surgicalft_vlm':
-            f.write(f'surgical_n_layers: {args.surgical_n_layers}\n')
-        elif args.alg == 'fedselect_vlm':
-            f.write(f'fedselect_frac : {args.fedselect_frac}\n')
-            f.write(f'fedselect_probe: {args.fedselect_probe}\n')
+            import json
+            from alg.feddat_vlm import feddat_config
+            f.write('FedDAT-LLaVA recipe: ' + json.dumps(feddat_config(args), sort_keys=True) + '\n')
+        elif args.alg == 'c2a_vlm':
+            import json
+            from alg.c2a_vlm import c2a_config
+            f.write('C2A-LLaVA recipe: ' + json.dumps(c2a_config(args), sort_keys=True) + '\n')
+        elif args.alg == 'fedsdaf_vlm':
+            import json
+            from alg.fedsdaf_vlm import fedsdaf_config
+            f.write('FedSDAF-LLaVA recipe: ' + json.dumps(fedsdaf_config(args), sort_keys=True) + '\n')
+        elif args.alg == 'selectivelayer_vlm':
+            import json
+            from alg.selectivelayer_vlm import selective_config
+            f.write('Selective Layer FT-LLaVA recipe: ' + json.dumps(selective_config(args), sort_keys=True) + '\n')
+        elif args.alg == 'subflot_vlm':
+            import json
+            from alg.subflot_vlm import subflot_config
+            f.write('SubFLOT structured LLaVA recipe: ' + json.dumps(subflot_config(args), sort_keys=True) + '\n')
+        elif args.alg == 'spider_vlm':
+            import json
+            from alg.spider_vlm import spider_config
+            f.write('FedAvg + SPIDER recipe: ' + json.dumps(spider_config(args), sort_keys=True) + '\n')
         else:
             f.write(f'LoRA r    : {args.lora_r}\n')
         f.write(f'wk_iters  : {args.wk_iters}\n')

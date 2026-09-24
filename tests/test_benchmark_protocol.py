@@ -20,10 +20,11 @@ from torch import nn
 from util.traineval import test as clip_test
 from alg.fedsalora import fedsalora
 from alg.fedsalora_vlm import fedsalora_vlm
+from alg.algs_vlm import VLM_ALGORITHMS, get_vlm_algorithm
 from alg.fedselect import _local_alt, _MaskLocalAltSGD
 from datautil.prepare_data_vlm import _load_slake_split
 from main_leave_one_out import run_single_experiment
-# Load the existing CPU VLM fixture before importing the GPU algorithm registry.
+# Load the existing CPU metric fixtures.
 from tests import test_clip_metrics as clip_tests
 from tests import test_vlm_metrics as vlm_tests
 from main_vlm import _parallel_train_round, parse_args as vlm_args
@@ -31,7 +32,7 @@ from tests.test_clip_metrics import FakeAlgorithm as ClipAlgorithm
 from tests.test_vlm_metrics import FakeAlgorithm as VLMAlgorithm
 from util.clip_efficiency import CLIPEfficiencyTracker
 from util.evalandprint import evalandprint, load_resume, _efficiency_columns
-from util.evalandprint_vlm import evalandprint_vlm, load_vlm_resume
+from util.evalandprint_vlm import evalandprint_vlm, load_vlm_resume, _fingerprint
 from tools.aggregate_results import _parse_metrics_csv, _parse_result_txt
 
 
@@ -39,6 +40,48 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class BenchmarkProtocolTests(unittest.TestCase):
+    def test_vlm_cli_registry_and_checkpoint_compatibility_after_cleanup(self):
+        expected = {
+            'fedavg_vlm', 'fedavglora_vlm', 'fedsalora_vlm', 'fedpego_vlm',
+            'promptfl_vlm', 'fedpgp_vlm', 'trip_vlm', 'feddat_vlm', 'c2a_vlm',
+            'fedsdaf_vlm', 'selectivelayer_vlm', 'subflot_vlm', 'spider_vlm',
+        }
+        self.assertEqual(set(VLM_ALGORITHMS), expected)
+        self.assertEqual(len(VLM_ALGORITHMS), len(expected))
+        historical_defaults = {
+            'n_prefix_tokens': 20, 'prompt_layer_list': None, 'fedselect_frac': .25,
+            'fedselect_probe': 2, 'surgical_n_layers': 8,
+        }
+        for method in expected:
+            with self.subTest(method=method):
+                args = vlm_args(['--alg', method])
+                self.assertEqual(get_vlm_algorithm(args.alg).__name__, method)
+                for key in historical_defaults:
+                    self.assertFalse(hasattr(args, key))
+                legacy = copy.deepcopy(args)
+                for key, value in historical_defaults.items():
+                    setattr(legacy, key, value)
+                self.assertEqual(_fingerprint(args), _fingerprint(legacy))
+                legacy.n_prefix_tokens = 21
+                self.assertNotEqual(_fingerprint(args), _fingerprint(legacy))
+
+    def test_vlm_cli_rejects_retired_methods_and_options(self):
+        for method in ('zeroshot_vlm', 'ffalora_vlm', 'fedpeptao_vlm', 'llmadapter_vlm',
+                       'bitfit_vlm', 'fedselect_vlm', 'surgicalft_vlm'):
+            with self.subTest(method=method), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as raised:
+                    vlm_args(['--alg', method])
+                self.assertEqual(raised.exception.code, 2)
+                with self.assertRaises(NotImplementedError):
+                    get_vlm_algorithm(method)
+        for name, value in (('n_prefix_tokens', '20'), ('prompt_layer_list', '0'),
+                            ('fedselect_frac', '.25'), ('fedselect_probe', '2'),
+                            ('surgical_n_layers', '8')):
+            with self.subTest(option=name), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as raised:
+                    vlm_args(['--' + name, value])
+                self.assertEqual(raised.exception.code, 2)
+
     def test_all_clip_evaluators_use_dataset_balanced_accuracy(self):
         class PredictNegative(nn.Module):
             def forward(self, x, client_id=None):
@@ -183,7 +226,7 @@ class BenchmarkProtocolTests(unittest.TestCase):
             self.assertIn('Best round: 5', text)
             self.assertIn('Actual training rounds: 10', text)
             self.assertIn('Comm. total:               300.00 B', text)
-            best = torch.load(Path(tmp) / 'fedavglora_vlm_r8_seed0.pth', weights_only=False)
+            best = torch.load(Path(tmp) / f'fedavglora_vlm_r{args.lora_r}_seed0.pth', weights_only=False)
             self.assertEqual(best['efficiency']['communication_bytes'], 150)
 
     def test_fedsa_collects_only_visible_b_once_per_evaluation(self):
@@ -221,7 +264,7 @@ class BenchmarkProtocolTests(unittest.TestCase):
     def test_vlm_fedsa_b_uploads_at_evaluation_only(self):
         alg = fedsalora_vlm.__new__(fedsalora_vlm)
         nn.Module.__init__(alg)
-        alg.args = SimpleNamespace(n_clients=2)
+        alg.args = SimpleNamespace(n_clients=2, train_sample_counts=[1, 3])
         alg.client_adapters = [{'lora_A': torch.tensor([1.]), 'lora_B': torch.tensor([b])}
                                for b in (2., 4.)]
         alg.server_adapter = copy.deepcopy(alg.client_adapters[0])
@@ -287,7 +330,7 @@ class BenchmarkProtocolTests(unittest.TestCase):
             result = subprocess.run(['bash', 'run_vlm_benchmark.sh', '0', 'all'],
                                     cwd=ROOT, env=env, capture_output=True, text=True, check=True)
             calls = [json.loads(line) for line in result.stdout.splitlines()]
-        self.assertEqual(len(calls), 12)
+            self.assertEqual(len(calls), 13)
         for args in calls:
             for flag, expected in {'iters': '200', 'local_epochs': '1', 'batch': '16',
                                    'eval_every': '5', 'patience': '8', 'min_train_rounds': '50'}.items():

@@ -20,13 +20,58 @@ from util.benchmark_protocol import PROTOCOL_VERSION, update_selection
 def _fingerprint(args):
     fields = ('alg', 'model_name', 'root_dir', 'n_clients', 'seed', 'batch',
               'local_epochs', 'wk_iters', 'lr', 'weight_decay', 'lora_r',
-              'lora_alpha', 'n_prompt', 'n_prefix_tokens', 'prompt_layer_list',
-              'adapter_size', 'dat_alpha', 'dat_beta', 'fedselect_frac',
-              'fedselect_probe', 'surgical_n_layers', 'eval_every', 'patience',
+              'lora_alpha', 'n_prompt', 'adapter_size', 'dat_alpha', 'dat_beta',
+              'eval_every', 'patience',
               'min_train_rounds', 'min_delta', 'fp16', 'gradient_checkpointing',
               'max_new_tokens')
     metadata = {key: getattr(args, key, None) for key in fields}
+    # These unused fields existed in every current method's saved fingerprint.
+    # Keep their historical defaults ONLY here for checkpoint compatibility;
+    # the retired algorithms/options are no longer exposed by the CLI/model.
+    for key, default in {'n_prefix_tokens': 20, 'prompt_layer_list': None,
+                         'fedselect_frac': .25, 'fedselect_probe': 2,
+                         'surgical_n_layers': 8}.items():
+        metadata[key] = getattr(args, key, default)
     metadata['slake_languages'] = 'all'
+    if getattr(args, 'alg', None) == 'fedavg_vlm':
+        from alg.fedavg_vlm import fullft_config
+        metadata['fullft_recipe'] = fullft_config(args)
+    if getattr(args, 'alg', None) == 'fedavglora_vlm':
+        from alg.fedavglora_vlm import fedlora_config
+        metadata['fedlora_recipe'] = fedlora_config(args)
+    if getattr(args, 'alg', None) == 'fedsalora_vlm':
+        from alg.fedsalora_vlm import fedsa_config
+        metadata['fedsa_recipe'] = fedsa_config(args)
+    if getattr(args, 'alg', None) == 'fedpego_vlm':
+        from alg.fedpego_vlm import pego_config
+        metadata['pego_recipe'] = pego_config(args)
+    if getattr(args, 'alg', None) == 'promptfl_vlm':
+        from alg.promptfl_vlm import promptfl_config
+        metadata['promptfl_recipe'] = promptfl_config(args)
+    if getattr(args, 'alg', None) == 'fedpgp_vlm':
+        from alg.fedpgp_vlm import fedpgp_config
+        metadata['fedpgp_recipe'] = fedpgp_config(args)
+    if getattr(args, 'alg', None) == 'trip_vlm':
+        from alg.trip_vlm import trip_config
+        metadata['trip_recipe'] = trip_config(args)
+    if getattr(args, 'alg', None) == 'feddat_vlm':
+        from alg.feddat_vlm import feddat_config
+        metadata['feddat_recipe'] = feddat_config(args)
+    if getattr(args, 'alg', None) == 'c2a_vlm':
+        from alg.c2a_vlm import c2a_config
+        metadata['c2a_recipe'] = c2a_config(args)
+    if getattr(args, 'alg', None) == 'fedsdaf_vlm':
+        from alg.fedsdaf_vlm import fedsdaf_config
+        metadata['fedsdaf_recipe'] = fedsdaf_config(args)
+    if getattr(args, 'alg', None) == 'selectivelayer_vlm':
+        from alg.selectivelayer_vlm import selective_config
+        metadata['selective_recipe'] = selective_config(args)
+    if getattr(args, 'alg', None) == 'subflot_vlm':
+        from alg.subflot_vlm import subflot_config
+        metadata['subflot_recipe'] = subflot_config(args)
+    if getattr(args, 'alg', None) == 'spider_vlm':
+        from alg.spider_vlm import spider_config
+        metadata['spider_recipe'] = spider_config(args)
     encoded = json.dumps(metadata, sort_keys=True, allow_nan=False)
     return hashlib.sha256(encoded.encode()).hexdigest()
 
@@ -53,6 +98,50 @@ def save_vlm_checkpoint(algclass, save_path: str, extra: dict = None):
     }
     if extra:
         state.update(extra)
+    if getattr(algclass.args, 'alg', None) == 'fedavg_vlm':
+        from alg.fedavg_vlm import fullft_config
+        state['fullft_recipe'] = fullft_config(algclass.args)
+    if getattr(algclass.args, 'alg', None) == 'fedavglora_vlm':
+        from alg.fedavglora_vlm import fedlora_config
+        state['fedlora_recipe'] = fedlora_config(algclass.args)
+    if getattr(algclass.args, 'alg', None) == 'fedsalora_vlm':
+        from alg.fedsalora_vlm import fedsa_config
+        state['fedsa_recipe'] = fedsa_config(algclass.args)
+    if getattr(algclass.args, 'alg', None) == 'fedpego_vlm':
+        from alg.fedpego_vlm import pego_config
+        state['pego_recipe'] = pego_config(algclass.args)
+    if getattr(algclass.args, 'alg', None) == 'promptfl_vlm':
+        from alg.promptfl_vlm import promptfl_config
+        state['promptfl_recipe'] = promptfl_config(algclass.args)
+    if getattr(algclass.args, 'alg', None) == 'fedpgp_vlm':
+        from alg.fedpgp_vlm import fedpgp_config
+        state['fedpgp_recipe'] = fedpgp_config(algclass.args)
+    if getattr(algclass.args, 'alg', None) == 'trip_vlm':
+        from alg.trip_vlm import trip_config
+        state['trip_recipe'] = trip_config(algclass.args)
+        state['trip_router_state'] = algclass.router_state_dict()
+    if getattr(algclass.args, 'alg', None) == 'feddat_vlm':
+        from alg.feddat_vlm import feddat_config
+        state['feddat_recipe'] = feddat_config(algclass.args)
+        state['feddat_frozen_adapters'] = algclass.frozen_state_dict()
+    if getattr(algclass.args, 'alg', None) == 'c2a_vlm':
+        from alg.c2a_vlm import c2a_config
+        state['c2a_recipe'] = c2a_config(algclass.args)
+    if getattr(algclass.args, 'alg', None) == 'fedsdaf_vlm':
+        from alg.fedsdaf_vlm import fedsdaf_config
+        state['fedsdaf_recipe'] = fedsdaf_config(algclass.args)
+    if getattr(algclass.args, 'alg', None) == 'selectivelayer_vlm':
+        from alg.selectivelayer_vlm import selective_config
+        state['selective_recipe'] = selective_config(algclass.args)
+    if getattr(algclass.args, 'alg', None) == 'subflot_vlm':
+        from alg.subflot_vlm import subflot_config
+        state['subflot_recipe'] = subflot_config(algclass.args)
+    if getattr(algclass.args, 'alg', None) == 'spider_vlm':
+        from alg.spider_vlm import spider_config
+        state['spider_recipe'] = spider_config(algclass.args)
+    training_state = getattr(algclass, 'training_state_dict', None)
+    if training_state is not None:
+        state['training_state'] = training_state()
     torch.save(state, save_path)
 
 
@@ -61,6 +150,13 @@ def load_vlm_checkpoint(algclass, save_path: str):
     if not os.path.exists(save_path):
         return None
     ckpt = torch.load(save_path, map_location='cpu', weights_only=False)
+    if (getattr(algclass.args, 'alg', None) in ('fedavglora_vlm', 'fedsalora_vlm', 'fedpego_vlm', 'promptfl_vlm', 'fedpgp_vlm', 'trip_vlm', 'feddat_vlm', 'c2a_vlm', 'fedsdaf_vlm', 'selectivelayer_vlm', 'subflot_vlm', 'spider_vlm')
+            and ckpt.get('experiment_fingerprint') != _fingerprint(algclass.args)):
+        raise ValueError('incompatible VLM checkpoint recipe')
+    if getattr(algclass.args, 'alg', None) == 'trip_vlm':
+        algclass.load_router_state_dict(ckpt.get('trip_router_state'))
+    if getattr(algclass.args, 'alg', None) == 'feddat_vlm':
+        algclass.load_frozen_state_dict(ckpt.get('feddat_frozen_adapters'))
     if 'server_adapter' in ckpt:
         algclass.load_server_adapter(ckpt['server_adapter'])
     if 'client_adapters' in ckpt:
@@ -241,12 +337,22 @@ def load_vlm_resume(algclass, save_path: str):
             or ckpt.get('experiment_fingerprint') != _fingerprint(algclass.args)
             or 'early_stop_ref' not in ckpt):
         raise ValueError('incompatible VLM resume checkpoint; use a new output directory')
+    validate_training = getattr(algclass, 'validate_training_state', None)
+    if validate_training is not None:
+        validate_training(ckpt.get('training_state'))
+    if getattr(algclass.args, 'alg', None) == 'trip_vlm':
+        algclass.load_router_state_dict(ckpt.get('trip_router_state'))
+    if getattr(algclass.args, 'alg', None) == 'feddat_vlm':
+        algclass.load_frozen_state_dict(ckpt.get('feddat_frozen_adapters'))
     if 'server_adapter' in ckpt:
         algclass.load_server_adapter(ckpt['server_adapter'])
     if 'client_adapters' in ckpt:
         for i, ad in enumerate(ckpt['client_adapters']):
             algclass.load_client_adapter(i, ad)
     algclass.load_efficiency_state_dict(ckpt.get('efficiency'))
+    restore_training = getattr(algclass, 'load_training_state_dict', None)
+    if restore_training is not None:
+        restore_training(ckpt['training_state'])
     algclass.early_stop_ref = ckpt['early_stop_ref']
     if 'completed_round' in ckpt:
         start_iter = int(ckpt['completed_round'])

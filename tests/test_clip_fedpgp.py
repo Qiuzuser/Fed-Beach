@@ -86,23 +86,23 @@ class CLIPFedPGPTests(unittest.TestCase):
                 self.assertIsNone(parameter.grad)
 
     def test_covidxr_model_selection_builds_each_clients_own_prompt_classes(self):
-        args = SimpleNamespace(n_clients=5, unseen_client=4, dataset='fed_covidxr',
-                               model='biomedclip_fedpgp', num_classes=7,
+        args = SimpleNamespace(n_clients=len(COVIDXR_CLIENT_LABELS), unseen_client=3, dataset='fed_covidxr',
+                               model='biomedclip_fedpgp', num_classes=len(COVIDXR_GLOBAL_LABELS),
                                label_names=COVIDXR_GLOBAL_LABELS, client_label_names=COVIDXR_CLIENT_LABELS)
         with patch('util.modelsel.BiomedCLIPFedPGPClassifier', side_effect=lambda **kw: make_model(kw['label_names'])), \
                 patch('util.modelsel._build_text_features', side_effect=AssertionError('must rebuild learned prompts')):
             server, clients, _ = modelsel(args, 'cpu')
-        self.assertEqual(server.num_classes, 7)
+        self.assertEqual(server.num_classes, len(COVIDXR_GLOBAL_LABELS))
         for model, labels in zip(clients, COVIDXR_CLIENT_LABELS):
             model.eval()
             self.assertEqual(model.label_names, tuple(labels))
             self.assertEqual(model(torch.randn(1, 4)).shape, (1, len(labels)))
             for name in ('token_prefix', 'token_suffix', 'embedding', 'tokenized_prompts'):
                 self.assertEqual(getattr(model, name).shape[0], len(labels))
-        self.assertEqual(clients[2].num_classes, 2)
-        old_logits = clients[2](torch.ones(1, 4))
-        clients[2].set_class_labels(list(reversed(COVIDXR_CLIENT_LABELS[2])))
-        torch.testing.assert_close(clients[2](torch.ones(1, 4)), old_logits.flip(1))
+        self.assertEqual(clients[1].num_classes, 2)
+        old_logits = clients[1](torch.ones(1, 4))
+        clients[1].set_class_labels(list(reversed(COVIDXR_CLIENT_LABELS[1])))
+        torch.testing.assert_close(clients[1](torch.ones(1, 4)), old_logits.flip(1))
 
     def test_server_label_swap_restores_buffers_and_preserves_prompt_parameters(self):
         model = make_model()

@@ -11,6 +11,7 @@ usage() {
     echo "         fedclip fedmedclip clipadapter lastkblocks fedselect clipast"
     echo "TRIP: TRIP_EXPERTS=4, TRIP_N_CTX=4; use 8 and 32 for the official script budget."
     echo "Environment: CLIP_PYTHON, CLIP_DATA_ROOT, CLIP_SAVE_DIR, CLIP_SEED."
+    echo "Data: audited QU/GZ/UMontreal/RSNA manifest required; unresolved patient IDs block training."
     echo "One serial queue per GPU; different GPUs run different method/fold tasks."
     echo "Protocol: 200 rounds, 1 local epoch, batch 32, eval 5, patience 8, minimum 50 rounds."
 }
@@ -23,10 +24,10 @@ UNSEEN=${3:-all}
 PYTHON=${CLIP_PYTHON:-python}
 ROOT_DIR=${CLIP_DATA_ROOT:-/data/zlh/databases/}
 ROOT_DIR="${ROOT_DIR%/}/"
-SAVE_PATH=${CLIP_SAVE_DIR:-./CLIP_v3/COVIDXR/}
+SAVE_PATH=${CLIP_SAVE_DIR:-./CLIP_v3/COVIDXR_four_sources_audited/}
 SEED=${CLIP_SEED:-0}
 DATASET=fed_covidxr
-N_FOLDS=5
+N_FOLDS=4
 LORA_LR=2e-2
 LORA_ALPHA=16.0
 
@@ -37,7 +38,8 @@ export TRANSFORMERS_OFFLINE=${TRANSFORMERS_OFFLINE:-1}
 configure_method() {
     EXTRA=()
     case "$1" in
-        fedavg) MODEL=biomedclip; LR=1e-4 ;;
+        fedavg) MODEL=biomedclip; LR=1e-4
+            EXTRA=(--checkpoint_every 10 --record_details) ;;
         promptfl)
             MODEL=biomedclip_prompt; LR=1e-3
             EXTRA=(--n_ctx 16 --weight_decay 5e-4 --prompt_warmup_lr 1e-5
@@ -50,8 +52,10 @@ configure_method() {
                    --checkpoint_every 10 --record_details) ;;
         fedpgp)
             MODEL=biomedclip_fedpgp; LR=1e-3
-            EXTRA=(--n_ctx 16 --bottleneck 4 --fedpgp_mu 1.0 --fedpgp_temp 0.5) ;;
-        fedclip) MODEL=biomedclip_fedclip; LR=5e-5 ;;
+            EXTRA=(--n_ctx 16 --bottleneck 4 --fedpgp_mu 1.0 --fedpgp_temp 0.5
+                   --checkpoint_every 10 --record_details) ;;
+        fedclip) MODEL=biomedclip_fedclip; LR=5e-5
+            EXTRA=(--checkpoint_every 10 --record_details) ;;
         fedmedclip)
             MODEL=biomedclip_fedmedclip; LR=5e-4
             EXTRA=(--lr_mlp 1e-4 --weight_decay 0.02 --fedmedclip_gamma 0.97

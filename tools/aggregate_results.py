@@ -484,7 +484,7 @@ def main():
     ap.add_argument('--md_out', help='Markdown path (default: SAVE_DIR/results.md)')
     ap.add_argument('--html_out', help='HTML path (default: SAVE_DIR/results.html)')
     ap.add_argument('--title',    default='')
-    ap.add_argument('--folds', type=int, help='Planned folds: ISIC/GDR=6, Camelyon17/COVIDXR=5')
+    ap.add_argument('--folds', type=int, help='Planned folds: ISIC/GDR=6, Camelyon17=5, audited COVIDXR=4')
     display = ap.add_mutually_exclusive_group()
     display.add_argument('--print', dest='print_only', action='store_true',
                          help='Print progress and result tables once without writing reports')
@@ -503,7 +503,8 @@ def main():
     title = args.title or os.path.basename(os.path.normpath(args.save_dir)) + ' benchmark'
     expected_folds = args.folds
     if expected_folds is None:
-        expected_folds = {'ISIC': 6, 'GDR': 6, 'Camelyon17': 5, 'COVIDXR': 5}.get(
+        expected_folds = {'ISIC': 6, 'GDR': 6, 'Camelyon17': 5, 'COVIDXR': 4,
+                          'COVIDXR_four_sources_audited': 4}.get(
             os.path.basename(os.path.normpath(args.save_dir)))
 
     method_order = METHOD_ORDER

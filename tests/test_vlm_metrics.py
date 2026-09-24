@@ -3,10 +3,8 @@
 
 import csv
 import copy
-import sys
 import tempfile
 import threading
-import types
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,16 +13,9 @@ from unittest.mock import patch
 import torch
 import torch.nn as nn
 
-if 'bitsandbytes' not in sys.modules:
-    bitsandbytes = types.ModuleType('bitsandbytes')
-    bitsandbytes.optim = types.SimpleNamespace(AdamW8bit=object)
-    sys.modules['bitsandbytes'] = bitsandbytes
-
 from alg.base_vlm import FedVLMBase
 from alg.feddat_vlm import feddat_vlm
-from alg.fedpeptao_vlm import fedpeptao_vlm
 from alg.fedsalora_vlm import fedsalora_vlm
-from alg.fedselect_vlm import fedselect_vlm
 from main_vlm import _write_result
 from util.evalandprint_vlm import evalandprint_vlm, load_vlm_resume, _fingerprint
 
@@ -332,7 +323,7 @@ class VLMEfficiencyTests(unittest.TestCase):
         self.assertEqual(synchronize.call_count, 6)
         self.assertEqual(reset.call_count, 3)
 
-        alg._mode = 'lora'
+        alg._mode = 'fedavglora'
         self.assertEqual(alg._memory_devices(2), [2])
 
     def test_method_specific_parameter_and_communication_scopes(self):
@@ -358,57 +349,39 @@ class VLMEfficiencyTests(unittest.TestCase):
         self.assertEqual(dat.communication_upload_bytes(0), 16)
         self.assertEqual(dat.communication_download_bytes(0), 16)
 
-        peptao = self.bare(fedpeptao_vlm)
-        peptao._n_layers = 4
-        peptao._prompt_layer_list = [0, 2]
-        peptao.client_adapters = [{
-            'prefix_encoder.embedding.weight': torch.zeros(
-                16, dtype=torch.float32),
-        }]
-        peptao.server_adapter = copy.deepcopy(peptao.client_adapters[0])
-        self.assertEqual(peptao.global_private_parameter_counts(), (8, 8))
-        self.assertEqual(peptao.communication_upload_bytes(0), 64)
-        self.assertEqual(peptao.communication_download_bytes(0), 32)
-
-        select = self.bare(fedselect_vlm)
-        select.client_masks = [{1}]
-        select.client_adapters = [{
-            'model.layers.1.weight': torch.zeros(3, dtype=torch.float32),
-            'model.mm_projector.weight': torch.zeros(2, dtype=torch.float32),
-        }]
-        select.server_adapter = {
-            'full': torch.zeros(20, dtype=torch.float16),
-        }
-        select.gpu_models = {0: CountModel(100)}
-        metrics = select.parameter_metrics()
-        self.assertEqual(metrics['trainable_params'], 5)
-        self.assertEqual(metrics['global_params'], 5)
-        self.assertEqual(metrics['private_params'], 0)
-        self.assertEqual(select.communication_upload_bytes(0), 20)
-        self.assertEqual(select.communication_download_bytes(0), 40)
-
     def test_feddat_restores_global_mode_after_eval_failure(self):
         class Model:
             def load_trainable_state_dict(self, state):
                 self.state = state
+
+            def load_feddat_frozen_state_dict(self, state):
+                self.frozen = state
+
+            def _set_feddat_mode(self, mode):
+                self.mode = mode
 
         dat = self.bare(feddat_vlm)
         dat.n_gpus = 1
         dat.gpu_locks = {0: threading.Lock()}
         dat.gpu_models = {0: Model()}
         dat.client_adapters = [{'weight': torch.tensor([1.0])}]
+        dat.client_frozen_adapters = [{'hat': torch.tensor([2.0])}]
 
         with patch('alg.feddat_vlm.eval_vlm', side_effect=RuntimeError('fail')):
             with self.assertRaisesRegex(RuntimeError, 'fail'):
                 dat.client_eval(0, object())
         self.assertEqual(dat.gpu_models[0]._feddat_infer_mode, 'global')
+        self.assertEqual(dat.gpu_models[0].mode, 'global')
+        torch.testing.assert_close(dat.gpu_models[0].frozen['hat'], torch.tensor([2.0]))
 
     def test_result_text_contains_best_round_and_efficiency(self):
         args = SimpleNamespace(
             alg='fedavglora_vlm',
             model_name='model',
             batch=16,
-            lora_r=8,
+            lora_r=2, lora_alpha=1., lora_dropout=.25, lora_eta_min=1e-6,
+            lr=2e-4, weight_decay=.01, adam_beta1=.9, adam_beta2=.999,
+            adam_epsilon=1e-8,
             wk_iters=0,
             iters=10,
             seed=0,

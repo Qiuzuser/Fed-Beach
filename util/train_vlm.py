@@ -28,7 +28,7 @@ def exact_match(pred: str, gold: str) -> bool:
 # ─────────────────────── training ───────────────────────
 
 def train_vlm(model, data_loader, optimizer, device, max_grad_norm: float = 1.0,
-              max_steps: int = None):
+              max_steps: int = None, scheduler=None, error_if_nonfinite=False):
     """One pass through data_loader with gradient update.
 
     Parameters
@@ -42,7 +42,10 @@ def train_vlm(model, data_loader, optimizer, device, max_grad_norm: float = 1.0,
     -------
     (mean_loss, 0.0)  – accuracy placeholder (computed separately in eval)
     """
-    model.hf_model.train()
+    if getattr(model, 'mode', None) == 'prompt':
+        model.set_prompt_training_mode()
+    else:
+        model.hf_model.train()
     total_loss = 0.0
     n_batches = 0
 
@@ -51,6 +54,8 @@ def train_vlm(model, data_loader, optimizer, device, max_grad_norm: float = 1.0,
             break   # wk_iters = local steps per round
         optimizer.zero_grad()
         loss = model.forward_loss(images, questions, answers, device)
+        if error_if_nonfinite and (loss is None or not torch.isfinite(loss).all()):
+            raise FloatingPointError('Non-finite VLM training loss; round cannot be aggregated')
         if loss is None or (hasattr(loss, 'isnan') and loss.isnan()):
             continue
         loss.backward()
@@ -58,8 +63,11 @@ def train_vlm(model, data_loader, optimizer, device, max_grad_norm: float = 1.0,
         torch.nn.utils.clip_grad_norm_(
             [p for p in model.parameters() if p.requires_grad],
             max_grad_norm,
+            error_if_nonfinite=error_if_nonfinite,
         )
         optimizer.step()
+        if scheduler is not None:
+            scheduler.step()
         total_loss += loss.item()
         n_batches += 1
 

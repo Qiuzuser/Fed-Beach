@@ -9,10 +9,10 @@
 | ISIC | run_isic_benchmark.sh | 6折 |
 | GDR | run_gdr_benchmark.sh | 6折 |
 | Camelyon17 | run_camelyon17_benchmark.sh | 5折 |
-| COVID-XR | run_covidxr_benchmark.sh | 5折 |
+| COVID-XR | run_covidxr_benchmark.sh | QU/GZ/UMontreal/RSNA，4折 |
 | VLM | run_vlm_benchmark.sh | SLAKE六客户端，VQA-RAD固定泛化域 |
 
-最大200轮，默认每轮1个本地epoch（FedSelect的LocalAlt两遍数据例外见协议）；CLIP batch32，VLM batch16。每5轮评估，patience8、最少50轮。模型非量化、BF16微调，方法保留自己的优化器及结构参数。VLM的Zero-shot只评估。完整的选模、通信和显存口径以协议为准。
+最大200轮，默认每轮1个本地epoch（CLIP FedSelect的LocalAlt两遍数据例外见协议）；CLIP batch32，VLM batch16。每5轮评估，patience8、最少50轮。模型非量化、BF16微调，方法保留自己的优化器及结构参数。完整的选模、通信和显存口径以协议为准。
 
 ## 启动与续训
 
@@ -36,7 +36,9 @@ bash run_vlm_benchmark.sh 0,1 all
 bash run_isic_benchmark.sh --help
 ~~~
 
-CLIP的 all 只运行[当前13种方法](CLIP_METHODS.md)：FedAvg全参数基线加四类范式各三种方法，不再提供extended。VLM的 all 为12个现有方法。重复调用相同命令会恢复兼容checkpoint；旧协议checkpoint不会自动变成当前协议。CLIP同一GPU的任务串行执行。
+CLIP的 all 只运行[当前13种方法](CLIP_METHODS.md)，VLM的 all 只运行[当前13种方法](VLM_METHODS.md)，两者均为FedAvg全参数基线加四类范式各三种方法。重复调用相同命令会恢复兼容checkpoint；旧协议checkpoint不会自动变成当前协议。CLIP同一GPU的任务串行执行。
+
+COVID-XR必须先生成[四源清理和固定划分清单](COVIDXR_SPLIT.md)。所有方法及训练seed复用同一成员划分；原始CT、隔离样本及Pakistani不会被读入。QU仍缺患者映射时，默认入口拒绝启动，不能以图像文件名代替患者ID。默认新结果目录为`CLIP_v3/COVIDXR_four_sources_audited/`。
 
 ISIC入口将产物写入`CLIP_SAVE_DIR/方法名/`；其他数据集沿用原目录布局。统一汇总工具支持这两种布局，方法子目录存在时优先读取子目录，不混入外层历史结果。ISIC整套后台队列可使用`tools/run_clip_suite.py --gpus 0,2,3,4,5 --save-dir CLIP_new/ISIC --data-root /data/zlh/datasets --detach`，外层每60秒刷新指标、进度及完整配置；已完成且配置一致的折会跳过。不要与普通脚本并发运行同一折。
 
@@ -49,7 +51,7 @@ CLIP的结果解析、查看、进度监控均由 tools/aggregate_results.py 提
 python tools/aggregate_results.py --save_dir CLIP_v3/ISIC --folds 6 --print
 
 # 每10秒刷新；Ctrl+C停止
-python tools/aggregate_results.py --save_dir CLIP_v3/COVIDXR --folds 5 --watch --interval 10
+python tools/aggregate_results.py --save_dir CLIP_v3/COVIDXR_four_sources_audited --folds 4 --watch --interval 10
 
 # 生成Markdown和HTML，默认写到所选输出目录内
 python tools/aggregate_results.py --save_dir CLIP_v3/ISIC --folds 6
@@ -82,4 +84,4 @@ python -m pytest
 
 测试使用CPU小模型、模拟数据和模拟启动命令，不下载模型、不运行真实benchmark。VLM的GPU专用依赖在现有CPU测试夹具中替代，不代表验证了GPU优化器执行。
 
-历史入口、检查脚本、报告和参考源码见 [archive/README.md](../archive/README.md)。退出当前CLIP清单的算法与模型快照见[方法清理归档](../archive/retired_clip_20260924/README.md)。archive不参与默认测试发现或启动器扫描。保留方法的代码继续使用；VLM、数据、checkpoint及原始实验结果目录不在本次清理范围内。
+历史入口、检查脚本、报告和参考源码见 [archive/README.md](../archive/README.md)。退出当前清单的算法与模型快照分别见[CLIP归档](../archive/retired_clip_20260924/README.md)和[VLM归档](../archive/retired_vlm_20260925/README.md)。archive不参与默认测试发现或启动器扫描。数据、checkpoint及原始实验结果目录保持原位。

@@ -17,7 +17,7 @@ CLIP = {
     'run_isic_benchmark.sh': ('fed_isic2019', 6, '2e-2', '16.0'),
     'run_gdr_benchmark.sh': ('fed_gdr', 6, '2e-2', '16.0'),
     'run_camelyon17_benchmark.sh': ('fed_camelyon17', 5, '2e-2', '16.0'),
-    'run_covidxr_benchmark.sh': ('fed_covidxr', 5, '2e-2', '16.0'),
+    'run_covidxr_benchmark.sh': ('fed_covidxr', 4, '2e-2', '16.0'),
 }
 PROTOCOL = {
     'iters': '200', 'wk_iters': '1', 'batch': '32', 'eval_every': '5',
@@ -237,22 +237,79 @@ class LauncherTests(unittest.TestCase):
         result, logs, calls = self.launch('run_vlm_benchmark.sh', '0,2', 'all')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(logs)
-        self.assertEqual(len(calls), 12)
+        self.assertEqual(len(calls), 13)
         for call in calls:
             self.assertEqual(call['gpu'], '0,2')
             self.assert_protocol(call['args'], vlm=True)
             self.assertEqual(option(call['args'], 'model_name'), '/unused model')
+        methods = {option(call['args'], 'alg'): call['args'] for call in calls}
+        self.assertEqual(set(methods), {'fedavg_vlm', 'fedavglora_vlm', 'fedsalora_vlm', 'fedpego_vlm',
+                                       'promptfl_vlm', 'fedpgp_vlm', 'trip_vlm',
+                                       'feddat_vlm', 'c2a_vlm', 'fedsdaf_vlm',
+                                       'selectivelayer_vlm', 'subflot_vlm', 'spider_vlm'})
+        for flag, expected in {'lr': '2e-4', 'spider_layers': '2', 'spider_projector_lr': '2e-5',
+                               'spider_scheduler': 'linear', 'spider_max_grad_norm': '1',
+                               'weight_decay': '0', 'warmup_ratio': '0'}.items():
+            self.assertEqual(option(methods['spider_vlm'], flag), expected)
+        for flag, expected in {'lr': '1e-2', 'subflot_budget_ratio': '0.05', 'subflot_mu': '0.5',
+                               'subflot_dynamic_mu': '1', 'subflot_mix_ratio': '0.5',
+                               'subflot_mlp_groups': '32', 'subflot_lr_decay': '1',
+                               'weight_decay': '0', 'warmup_ratio': '0'}.items():
+            self.assertEqual(option(methods['subflot_vlm'], flag), expected)
+        for flag, expected in {'lr': '1e-2', 'sel_layers': '1', 'sel_balance': '0', 'sel_gap': '1',
+                               'sel_batch': '-1', 'sel_lr_decay': '1', 'sel_lr_decay_step': '1',
+                               'weight_decay': '0', 'warmup_ratio': '0'}.items():
+            self.assertEqual(option(methods['selectivelayer_vlm'], flag), expected)
+        self.assertEqual(option(methods['fedavglora_vlm'], 'lora_r'), '16')
+        self.assertEqual(option(methods['fedpego_vlm'], 'pego_groups'), '4')
+        self.assertEqual(option(methods['fedpego_vlm'], 'lora_r'), '4')
+        for flag, expected in {'n_prompt': '16', 'lr': '1e-3', 'weight_decay': '5e-4',
+                               'fedpgp_rank': '4', 'fedpgp_mu': '1', 'fedpgp_temp': '0.5'}.items():
+            self.assertEqual(option(methods['fedpgp_vlm'], flag), expected)
+        for flag, expected in {'n_prompt': '16', 'trip_experts': '4', 'lr': '5e-4',
+                               'weight_decay': '0.01', 'trip_gamma': '0.8', 'trip_anchor': '1',
+                               'trip_capacity_train': '1', 'trip_capacity_infer': '2',
+                               'warmup_ratio': '0'}.items():
+            self.assertEqual(option(methods['trip_vlm'], flag), expected)
+        for flag, expected in {'n_prompt': '16', 'lr': '1e-3', 'weight_decay': '5e-4',
+                               'prompt_warmup_lr': '1e-5', 'warmup_ratio': '0'}.items():
+            self.assertEqual(option(methods['promptfl_vlm'], flag), expected)
         result, _, calls = self.launch('run_vlm_benchmark.sh', '1', 'feddat_vlm')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(len(calls), 1)
-        self.assertEqual(option(calls[0]['args'], 'dat_alpha'), '0.5')
+        for flag, expected in {'lr': '1e-4', 'dat_alpha': '1', 'dat_beta': '1',
+                               'dat_reduction_factor': '16', 'dat_temperature': '3',
+                               'dat_schedule_epochs': '15', 'weight_decay': '0.01',
+                               'warmup_ratio': '0.1'}.items():
+            self.assertEqual(option(calls[0]['args'], flag), expected)
+        self.assertNotIn('--adapter_size', calls[0]['args'])
+        result, _, calls = self.launch('run_vlm_benchmark.sh', '1', 'fedsdaf_vlm')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(calls), 1)
+        for flag, expected in {'lr': '1e-3', 'weight_decay': '5e-4', 'warmup_ratio': '0'}.items():
+            self.assertEqual(option(calls[0]['args'], flag), expected)
+        self.assertNotIn('--adapter_size', calls[0]['args'])
+        result, _, calls = self.launch('run_vlm_benchmark.sh', '1', 'c2a_vlm')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(len(calls), 1)
+        for flag, expected in {'lr': '3e-4', 'adapter_size': '16', 'c2a_task_dim': '8',
+                               'c2a_con_dim': '32', 'weight_decay': '0.01', 'warmup_ratio': '0'}.items():
+            self.assertEqual(option(calls[0]['args'], flag), expected)
         result, _, calls = self.launch(
             'run_vlm_benchmark.sh', '1', 'all', FAIL_METHOD='fedavg_vlm')
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(calls), 1)
         result, logs, calls = self.launch('run_vlm_benchmark.sh', '1', 'unknown')
         self.assertEqual(result.returncode, 2)
         self.assertFalse(logs or calls)
+
+    def test_retired_vlm_launchers_are_rejected_before_training(self):
+        for method in ('zeroshot_vlm', 'ffalora_vlm', 'fedpeptao_vlm', 'llmadapter_vlm',
+                       'bitfit_vlm', 'fedselect_vlm', 'surgicalft_vlm'):
+            with self.subTest(method=method):
+                result, logs, calls = self.launch('run_vlm_benchmark.sh', '0', method)
+                self.assertEqual(result.returncode, 2)
+                self.assertFalse(logs or calls)
 
     def test_collector_legacy_and_current_rows(self):
         for name, content, expected in (

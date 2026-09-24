@@ -12,6 +12,7 @@ from torchvision import transforms
 
 from util.modelsel import modelsel
 from util.traineval import train, test
+from util.prompt_schedule import PromptWarmupCosineLR
 
 
 def _prompt_communication(server_model, models, client_weights):
@@ -34,27 +35,6 @@ def _prompt_communication(server_model, models, client_weights):
         for _, model in visible:
             model.ctx.copy_(averaged)
     return server_model, models
-
-
-class PromptWarmupCosineLR(optim.lr_scheduler.LRScheduler):
-    """Dassl's 1-epoch constant warmup + cosine, WARMUP_RECOUNT=True.
-
-    Advance once after a complete local epoch, not after a mini-batch or
-    another client's training. The first epoch uses warmup_lr.
-    """
-    def __init__(self, optimizer, max_epochs, warmup_lr=1e-5):
-        if max_epochs <= 0:
-            raise ValueError('PromptFL needs a positive local-epoch budget')
-        self.max_epochs = max_epochs
-        self.warmup_lr = warmup_lr
-        super().__init__(optimizer)
-
-    def get_lr(self):
-        if self.last_epoch == 0:
-            return [self.warmup_lr for _ in self.base_lrs]
-        cosine_epoch = self.last_epoch - 1
-        return [base * (1 + math.cos(math.pi * cosine_epoch / self.max_epochs)) / 2
-                for base in self.base_lrs]
 
 
 class promptfl(torch.nn.Module):

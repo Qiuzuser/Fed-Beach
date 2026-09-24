@@ -8,12 +8,15 @@
 
 ## 目录
 
+2026-09-25新增[VLM方法清理归档](retired_vlm_20260925/README.md)：7个退出清单的方法和清理前模型快照，活动VLM方法收敛为13种。
+
 | 目录 | 内容 |
 |---|---|
 | legacy/ | 旧Python入口、旧汇总/监控/预处理/上传工具、旧检查脚本、旧损失绘图工具 |
 | reference/fedclip/ | 原始FedCLIP参考项目，保留其readme、依赖、代码版权声明和图片 |
 | reports/ | 历史状态与验证记录、原根目录结果报告，以及使用指南重写前快照 |
 | retired_clip_20260924/ | 退出当前CLIP清单的方法、公共文件原始快照与独立校验清单 |
+| retired_vlm_20260925/ | 退出当前VLM清单的7个方法、清理前模型快照与独立校验清单 |
 
 原始参考项目的论文来源保留在 [fedclip/readme.md](reference/fedclip/readme.md)，项目许可证仍位于根目录 [LICENSE](../LICENSE)。
 

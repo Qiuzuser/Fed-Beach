@@ -16,7 +16,6 @@ GPU 分配（4 卡，6 客户端）:
 
 import copy
 import threading
-import concurrent.futures
 
 import torch
 import torch.nn as nn
@@ -34,10 +33,10 @@ class FedVLMBase(nn.Module):
         if n_physical == 0:
             raise RuntimeError('No CUDA GPU found. VLM training requires GPU.')
 
-        mode = getattr(args, 'vlm_mode', 'lora')
+        mode = getattr(args, 'vlm_mode', 'fedavglora')
 
-        # Full-FT 用 device_map='auto' 跨所有 GPU，只需 1 份模型副本；
-        # LoRA 方法每张 GPU 一份副本，实现真并行。
+        # Full-FT uses one model on GPU 0 and trains clients sequentially.
+        # PEFT methods use one replica per GPU for parallel clients.
         self.n_gpus = 1 if mode == 'fullft' else n_physical
 
         # ── 加载模型副本 ─────────────────────────────────────────
@@ -50,8 +49,8 @@ class FedVLMBase(nn.Module):
         print(f'[VLM] {self.n_gpus} model replica(s) loaded.')
 
         # Ensure all replicas share identical randomly-initialised trainable params.
-        # Critical for FFA-LoRA (lora_A frozen, never aggregated) and PromptFL
-        # (prompt_embeddings randomly initialised). Without this, clients on
+        # Critical for LoRA and PromptFL's randomly initialized parameters.
+        # Without this, clients on
         # different GPUs start from different points.
         if self.n_gpus > 1:
             ref = {k: v.detach().clone()
@@ -69,8 +68,14 @@ class FedVLMBase(nn.Module):
         # ── 每客户端 adapter state（CPU 存储）────────────────────
         init_state = self.gpu_models[0].trainable_state_dict()
         n = args.n_clients
-        self.client_adapters = [copy.deepcopy(init_state) for _ in range(n)]
-        self.server_adapter  = copy.deepcopy(init_state)
+        if mode in ('fullft', 'spider'):
+            # These CPU snapshots are read-only; loading copies into the model
+            # and local training replaces an entire client's snapshot.
+            self.client_adapters = [dict(init_state) for _ in range(n)]
+            self.server_adapter = init_state
+        else:
+            self.client_adapters = [copy.deepcopy(init_state) for _ in range(n)]
+            self.server_adapter = copy.deepcopy(init_state)
 
         self._mode = mode
         self._efficiency_lock = threading.Lock()
@@ -81,22 +86,13 @@ class FedVLMBase(nn.Module):
         self._efficiency_complete = True
 
         # ── 每 GPU 独立优化器 ────────────────────────────────────
-        lr = getattr(args, 'lr', 2e-4)
-        wd = getattr(args, 'weight_decay', 0.0)
-        # zeroshot 没有可训练参数，跳过优化器创建（AdamW 空列表会报错）
-        # full-FT / surgical-FT 用 8-bit Adam（bitsandbytes）把优化器显存减半
-        if mode in ('fullft', 'surgical'):
-            import bitsandbytes as bnb
-            _make_opt = lambda ps: bnb.optim.AdamW8bit(ps, lr=lr, weight_decay=wd)
-        else:
-            _make_opt = lambda ps: optim.AdamW(ps, lr=lr, weight_decay=wd)
         self.gpu_optimizers = {}
         for gpu_id, m in self.gpu_models.items():
             # Use m.parameters() (not m.hf_model.parameters()) so that
             # module-level params like prompt_embeddings are included.
             trainable = [p for p in m.parameters() if p.requires_grad]
             if trainable:
-                self.gpu_optimizers[gpu_id] = _make_opt(trainable)
+                self.gpu_optimizers[gpu_id] = self._make_optimizer(trainable)
         # 每客户端保存 optimizer state，换客户端时恢复
         if self.gpu_optimizers:
             init_opt = self.gpu_optimizers[0].state_dict()
@@ -106,6 +102,11 @@ class FedVLMBase(nn.Module):
 
         # ── GPU 锁（同卡串行，跨卡并行）─────────────────────────
         self.gpu_locks = {gpu_id: threading.Lock() for gpu_id in range(self.n_gpus)}
+
+    def _make_optimizer(self, params):
+        lr = getattr(self.args, 'lr', 2e-4)
+        wd = getattr(self.args, 'weight_decay', 0.0)
+        return optim.AdamW(params, lr=lr, weight_decay=wd)
 
     # ── 内部：加载 / 保存客户端状态 ─────────────────────────────
 

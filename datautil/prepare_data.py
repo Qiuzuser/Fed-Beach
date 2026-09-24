@@ -734,21 +734,11 @@ def fed_camelyon17_w(args):
 # FL-COVID-XR + RSNA: Label-Heterogeneous Federated Benchmark
 # ============================================================
 
-COVIDXR_CLIENT_NAMES = ['QU', 'Pakistani', 'GZ', 'UMontreal', 'RSNA']
+from datautil.covidxr_split import CLIENTS as _CXR_CLIENTS, LABELS as _CXR_LABELS, GLOBAL_LABELS as _CXR_GLOBAL_LABELS
 
-COVIDXR_CLIENT_LABELS = [
-    ['COVID-19', 'Non-COVID Pneumonia', 'Normal'],
-    ['COVID', 'Lung Opacity', 'Normal', 'Viral Pneumonia'],
-    ['Normal', 'Pneumonia'],
-    ['COVID-19', 'Other Pneumonia', 'Normal'],
-    ['Normal', 'No Lung Opacity Not Normal', 'Lung Opacity'],
-]
-
-COVIDXR_GLOBAL_LABELS = [
-    'COVID-19', 'Non-COVID Pneumonia', 'Normal',
-    'Lung Opacity', 'Viral Pneumonia', 'Pneumonia',
-    'No Lung Opacity Not Normal'
-]
+COVIDXR_CLIENT_NAMES = list(_CXR_CLIENTS)
+COVIDXR_CLIENT_LABELS = [list(labels) for labels in _CXR_LABELS]
+COVIDXR_GLOBAL_LABELS = list(_CXR_GLOBAL_LABELS)
 
 _CLIP_MEAN = (0.48145466, 0.4578275, 0.40821073)
 _CLIP_STD = (0.26862954, 0.26130258, 0.27577711)
@@ -786,222 +776,66 @@ class CovidXRDataset(torch.utils.data.Dataset):
         return img, self.labels[idx]
 
 
-def _load_qu_client(root_dir):
-    """QU: Train/Val/Test already split, 3 classes."""
-    base = root_dir + 'FL-COVID-XR/QU/Lung Segmentation Data/Lung Segmentation Data/'
-    class_map = {'COVID-19': 0, 'Non-COVID': 1, 'Normal': 2}
-    splits = {}
-    for split_name in ['Train', 'Val', 'Test']:
-        paths, labels = [], []
-        for cls_name, cls_id in class_map.items():
-            img_dir = os.path.join(base, split_name, cls_name, 'images')
-            if os.path.isdir(img_dir):
-                for f in sorted(os.listdir(img_dir)):
-                    if f.lower().endswith(('.png', '.jpg', '.jpeg')):
-                        paths.append(os.path.join(img_dir, f))
-                        labels.append(cls_id)
-        splits[split_name] = (paths, labels)
-    return splits['Train'], splits['Val'], splits['Test']
+def _load_covidxr_assignments(args):
+    from datautil.covidxr_split import load_split
 
-
-def _load_pakistani_client(root_dir, seed=0):
-    """Pakistani: 4 classes, random 80/10/10 split."""
-    base = root_dir + 'FL-COVID-XR/Pakistani/COVID-19_Radiography_Dataset/'
-    class_dirs = [('COVID', 0), ('Lung_Opacity', 1), ('Normal', 2), ('Viral Pneumonia', 3)]
-    all_paths, all_labels = [], []
-    for cls_name, cls_id in class_dirs:
-        img_dir = os.path.join(base, cls_name, 'images')
-        if os.path.isdir(img_dir):
-            for f in sorted(os.listdir(img_dir)):
-                if f.lower().endswith(('.png', '.jpg', '.jpeg')):
-                    all_paths.append(os.path.join(img_dir, f))
-                    all_labels.append(cls_id)
-    n = len(all_paths)
-    idx = np.arange(n)
-    np.random.seed(seed)
-    np.random.shuffle(idx)
-    n_val = max(1, int(n * 0.1))
-    n_test = max(1, int(n * 0.1))
-    val_idx = idx[:n_val]
-    test_idx = idx[n_val:n_val + n_test]
-    train_idx = idx[n_val + n_test:]
-    def _subset(indices):
-        return [all_paths[i] for i in indices], [all_labels[i] for i in indices]
-    return _subset(train_idx), _subset(val_idx), _subset(test_idx)
-
-
-def _load_gz_client(root_dir):
-    """GZ: train/val/test already split, 2 classes (NORMAL/PNEUMONIA)."""
-    base = root_dir + 'FL-COVID-XR/GZ/chest_xray/chest_xray/'
-    class_map = {'NORMAL': 0, 'PNEUMONIA': 1}
-    splits = {}
-    for split_name in ['train', 'val', 'test']:
-        paths, labels = [], []
-        for cls_name, cls_id in class_map.items():
-            img_dir = os.path.join(base, split_name, cls_name)
-            if os.path.isdir(img_dir):
-                for f in sorted(os.listdir(img_dir)):
-                    if f.lower().endswith(('.png', '.jpg', '.jpeg')):
-                        paths.append(os.path.join(img_dir, f))
-                        labels.append(cls_id)
-        splits[split_name] = (paths, labels)
-    return splits['train'], splits['val'], splits['test']
-
-
-def _load_umontreal_client(root_dir, seed=0):
-    """UMontreal: metadata.csv, 3 classes. Skip 'todo'/'Unknown'."""
-    base = root_dir + 'FL-COVID-XR/UMontreal/'
-    meta_path = base + 'metadata.csv'
-    img_dir = base + 'images/'
-    records = []
-    with open(meta_path, 'r') as f:
-        header = f.readline()
-        for line in f:
-            parts = line.strip().split(',')
-            if len(parts) < 24:
-                continue
-            patient_id = parts[0]
-            finding = parts[4]
-            filename = parts[23]
-            if not patient_id or not filename or finding in ('todo', 'Unknown', 'finding', ''):
-                continue
-            img_path = os.path.join(img_dir, filename)
-            if not os.path.isfile(img_path):
-                continue
-            if 'COVID-19' in finding:
-                label = 0
-            elif 'No Finding' in finding:
-                label = 2
-            else:
-                label = 1  # Other Pneumonia
-            records.append((img_path, label, patient_id))
-
-    # Split on patients, not images: this source holds several views/dates per patient.
-    patient_ids = sorted({pid for _, _, pid in records})
-    idx = np.arange(len(patient_ids))
-    np.random.seed(seed)
-    np.random.shuffle(idx)
-    n_val = max(1, int(len(patient_ids) * 0.1))
-    n_test = max(1, int(len(patient_ids) * 0.1))
-    val_patients = {patient_ids[i] for i in idx[:n_val]}
-    test_patients = {patient_ids[i] for i in idx[n_val:n_val + n_test]}
-    train_patients = {patient_ids[i] for i in idx[n_val + n_test:]}
-
-    def _subset(patient_set):
-        paths, labels = [], []
-        for img_path, label, patient_id in records:
-            if patient_id in patient_set:
-                paths.append(img_path)
-                labels.append(label)
-        return paths, labels
-
-    return _subset(train_patients), _subset(val_patients), _subset(test_patients)
-
-
-def _load_rsna_client(root_dir, seed=0):
-    """RSNA: stage2_train_metadata.csv, 3 classes. Deduplicate by patientId."""
-    base = root_dir + 'RSNA/'
-    meta_path = base + 'stage2_train_metadata.csv'
-    img_dir = base + 'Training/Images/'
-    class_map = {'Normal': 0, 'No Lung Opacity / Not Normal': 1, 'Lung Opacity': 2}
-    seen_patients = set()
-    all_paths, all_labels = [], []
-    with open(meta_path, 'r') as f:
-        header = f.readline()
-        for line in f:
-            parts = line.strip().split(',')
-            if len(parts) < 7:
-                continue
-            patient_id = parts[0]
-            cls_name = parts[6]
-            if patient_id in seen_patients:
-                continue
-            if cls_name not in class_map:
-                continue
-            img_path = os.path.join(img_dir, patient_id + '.png')
-            if not os.path.isfile(img_path):
-                continue
-            seen_patients.add(patient_id)
-            all_paths.append(img_path)
-            all_labels.append(class_map[cls_name])
-    n = len(all_paths)
-    idx = np.arange(n)
-    np.random.seed(seed)
-    np.random.shuffle(idx)
-    n_val = max(1, int(n * 0.1))
-    n_test = max(1, int(n * 0.1))
-    val_idx = idx[:n_val]
-    test_idx = idx[n_val:n_val + n_test]
-    train_idx = idx[n_val + n_test:]
-    def _subset(indices):
-        return [all_paths[i] for i in indices], [all_labels[i] for i in indices]
-    return _subset(train_idx), _subset(val_idx), _subset(test_idx)
-
-
-def fed_covidxr(args):
-    """Load FL-COVID-XR + RSNA dataset with 5 clients (label-heterogeneous).
-
-    Clients: 0=QU(3cls), 1=Pakistani(4cls), 2=GZ(2cls), 3=UMontreal(3cls), 4=RSNA(3cls)
-    Each client has its own label space; text head varies per client.
-    """
-    root_dir = args.root_dir
-    args.n_clients = 5
+    root = os.path.join(args.root_dir, 'FL-COVID-XR')
+    frame, manifest, path = load_split(root, getattr(args, 'covidxr_split_dir', None))
+    args.n_clients = len(COVIDXR_CLIENT_NAMES)
     args.num_classes = len(COVIDXR_GLOBAL_LABELS)
     args.client_label_names = COVIDXR_CLIENT_LABELS
     args.global_label_names = COVIDXR_GLOBAL_LABELS
     args.label_names = COVIDXR_GLOBAL_LABELS
+    args.dataset_split_protocol = manifest['protocol']
+    args.dataset_split_seed = manifest['split_seed']
+    args.dataset_split_fingerprint = manifest['assignments_sha256']
+    args.dataset_split_manifest = str(path)
+    if getattr(args, 'unseen_client', -1) not in range(-1, args.n_clients):
+        raise ValueError('COVIDXR unseen_client must be -1 or 0..3')
+    return root, frame
 
-    loaders = [
-        _load_qu_client(root_dir),
-        _load_pakistani_client(root_dir, seed=args.seed),
-        _load_gz_client(root_dir),
-        _load_umontreal_client(root_dir, seed=args.seed),
-        _load_rsna_client(root_dir, seed=args.seed),
-    ]
 
-    unseen_client = getattr(args, 'unseen_client', -1)
-    trd, vad, ted = [], [], []
-    unseen_data = None
+def _covidxr_dataset(root, frame, transform, global_labels=False):
+    labels = ([
+        COVIDXR_GLOBAL_LABELS.index(COVIDXR_CLIENT_LABELS[int(cid)][int(label)])
+        for cid, label in zip(frame.client, frame.label)
+    ] if global_labels else frame.label.astype(int).tolist())
+    dataset = CovidXRDataset(
+        [os.path.join(root, p) for p in frame.relative_path], labels, transform=transform)
+    dataset.patient_ids = frame.patient_key.tolist()
+    dataset.group_ids = frame.group_id.tolist()
+    dataset.sample_ids = frame.sample_id.tolist()
+    return dataset
 
-    for cid in range(5):
-        (tr_paths, tr_labels), (va_paths, va_labels), (te_paths, te_labels) = loaders[cid]
-        if cid == unseen_client:
-            all_paths = tr_paths + va_paths + te_paths
-            all_labels = tr_labels + va_labels + te_labels
-            unseen_ds = CovidXRDataset(all_paths, all_labels, transform=COVIDXR_TEST_TRANSFORM)
-            unseen_data = torch.utils.data.DataLoader(
-                unseen_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True)
-            trd.append(None)
-            vad.append(None)
-            ted.append(None)
-        else:
-            train_ds = CovidXRDataset(tr_paths, tr_labels, transform=COVIDXR_TRAIN_TRANSFORM)
-            val_ds = CovidXRDataset(va_paths, va_labels, transform=COVIDXR_TEST_TRANSFORM)
-            test_ds = CovidXRDataset(te_paths, te_labels, transform=COVIDXR_TEST_TRANSFORM)
-            trd.append(torch.utils.data.DataLoader(
-                train_ds, batch_size=args.batch, shuffle=True, num_workers=4, pin_memory=True))
-            vad.append(torch.utils.data.DataLoader(
-                val_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True))
-            ted.append(torch.utils.data.DataLoader(
-                test_ds, batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True))
 
-    args.unseen_data = unseen_data
-    return trd, vad, ted
+def fed_covidxr(args):
+    """Four audited clients; fixed group splits and all retained target images for U."""
+    from datautil.covidxr_split import SPLITS
+
+    root, frame = _load_covidxr_assignments(args)
+    groups = [[], [], []]
+    args.unseen_data = None
+    for cid in range(args.n_clients):
+        local = frame[frame.client == cid]
+        if cid == getattr(args, 'unseen_client', -1):
+            args.unseen_data = torch.utils.data.DataLoader(
+                _covidxr_dataset(root, local, COVIDXR_TEST_TRANSFORM),
+                batch_size=args.batch, shuffle=False, num_workers=4, pin_memory=True)
+            for group in groups:
+                group.append(None)
+            continue
+        for group, split in zip(groups, SPLITS):
+            training = split == 'train'
+            dataset = _covidxr_dataset(
+                root, local[local.split == split],
+                COVIDXR_TRAIN_TRANSFORM if training else COVIDXR_TEST_TRANSFORM)
+            group.append(torch.utils.data.DataLoader(
+                dataset, batch_size=args.batch, shuffle=training, num_workers=4, pin_memory=True))
+    return tuple(groups)
 
 
 def fed_covidxr_w(args):
-    """Return combined training data from all COVID-XR clients."""
-    root_dir = args.root_dir
-    args.num_classes = 4
-    loaders = [
-        _load_qu_client(root_dir),
-        _load_pakistani_client(root_dir, seed=args.seed),
-        _load_gz_client(root_dir),
-        _load_umontreal_client(root_dir, seed=args.seed),
-        _load_rsna_client(root_dir, seed=args.seed),
-    ]
-    all_paths, all_labels = [], []
-    for (tr_p, tr_l), _, _ in loaders:
-        all_paths.extend(tr_p)
-        all_labels.extend(tr_l)
-    return CovidXRDataset(all_paths, all_labels, transform=COVIDXR_TRAIN_TRANSFORM)
+    """Pool visible training records with explicit canonical label remapping."""
+    root, frame = _load_covidxr_assignments(args)
+    selected = frame[(frame.split == 'train') & (frame.client != getattr(args, 'unseen_client', -1))]
+    return _covidxr_dataset(root, selected, COVIDXR_TRAIN_TRANSFORM, global_labels=True)
