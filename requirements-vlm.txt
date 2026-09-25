@@ -1,0 +1,25 @@
+# Python 3.10, NVIDIA H20. Install in a dedicated environment.
+# Also install microsoft/LLaVA-Med at revision
+# 30697ca50b5c29a8e955c99330b259776aef27b9 (editable source installation).
+# CUDA 12.4 wheels: CUDA 12.1/cuBLAS can SIGFPE during H20 token decoding.
+torch==2.5.1
+torchvision==0.20.1
+transformers==4.36.2
+tokenizers==0.15.2
+accelerate==0.21.0
+peft==0.4.0
+# Source tools/activate_vlm_env.sh to set BNB_CUDA_VERSION=122.
+bitsandbytes==0.41.0
+sentencepiece==0.1.99
+huggingface_hub==0.25.2
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.2.2
+pandas==2.2.3
+matplotlib==3.9.4
+Pillow==10.4.0
+datasets==2.21.0
+pyarrow==17.0.0
+protobuf==4.25.5
+pytest==8.4.1
+setuptools==69.5.1

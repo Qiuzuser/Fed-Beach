@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch
 
@@ -316,7 +317,7 @@ class SelectiveVLMTests(unittest.TestCase):
                 cli_args(['--alg', 'selectivelayer_vlm', '--' + flag, value])
         tree = ast.parse((ROOT / 'main_vlm.py').read_text())
         node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == '_parallel_train_round')
-        namespace = {}
+        namespace = {'time': time}
         exec(compile(ast.Module(body=[node], type_ignores=[]), 'entrypoint', 'exec'), namespace)
         alg, data = make_algorithm(), loaders()
         result = namespace['_parallel_train_round'](alg, data, 0, 2)

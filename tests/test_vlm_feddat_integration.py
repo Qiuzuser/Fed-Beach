@@ -69,7 +69,10 @@ class RealFedDATTests(unittest.TestCase):
                     logits, answer_targets = answer_logits(hf, prepared)
                     self.assertEqual(answer_targets.tolist(), [6, 7, 9])
                     selected = targets[:, 1:].ne(-100) & attn[:, 1:].bool()
-                    torch.testing.assert_close(logits.float(), reference.logits[:, :-1][selected], rtol=0, atol=0)
+                    # Selecting tokens before lm_head changes the GEMM shape;
+                    # equivalent FP32 products can differ by rounding.
+                    torch.testing.assert_close(logits.float(), reference.logits[:, :-1][selected],
+                                               rtol=1e-5, atol=1e-7)
                     torch.testing.assert_close(F.cross_entropy(logits.float(), answer_targets), reference.loss)
                     # Labels at the current answer embedding predict the NEXT token,
                     # so including them would demonstrably produce different logits.

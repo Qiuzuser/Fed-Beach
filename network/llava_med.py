@@ -38,7 +38,7 @@ from llava.conversation import conv_templates
 from llava.mm_utils import tokenizer_image_token, process_images
 
 DEFAULT_MODEL = '/data/zlh/models/llava-med-v1.5-mistral-7b'
-LOCAL_CLIP    = '/data/zlh/models/clip-vit-large-patch14-336'
+LOCAL_CLIP    = os.environ.get('VLM_CLIP_MODEL', '/data/zlh/models/clip-vit-large-patch14-336')
 _FEDAVG_LORA_TARGETS = (
     'q_proj', 'k_proj', 'v_proj', 'o_proj',
     'gate_proj', 'up_proj', 'down_proj',

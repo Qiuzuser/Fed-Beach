@@ -67,7 +67,10 @@ class RealFedSDAFTests(unittest.TestCase):
                     logits, selected_targets = answer_logits(hf, prepared)
                     selected = targets[:, 1:].ne(-100) & attn[:, 1:].bool()
                     self.assertEqual(selected_targets.tolist(), [6, 7, 9])
-                    torch.testing.assert_close(logits.float(), reference.logits[:, :-1][selected], rtol=0, atol=0)
+                    # Selecting tokens before lm_head changes the GEMM shape;
+                    # equivalent FP32 products can differ by rounding.
+                    torch.testing.assert_close(logits.float(), reference.logits[:, :-1][selected],
+                                               rtol=1e-5, atol=1e-7)
                     torch.testing.assert_close(F.cross_entropy(logits.float(), selected_targets), reference.loss)
                     changed_ids = ids.clone()
                     changed_ids[0, 3:] = torch.tensor([22, 23])

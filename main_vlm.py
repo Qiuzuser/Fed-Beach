@@ -19,8 +19,10 @@ Example:
 
 import argparse
 import concurrent.futures
+import json
 import os
 import sys
+import time
 import numpy as np
 import torch
 
@@ -468,15 +470,23 @@ def main():
             print('[resume] no checkpoint found, starting fresh')
 
     metadata = getattr(algclass, 'experiment_metadata', None)
-    if metadata is not None:
-        import json
-        with open(save_path.replace('.pth', '_config.json'), 'w') as output:
-            json.dump(metadata(), output, indent=2, sort_keys=True, allow_nan=False)
+    configuration = metadata() if metadata is not None else {}
+    configuration.update({
+        'arguments': {key: value for key, value in vars(args).items()
+                      if key != 'unseen_data'},
+        'metric': 'Normalized Exact-Match Accuracy (EM-ACC)',
+        'selection': 'maximum validation (G_val + P_val) / 2; earliest tie',
+        'capabilities': 'G/P: macro mean over SLAKE clients; U: VQA-RAD; O=(G+P+U)/3',
+        'initial_efficiency': algclass.efficiency_snapshot(),
+    })
+    with open(save_path.replace('.pth', '_config.json'), 'w') as output:
+        json.dump(configuration, output, indent=2, sort_keys=True, allow_nan=False)
 
     # ── training loop ──────────────────────────────────────────────────
     print(f'\nStarting training (rounds {start_iter + 1} → {args.iters})…')
     stopped_round = start_iter
     for a_iter in range(start_iter, args.iters):
+        round_started = time.monotonic()
         print(f'\n─── Round {a_iter + 1}/{args.iters} ───')
 
         # 每客户端完整遍历一次本地数据；GPU锁保证线程安全。
@@ -502,9 +512,11 @@ def main():
         # Server aggregation
         algclass.server_aggre()
         stopped_round = a_iter + 1
+        _plot_loss_curve(save_path, args.alg)
+        _record_round_progress(save_path, algclass, stopped_round,
+                               time.monotonic() - round_started, 'trained')
         record = getattr(algclass, 'round_record', None)
         if record is not None:
-            import json
             with open(save_path.replace('.pth', '_algorithm_rounds.jsonl'), 'a') as output:
                 output.write(json.dumps(record(), sort_keys=True, allow_nan=False) + '\n')
 
@@ -522,12 +534,16 @@ def main():
             )
             if should_stop:
                 print('Early stopping triggered.')
+                _record_round_progress(save_path, algclass, stopped_round,
+                                       time.monotonic() - round_started, 'early_stopped')
                 break
         elif checkpoint_due:
             save_vlm_last_checkpoint(
                 algclass, save_path, stopped_round, best_val_mean,
                 best_tacc, best_no_improve,
             )
+        _record_round_progress(save_path, algclass, stopped_round,
+                               time.monotonic() - round_started, 'round_complete')
 
     # ── load best checkpoint and report final metrics ──────────────────
     _plot_loss_curve(save_path, args.alg)
@@ -580,8 +596,12 @@ def _parallel_train_round(algclass, train_loaders, a_iter, n_clients, local_epoc
         gpu_id = cid % algclass.n_gpus
         if local_epochs != 1:
             raise ValueError('the VLM benchmark requires exactly one local epoch')
+        started = time.monotonic()
+        print(f' [train] round={a_iter + 1} client=C{cid} GPU={gpu_id} started', flush=True)
         loss, _ = algclass.client_train(cid, train_loaders[cid], a_iter, gpu_id,
                                         local_steps=None)
+        print(f' [train] round={a_iter + 1} client=C{cid} loss={float(loss):.6f} '
+              f'elapsed={time.monotonic() - started:.1f}s', flush=True)
         return cid, float(loss)
 
     results = {}
@@ -605,6 +625,18 @@ def _parallel_train_round(algclass, train_loaders, a_iter, n_clients, local_epoc
                 cid = futures[fut]
                 raise RuntimeError(f'C{cid} training failed; round cannot be aggregated') from e
     return results
+
+
+def _record_round_progress(save_path, algclass, round_num, elapsed, stage):
+    """Small live record, including efficiency between full evaluations."""
+    record = {'round': round_num, 'stage': stage, 'round_elapsed_seconds': elapsed,
+              'efficiency': algclass.efficiency_snapshot()}
+    path = save_path.replace('.pth', '_progress.json')
+    with open(path + '.tmp', 'w') as output:
+        json.dump(record, output, indent=2, allow_nan=False)
+    os.replace(path + '.tmp', path)
+    with open(save_path.replace('.pth', '_progress.jsonl'), 'a') as output:
+        output.write(json.dumps(record, allow_nan=False) + '\n')
 
 
 def _log_train_loss(save_path, a_iter, client_losses, n_clients):

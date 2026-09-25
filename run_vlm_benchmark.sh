@@ -9,7 +9,7 @@ usage() {
     echo "Methods (13): fedavg_vlm fedavglora_vlm fedsalora_vlm fedpego_vlm"
     echo "              promptfl_vlm fedpgp_vlm trip_vlm feddat_vlm c2a_vlm fedsdaf_vlm"
     echo "              selectivelayer_vlm subflot_vlm spider_vlm"
-    echo "Environment: VLM_PYTHON, VLM_MODEL, VLM_DATA_ROOT, VLM_SAVE_DIR, VLM_SEED."
+    echo "Environment: VLM_PYTHON, VLM_MODEL, VLM_DATA_ROOT, VLM_SAVE_DIR, VLM_SEED, VLM_CHECKPOINT_EVERY."
     echo "Methods run sequentially; full FedAvg uses the first GPU, PEFT uses all listed GPUs."
     echo "Protocol: 200 rounds, 1 local epoch, batch 16, eval 5, patience 8, minimum 50 rounds."
     echo "Latest checkpoints: every 10 rounds and at completion/early stopping; best: validation improvement."
@@ -28,7 +28,7 @@ ITERS=200
 BATCH=16
 LOCAL_EPOCHS=1
 EVAL_EVERY=5
-CHECKPOINT_EVERY=10
+CHECKPOINT_EVERY=${VLM_CHECKPOINT_EVERY:-10}
 PATIENCE=8
 MIN_TRAIN_ROUNDS=50
 MIN_DELTA=0.001

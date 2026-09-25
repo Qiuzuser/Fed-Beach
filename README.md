@@ -255,16 +255,25 @@ rounds, patience eight, and at least 50 training rounds. Batch size is 32 for CL
 and 16 for VLM. Method-specific optimizer settings remain in the algorithms and
 learning rates/structural settings in each launcher.
 Slurm can submit these same scripts directly with cluster-specific `sbatch`
-resource options; there are no additional job wrappers. The environment setup
+resource options. The environment setup
 utility is at `tools/setup_vlm_env.sh`; the optional GPU diagnostic is at
 `tests/test_parallel_gpu.sh`. Historical upload scripts are archived.
+
+For the prepared H20 VLM environment, run `source tools/activate_vlm_env.sh`.
+See [environment, local weights and offline GPU verification](docs/VLM_ENVIRONMENT.md)
+for the pinned dependencies, compatibility settings and required dataset layout.
+Run `python -u tools/run_vlm_suite.py --root VLM_new --gpu 0` in that environment
+to queue the nine LoRA/Prompt/Adapter methods with per-method artifacts and live
+summary tables. See [suite usage and recording policy](docs/VLM_ENVIRONMENT.md#九方法实验队列).
 
 ## Results
 
 CLIP logs and per-fold outputs are under each launcher's `CLIP_v3/` dataset
 directory (GDR and Camelyon17 use the split-specific roots above).
 Each launcher refreshes `results.md` and `results.html` in its output directory
-after its selected tasks finish successfully. VLM outputs are under `VLM_v3/`.
+after its selected tasks finish successfully. The VLM benchmark launcher defaults
+to `VLM_v3/`; the nine-method suite defaults to `VLM_new/<algorithm>/` and refreshes
+`results.md`, `results.csv`, and `results.json` in `VLM_new/` during training.
 Historical root-level `results_*.md` / `results_*.html` reports are preserved in
 `archive/reports/`. Raw experiment directories and checkpoints remain in place.
 
