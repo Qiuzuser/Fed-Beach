@@ -15,6 +15,7 @@ Usage:
 """
 import argparse
 import csv
+import json
 from html import escape
 import os
 import re
@@ -156,10 +157,18 @@ def _parse_result_txt(path):
                             client.group(5))
                 elif line.startswith(('Cumulative upload through best:', 'Cumulative upload through stop:')):
                     out['cumulative_upload_bytes'] = _bytes(line)
+                    scope = 'best' if 'through best:' in line else 'stop'
+                    out[f'{scope}_cumulative_upload_bytes'] = _bytes(line)
                 elif line.startswith(('Cumulative download through best:', 'Cumulative download through stop:')):
                     out['cumulative_download_bytes'] = _bytes(line)
+                    scope = 'best' if 'through best:' in line else 'stop'
+                    out[f'{scope}_cumulative_download_bytes'] = _bytes(line)
                 elif line.startswith(('Cumulative communication through best:', 'Cumulative communication through stop:')):
                     out['cumulative_communication_bytes'] = _bytes(line)
+                    scope = 'best' if 'through best:' in line else 'stop'
+                    out[f'{scope}_cumulative_communication_bytes'] = _bytes(line)
+                elif line.startswith('Training peak memory through best:'):
+                    out['best_peak_memory_bytes'] = _bytes(line)
                 elif line.startswith('Overall peak memory:'):
                     out['peak_memory_bytes'] = _bytes(line)
     except FileNotFoundError:
@@ -216,13 +225,48 @@ def _parse_metrics_csv(path):
     except FileNotFoundError:
         return None
     if best is not None and last is not None:
+        for field in EFFICIENCY_FIELDS:
+            if field in best:
+                best['best_' + field] = best[field]
         best['stopped_round'] = int(_csv_number(last, 'round') or 0)
         for field in last:
             if field in EFFICIENCY_FIELDS or CLIENT_EFFICIENCY_RE.match(field):
                 value = _csv_number(last, field)
                 if value is not None:
                     best[field] = value
+                    best['stop_' + field] = value
+        for field in ('deployed_trainable_params', 'deployed_total_params', 'deployed_trainable_percentage'):
+            if 'best_' + field in best:
+                best[field] = best['best_' + field]
     return best
+
+
+def _parse_result_json(path):
+    """Use unrounded, explicit best/stop snapshots when full records exist."""
+    try:
+        result = json.loads(Path(path).read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+    fields = ('A_G', 'A_P', 'A_U', 'O_bar', 'G_val', 'P_val', 'X_val', 'best_round', 'stopped_round')
+    if any(result.get(key) is None for key in fields):
+        return None
+    out = {key: result[key] for key in fields}
+    for scope, snapshot in [('best', result.get('best_efficiency')), ('stop', result.get('efficiency'))]:
+        if not snapshot:
+            continue
+        overall = snapshot['overall']
+        values = {key: overall[key] for key in EFFICIENCY_FIELDS if key in overall}
+        reference = overall.get('reference_total_params', overall.get('deployed_total_params', 0))
+        values['deployed_trainable_percentage'] = 100 * overall.get('deployed_trainable_params', 0) / reference if reference else 0
+        values['cumulative_communication_bytes'] = overall['cumulative_upload_bytes'] + overall['cumulative_download_bytes']
+        values['peak_memory_bytes'] = overall.get('peak_cuda_bytes', 0)
+        out.update({scope + '_' + key: value for key, value in values.items()})
+        out.update(values)
+    # Params describe the checkpoint whose performance is reported (e.g. pruning).
+    for key in ('deployed_trainable_params', 'deployed_total_params', 'deployed_trainable_percentage'):
+        if 'best_' + key in out:
+            out[key] = out['best_' + key]
+    return out
 
 
 def _discover_fold_ids(save_dir, seed):
@@ -235,7 +279,7 @@ def _discover_fold_ids(save_dir, seed):
     except FileNotFoundError:
         return []
     pattern = re.compile(
-        rf'_unseen(\d+)_seed{re.escape(str(seed))}_(?:result\.txt|metrics\.csv)$')
+        rf'_unseen(\d+)_seed{re.escape(str(seed))}_(?:result\.(?:txt|json)|metrics\.csv)$')
     return sorted({
         int(match.group(1))
         for filename in filenames
@@ -257,8 +301,10 @@ def collect(save_dir, seed, method_order=METHOD_ORDER):
         per_fold = {}
         for unseen_id in fold_ids:
             stem = f'{alg}_{model}_unseen{unseen_id}_seed{seed}'
-            result = _parse_result_txt(
-                os.path.join(directory, stem + '_result.txt'))
+            result = _parse_result_json(os.path.join(directory, stem + '_result.json'))
+            if result is None:
+                result = _parse_result_txt(
+                    os.path.join(directory, stem + '_result.txt'))
             if result is None:
                 result = _parse_metrics_csv(
                     os.path.join(directory, stem + '_metrics.csv'))
@@ -356,21 +402,22 @@ def build_markdown(results, title, method_order=METHOD_ORDER, expected_folds=Non
 
     lines += [
         '', '## Per-method aggregated results (mean ± std over completed folds)', '',
-        '| Method | Role | Trainable Params (M / % of full BiomedCLIP) | #Folds | Best Round | Actual Rounds | Comm. through stop | Training Memory (client max) | A_G | A_P | A_U | O |',
-        '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+        '*Best Round is selected by visible-client validation X=(G_val+P_val)/2. Live CSV-only folds are provisional; see progress.md. Missing historical best-cost records stay blank.*', '',
+        '| Method | Role | Trainable Params (M / % of full BiomedCLIP) | #Folds | Best Round | Actual Rounds | Comm. through best | Comm. through stop | Training Memory (client max) | A_G | A_P | A_U | O |',
+        '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ]
     last_grp = None
     for alg, model, name, grp, role in method_order:
         if grp != last_grp:
             lines.append(
-                f'| **{GROUP_LABEL[grp]}** | | | | | | | | | | | |')
+                f'| **{GROUP_LABEL[grp]}** | | | | | | | | | | | | |')
             last_grp = grp
         folds = results.get((alg, model), {})
         completed = len(folds)
         denominator = total_folds or completed
         if completed == 0:
             lines.append(
-                f'| {name} | {role} | - | 0/{denominator} | - | - | - | - | - | - | - | - |')
+                f'| {name} | {role} | - | 0/{denominator} | - | - | - | - | - | - | - | - | - |')
             continue
 
         lines.append(
@@ -378,7 +425,8 @@ def build_markdown(results, title, method_order=METHOD_ORDER, expected_folds=Non
             f'{completed}/{denominator} | '
             f'{cell_agg(_aggregate_field(folds, "best_round"), 2)} | '
             f'{cell_agg(_aggregate_field(folds, "stopped_round"), 2)} | '
-            f'{_bytes_cell(folds, "cumulative_communication_bytes")} | '
+            f'{_bytes_cell(folds, "best_cumulative_communication_bytes")} | '
+            f'{_bytes_cell(folds, "stop_cumulative_communication_bytes")} | '
             f'{_bytes_cell(folds, "peak_memory_bytes")} | '
             f'{cell_agg(_aggregate_field(folds, "A_G"))} | '
             f'{cell_agg(_aggregate_field(folds, "A_P"))} | '
@@ -399,6 +447,8 @@ def build_html(results, method_order=METHOD_ORDER, title='CLIP benchmark'):
         '<th>Method</th>'
         '<th>Role</th>'
         '<th>Trainable Params (M / % of full BiomedCLIP)</th>'
+        '<th>Recorded folds</th><th>Best Round</th><th>Actual Rounds</th>'
+        '<th>Comm. through best</th><th>Comm. through stop</th><th>Training Memory (client max)</th>'
         '<th>A<sub>G</sub></th><th>A<sub>P</sub></th><th>A<sub>U</sub></th><th>Ō (↑)</th>'
         '</tr>',
         '</thead>',
@@ -408,7 +458,7 @@ def build_html(results, method_order=METHOD_ORDER, title='CLIP benchmark'):
     for alg, model, name, grp, role in method_order:
         if grp != last_grp:
             rows.append(
-                f'<tr><td colspan="7"><strong>{GROUP_LABEL[grp]}</strong></td></tr>')
+                f'<tr><td colspan="13"><strong>{GROUP_LABEL[grp]}</strong></td></tr>')
             last_grp = grp
         folds = results.get((alg, model), {})
         if folds:
@@ -421,10 +471,16 @@ def build_html(results, method_order=METHOD_ORDER, title='CLIP benchmark'):
         rows.append(
             '<tr>'
             f'<td>{name}</td><td>{role}</td><td>{_params_cell(folds)}</td>'
+            f'<td>{len(folds)}</td><td>{cell_agg(_aggregate_field(folds, "best_round"), 2)}</td>'
+            f'<td>{cell_agg(_aggregate_field(folds, "stopped_round"), 2)}</td>'
+            f'<td>{_bytes_cell(folds, "best_cumulative_communication_bytes")}</td>'
+            f'<td>{_bytes_cell(folds, "stop_cumulative_communication_bytes")}</td>'
+            f'<td>{_bytes_cell(folds, "peak_memory_bytes")}</td>'
             f'<td>{filled[0]}</td><td>{filled[1]}</td><td>{filled[2]}</td><td>{filled[3]}</td>'
             '</tr>'
         )
-    rows += ['</tbody>', '</table>']
+    rows += ['</tbody>', '</table>', '<p>Best Round: visible-client validation X=(G_val+P_val)/2. '
+             'CSV-only folds are provisional; see progress.md. Comm. counts tensor payload bytes.</p>']
     return '\n'.join(rows) + '\n'
 
 

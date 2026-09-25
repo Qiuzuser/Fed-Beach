@@ -65,6 +65,10 @@ def _experiment_metadata(args):
     split_fingerprint = getattr(args, 'dataset_split_fingerprint', None)
     if split_fingerprint is not None:
         identity['dataset_split_fingerprint'] = split_fingerprint
+    if getattr(args, 'dataset', None) == 'fed_covidxr':
+        identity['covidxr_labels'] = getattr(args, 'client_label_names', None)
+        identity['covidxr_global_labels'] = getattr(args, 'global_label_names', None)
+        identity['covidxr_allow_qu_unidentified'] = getattr(args, 'covidxr_allow_qu_unidentified', False)
     if (getattr(args, 'dataset', None) == 'fed_isic2019'
             and getattr(args, 'label_names', None) is not None):
         identity['label_names'] = list(args.label_names)

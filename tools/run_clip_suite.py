@@ -22,6 +22,7 @@ DATASETS = {
     'isic': ('run_isic_benchmark.sh', 6, 'ISIC'),
     'camelyon17': ('run_camelyon17_benchmark.sh', 5, 'Camelyon17'),
     'gdr': ('run_gdr_benchmark.sh', 6, 'FedGDR'),
+    'covidxr': ('run_covidxr_benchmark.sh', 4, 'FL-COVID'),
 }
 if __package__ in (None, ''):
     sys.path.insert(0, str(ROOT))
@@ -182,6 +183,10 @@ def create_plan(args):
     launcher, folds, _ = DATASETS[getattr(args, 'dataset', 'isic')]
     env = dict(os.environ, CLIP_PYTHON=sys.executable, CLIP_PLAN_ONLY='1',
                CLIP_SAVE_DIR=str(args.save_dir), CLIP_DATA_ROOT=str(args.data_root), CLIP_SEED=str(args.seed))
+    if getattr(args, 'covidxr_split_dir', None):
+        env['CLIP_COVIDXR_SPLIT_DIR'] = str(args.covidxr_split_dir.resolve())
+    if getattr(args, 'covidxr_allow_qu_unidentified', False):
+        env['CLIP_COVIDXR_ALLOW_QU_UNIDENTIFIED'] = '1'
     output = subprocess.run(['bash', str(ROOT / launcher), args.gpus, 'all', 'all'],
                             cwd=ROOT, env=env, text=True, capture_output=True, check=True)
     tasks = [json.loads(line) for line in output.stdout.splitlines()]
@@ -348,6 +353,8 @@ def main():
     parser.add_argument('--save-dir', type=Path, required=True)
     parser.add_argument('--data-root', type=Path, required=True)
     parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--covidxr-split-dir', type=Path)
+    parser.add_argument('--covidxr-allow-qu-unidentified', action='store_true')
     parser.add_argument('--adopt', action='store_true',
                         help='Adopt verified live task PIDs after a supervisor-only restart')
     mode = parser.add_mutually_exclusive_group()

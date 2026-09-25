@@ -200,7 +200,9 @@ def write_run_config(args, algorithm, loaders, checkpoint, tracker):
             name: {'shape': list(p.shape), 'numel': p.numel(), 'requires_grad': p.requires_grad}
             for name, p in module.named_parameters()}
             for module in getattr(algorithm, 'client_mlps', [])],
-        'metric': 'BACC: mean recall over labels present in the evaluated dataset',
+        'metric': ('BACC: mean recall across every local class; manifest verifies complete class coverage'
+                   if args.dataset == 'fed_covidxr' else
+                   'BACC: mean recall over labels present in the evaluated dataset'),
         'selection': 'strict maximum validation X=(G_val+P_val)/2; tests never select a checkpoint',
         'test_evaluation': 'every evaluation round, after aggregation and broadcast',
         'environment': {'python': sys.version, 'platform': platform.platform(),

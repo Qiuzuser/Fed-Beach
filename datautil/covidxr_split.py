@@ -429,10 +429,10 @@ def clean_components(frame, edges):
     return result
 
 
-def _coverage_blockers(cleaned):
+def _coverage_blockers(cleaned, labels=LABELS):
     retained = cleaned[cleaned.exclusion_reason == '']
     failures = {}
-    for cid, names in enumerate(LABELS):
+    for cid, names in enumerate(labels):
         counts = retained[retained.client == cid].groupby('label').group_id.nunique()
         counts = counts.reindex(range(len(names)), fill_value=0)
         if (counts < 6).any():
@@ -441,17 +441,17 @@ def _coverage_blockers(cleaned):
     return failures
 
 
-def assign_groups(cleaned, seed=0, allow_partial=False):
+def assign_groups(cleaned, seed=0, allow_partial=False, labels=LABELS):
     """80/10/10 soft target; require >=2 independent groups/class in each split."""
     frame = cleaned[cleaned.exclusion_reason == ''].copy()
     frame['split'] = ''
-    failures = _coverage_blockers(cleaned)
+    failures = _coverage_blockers(cleaned, labels)
     if failures and not allow_partial:
         raise ValueError('; '.join(failures.values()))
     for cid, local in frame.groupby('client', sort=True):
         if cid in failures:
             continue  # Explicitly unassigned; never silently drop an empty class.
-        nclasses = len(LABELS[int(cid)])
+        nclasses = len(labels[int(cid)])
         groups = list(local.groupby('group_id', sort=True))
         counts = np.array([np.bincount(group.label.astype(int), minlength=nclasses) for _, group in groups])
         present = (counts > 0).astype(int)
@@ -503,11 +503,11 @@ def assign_groups(cleaned, seed=0, allow_partial=False):
             choices[i] = destination
         for (_, group), split in zip(groups, choices):
             frame.loc[group.index, 'split'] = SPLITS[int(split)]
-    validate_assignments(frame, allow_partial=allow_partial)
+    validate_assignments(frame, allow_partial=allow_partial, labels=labels)
     return frame
 
 
-def validate_assignments(frame, allow_partial=False):
+def validate_assignments(frame, allow_partial=False, labels=LABELS, require_coverage=True):
     if frame.empty or not frame.sample_id.is_unique or not frame.relative_path.is_unique:
         raise ValueError('Assignments must contain unique image paths/IDs')
     valid_splits = set(SPLITS) | ({''} if allow_partial else set())
@@ -521,24 +521,26 @@ def validate_assignments(frame, allow_partial=False):
     known = frame[frame.patient_key != '']
     if (known.groupby('patient_key').split.nunique() > 1).any() or (known.groupby('patient_key').source.nunique() > 1).any():
         raise ValueError('Patient leakage across sources or splits')
-    for cid, labels in enumerate(LABELS):
+    if not require_coverage:
+        return
+    for cid, names in enumerate(labels):
         if allow_partial and (frame.loc[frame.client == cid, 'split'] == '').all():
             continue
         if (frame.loc[frame.client == cid, 'split'] == '').any():
             raise ValueError('A client cannot be partially assigned')
         for split in SPLITS:
             local = frame[(frame.client == cid) & (frame.split == split)]
-            if set(local.label) != set(range(len(labels))):
+            if set(local.label) != set(range(len(names))):
                 raise ValueError(f'Missing class in {CLIENTS[cid]} {split}')
             if (local.groupby('label').group_id.nunique() < 2).any():
                 raise ValueError(f'Fewer than two independent groups/class in {CLIENTS[cid]} {split}')
 
 
-def _summary(frame):
+def _summary(frame, labels=LABELS):
     return {name: {split: dict(images=len(part), groups=int(part.group_id.nunique()),
                               known_patients=int(part.loc[part.patient_key != '', 'patient_key'].nunique()),
                               images_without_patient_id=int((part.patient_key == '').sum()),
-                              classes={LABELS[cid][int(k)]: int(v) for k, v in part.label.value_counts().sort_index().items()})
+                              classes={labels[cid][int(k)]: int(v) for k, v in part.label.value_counts().sort_index().items()})
                          for split in SPLITS for part in [frame[(frame.client == cid) & (frame.split == split)]]}
             for cid, name in enumerate(CLIENTS)}
 

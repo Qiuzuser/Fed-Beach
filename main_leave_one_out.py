@@ -40,7 +40,9 @@ def parse_args(argv=None):
     parser.add_argument('--camelyon_split_dir', type=str, default=None,
                         help='Audited CAMELYON17 split directory; default is the fixed patient_80_10_10_seed0_v1 manifest under the dataset')
     parser.add_argument('--covidxr_split_dir', type=str, default=None,
-                        help='Audited QU/GZ/UMontreal/RSNA manifest directory; unresolved patient identities block training')
+                        help='Audited QU/GZ/UMontreal/RSNA manifest directory')
+    parser.add_argument('--covidxr_allow_qu_unidentified', action='store_true',
+                        help='Acknowledge that shared5 QU image families cannot establish patient isolation')
     parser.add_argument('--save_path', type=str, default='./CLIP_v3/ISIC/')
 
     # Training hyperparameters
@@ -400,6 +402,14 @@ def _write_single_result(args, result_path, results):
             f'({deployed_percent:.6f}%)\n')
         result_file.write(f'Deployed total parameters: {deployed_total}\n')
         result_file.write(f'Full BiomedCLIP reference parameters: {reference_total}\n')
+        best_overall = (results.get('best_efficiency') or {}).get('overall', {})
+        if best_overall:
+            best_upload = int(best_overall['cumulative_upload_bytes'])
+            best_download = int(best_overall['cumulative_download_bytes'])
+            result_file.write(f'Cumulative upload through best: {_format_bytes(best_upload)}\n')
+            result_file.write(f'Cumulative download through best: {_format_bytes(best_download)}\n')
+            result_file.write(f'Cumulative communication through best: {_format_bytes(best_upload + best_download)}\n')
+            result_file.write(f'Training peak memory through best: {_format_bytes(best_overall.get("peak_cuda_bytes", 0))}\n')
         for client_idx in visible_clients:
             stats = clients.get(client_idx, clients.get(str(client_idx), {}))
             trainable = int(stats.get('trainable_params', 0))
@@ -654,7 +664,7 @@ def main():
     os.makedirs(args.save_path, exist_ok=True)
 
     print("\n" + "=" * 80)
-    print("Fed-ISIC2019 Leave-One-Out Evaluation")
+    print(f"{args.dataset} CLIP Leave-One-Out Evaluation")
     print("=" * 80)
     print(f"Algorithm: {args.alg}")
     print(f"Model: {args.model}")

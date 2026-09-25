@@ -11,7 +11,8 @@ usage() {
     echo "         fedclip fedmedclip clipadapter lastkblocks fedselect clipast"
     echo "TRIP: TRIP_EXPERTS=4, TRIP_N_CTX=4; use 8 and 32 for the official script budget."
     echo "Environment: CLIP_PYTHON, CLIP_DATA_ROOT, CLIP_SAVE_DIR, CLIP_SEED."
-    echo "Data: audited QU/GZ/UMontreal/RSNA manifest required; unresolved patient IDs block training."
+    echo "Data: CLIP_COVIDXR_SPLIT_DIR; CLIP_COVIDXR_ALLOW_QU_UNIDENTIFIED=1 acknowledges QU identity limits."
+    echo "CLIP_PLAN_ONLY=1 prints JSON commands without starting training."
     echo "One serial queue per GPU; different GPUs run different method/fold tasks."
     echo "Protocol: 200 rounds, 1 local epoch, batch 32, eval 5, patience 8, minimum 50 rounds."
 }
@@ -39,7 +40,7 @@ configure_method() {
     EXTRA=()
     case "$1" in
         fedavg) MODEL=biomedclip; LR=1e-4
-            EXTRA=(--checkpoint_every 10 --record_details) ;;
+            EXTRA=(--weight_decay 0.05 --checkpoint_every 10 --record_details) ;;
         promptfl)
             MODEL=biomedclip_prompt; LR=1e-3
             EXTRA=(--n_ctx 16 --weight_decay 5e-4 --prompt_warmup_lr 1e-5
@@ -122,20 +123,43 @@ for gpu in "${GPUS[@]}"; do
     SEEN_GPUS[$gpu]=1
 done
 command -v "$PYTHON" >/dev/null || { echo "Python executable not found: $PYTHON" >&2; exit 2; }
-LOG_DIR="${SAVE_PATH%/}/logs"
-mkdir -p "$LOG_DIR"
+build_command() {
+    local alg=$1 fold=$2
+    configure_method "$alg"
+    METHOD_PATH="${SAVE_PATH%/}/${alg}"
+    TASK_LOG="${METHOD_PATH}/logs/${alg}_unseen${fold}_seed${SEED}.log"
+    COMMAND=("$PYTHON" -u main_leave_one_out.py
+        --dataset "$DATASET" --root_dir "$ROOT_DIR" --save_path "$METHOD_PATH"
+        --seed "$SEED" --device cuda --alg "$alg" --model "$MODEL"
+        --unseen_client_id "$fold" --iters 200 --wk_iters 1 --batch 32
+        --eval_every 5 --patience 8 --min_train_rounds 50 --min_delta 0.001
+        --lr "$LR" "${EXTRA[@]}" --resume)
+    if [[ -n "${CLIP_COVIDXR_SPLIT_DIR:-}" ]]; then
+        COMMAND+=(--covidxr_split_dir "$CLIP_COVIDXR_SPLIT_DIR")
+    fi
+    if [[ "${CLIP_COVIDXR_ALLOW_QU_UNIDENTIFIED:-0}" == 1 ]]; then
+        COMMAND+=(--covidxr_allow_qu_unidentified)
+    fi
+}
+
+if [[ "${CLIP_PLAN_ONLY:-0}" == 1 ]]; then
+    for alg in "${METHODS[@]}"; do
+        for fold in "${FOLDS[@]}"; do
+            build_command "$alg" "$fold"
+            "$PYTHON" -c 'import json,sys; print(json.dumps(dict(method=sys.argv[1], fold=int(sys.argv[2]), log=sys.argv[3], command=sys.argv[4:])))' \
+                "$alg" "$fold" "$TASK_LOG" "${COMMAND[@]}"
+        done
+    done
+    exit 0
+fi
 
 run_one() {
     local gpu=$1 alg=$2 fold=$3
-    local log="${LOG_DIR}/${alg}_unseen${fold}_seed${SEED}.log"
-    configure_method "$alg"
+    build_command "$alg" "$fold"
+    local log=$TASK_LOG
+    mkdir -p "${log%/*}"
     echo "[GPU $gpu] START $alg unseen=$fold; log=$log"
-    if CUDA_VISIBLE_DEVICES="$gpu" "$PYTHON" -u main_leave_one_out.py \
-        --dataset "$DATASET" --root_dir "$ROOT_DIR" --save_path "$SAVE_PATH" \
-        --seed "$SEED" --device cuda --alg "$alg" --model "$MODEL" \
-        --unseen_client_id "$fold" --iters 200 --wk_iters 1 --batch 32 \
-        --eval_every 5 --patience 8 --min_train_rounds 50 --min_delta 0.001 \
-        --lr "$LR" "${EXTRA[@]}" --resume >> "$log" 2>&1; then
+    if CUDA_VISIBLE_DEVICES="$gpu" "${COMMAND[@]}" >> "$log" 2>&1; then
         echo "[GPU $gpu] DONE $alg unseen=$fold"
     else
         echo "[GPU $gpu] FAILED $alg unseen=$fold; see $log" >&2
@@ -167,7 +191,7 @@ for pid in "${PIDS[@]}"; do
     wait "$pid" || FAILED=1
 done
 if (( FAILED )); then
-    echo "Some experiments failed. Rerun the same command to resume; logs: $LOG_DIR" >&2
+    echo "Some experiments failed. Rerun the same command to resume; logs: $SAVE_PATH/METHOD/logs" >&2
     exit 1
 fi
 # Refresh only the currently selected benchmark methods.

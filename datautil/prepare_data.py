@@ -780,12 +780,26 @@ def _load_covidxr_assignments(args):
     from datautil.covidxr_split import load_split
 
     root = os.path.join(args.root_dir, 'FL-COVID-XR')
-    frame, manifest, path = load_split(root, getattr(args, 'covidxr_split_dir', None))
+    split_dir = getattr(args, 'covidxr_split_dir', None)
+    if split_dir is not None:
+        import json
+        from pathlib import Path
+        from datautil.covidxr_shared5 import load_shared5, PROTOCOL, RELEASED_PROTOCOL
+        protocol = json.loads((Path(split_dir) / 'manifest.json').read_text()).get('protocol')
+        if protocol in (PROTOCOL, RELEASED_PROTOCOL):
+            frame, manifest, path = load_shared5(
+                root, split_dir, getattr(args, 'covidxr_allow_qu_unidentified', False))
+        else:
+            frame, manifest, path = load_split(root, split_dir)
+    else:
+        frame, manifest, path = load_split(root)
+    client_labels = manifest.get('client_labels', COVIDXR_CLIENT_LABELS)
+    global_labels = manifest.get('global_labels', COVIDXR_GLOBAL_LABELS)
     args.n_clients = len(COVIDXR_CLIENT_NAMES)
-    args.num_classes = len(COVIDXR_GLOBAL_LABELS)
-    args.client_label_names = COVIDXR_CLIENT_LABELS
-    args.global_label_names = COVIDXR_GLOBAL_LABELS
-    args.label_names = COVIDXR_GLOBAL_LABELS
+    args.num_classes = len(global_labels)
+    args.client_label_names = client_labels
+    args.global_label_names = global_labels
+    args.label_names = global_labels
     args.dataset_split_protocol = manifest['protocol']
     args.dataset_split_seed = manifest['split_seed']
     args.dataset_split_fingerprint = manifest['assignments_sha256']
@@ -799,7 +813,8 @@ def _covidxr_dataset(root, frame, transform, global_labels=False):
     labels = ([
         COVIDXR_GLOBAL_LABELS.index(COVIDXR_CLIENT_LABELS[int(cid)][int(label)])
         for cid, label in zip(frame.client, frame.label)
-    ] if global_labels else frame.label.astype(int).tolist())
+    ] if global_labels and 'global_label' not in frame else
+              frame.global_label.astype(int).tolist() if global_labels else frame.label.astype(int).tolist())
     dataset = CovidXRDataset(
         [os.path.join(root, p) for p in frame.relative_path], labels, transform=transform)
     dataset.patient_ids = frame.patient_key.tolist()
