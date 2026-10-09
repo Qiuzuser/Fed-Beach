@@ -74,6 +74,10 @@ def parse_args(argv=None):
                    help='Save latest checkpoint every N rounds and at completion or early stopping; '
                         'best validation checkpoints are saved independently')
     # LoRA
+    p.add_argument('--fedsa_recipe', choices=('official', 'fedavg_lora'), default='official',
+                   help='FedSA: original SGD recipe, or match FedAvg+LoRA while retaining private B')
+    p.add_argument('--fedsa_update_precision', choices=('bf16', 'fp32'), default='bf16',
+                   help='FedSA only: FP32 master SGD updates and snapshots; model compute stays BF16')
     p.add_argument('--lora_r', type=int, default=None,
                    help='FedAvg+LoRA: 16; PEGO: 4 per group; other LoRA methods: 8')
     p.add_argument('--lora_alpha', type=float, default=None,
@@ -168,6 +172,16 @@ def parse_args(argv=None):
     p.add_argument('--max_new_tokens', type=int, default=32,
                    help='Max tokens to generate during evaluation')
     args = p.parse_args(argv)
+    matched_fedsa = args.alg == 'fedsalora_vlm' and args.fedsa_recipe == 'fedavg_lora'
+    if args.fedsa_recipe != 'official' and not matched_fedsa:
+        p.error('--fedsa_recipe applies only to fedsalora_vlm')
+    if matched_fedsa and args.fedsa_update_precision != 'bf16':
+        p.error('FedAvg+LoRA recipe comparison requires --fedsa_update_precision bf16')
+    if matched_fedsa:
+        for key, default in {'lr': 2e-4, 'lora_r': 16, 'lora_alpha': 1.,
+                             'lora_dropout': .25, 'weight_decay': .01}.items():
+            if getattr(args, key) is None:
+                setattr(args, key, default)
     if args.lr is None:
         args.lr = {'fedavg_vlm': 2e-5, 'fedsalora_vlm': 0.005,
                    'fedpego_vlm': 5e-4, 'promptfl_vlm': 1e-3, 'fedpgp_vlm': 1e-3,
@@ -215,7 +229,7 @@ def parse_args(argv=None):
         p.error('--checkpoint_every must be positive')
     if args.min_delta < 0 or args.patience < 0 or args.min_train_rounds < 0:
         p.error('early-stopping settings must be non-negative')
-    if args.alg in ('fedavg_vlm', 'fedavglora_vlm', 'fedpego_vlm', 'spider_vlm'):
+    if args.alg in ('fedavg_vlm', 'fedavglora_vlm', 'fedpego_vlm', 'spider_vlm') or matched_fedsa:
         if args.local_epochs != 1:
             p.error('FedAvg benchmark requires --local_epochs 1')
         if not (0 <= args.warmup_ratio < 1):
@@ -226,7 +240,7 @@ def parse_args(argv=None):
                 and np.isfinite(args.lr) and args.lr > 0
                 and np.isfinite(args.weight_decay) and args.weight_decay >= 0):
             p.error('FedAvg learning rate/epsilon must be positive and weight decay non-negative')
-    if is_fedlora:
+    if is_fedlora or matched_fedsa:
         if (args.lora_r < 1 or not np.isfinite(args.lora_alpha) or args.lora_alpha <= 0
                 or not 0 <= args.lora_dropout < 1
                 or not 0 <= args.lora_eta_min <= args.lr):
@@ -242,7 +256,7 @@ def parse_args(argv=None):
                 or not np.isfinite(args.weight_decay) or args.weight_decay < 0):
             p.error('Invalid FedSA-LoRA rank, alpha, dropout, learning rate or weight decay')
         if args.warmup_ratio != 0:
-            p.error('Official FedSA-LoRA LLM recipe has no warmup or scheduler')
+            p.error('FedSA-LoRA recipes do not use warmup')
     if is_pego:
         if (args.lora_r < 1 or args.pego_groups < 1 or args.pego_chunk_rows < 1
                 or not np.isfinite(args.pego_lambda) or args.pego_lambda < 0):

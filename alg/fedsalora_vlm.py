@@ -12,13 +12,29 @@ import numpy as np
 import torch
 from alg.base_vlm import FedVLMBase
 from util.train_vlm import train_vlm
+from util.fp32_sgd import FP32MasterSGD
+from alg.fedavglora_vlm import fedavglora_vlm, fedlora_config
 
 
 FEDSA_PROTOCOL = 'fedsalora_llava_seven_targets_sgd_arithmetic_b_v1'
+FEDSA_FP32_PROTOCOL = FEDSA_PROTOCOL + '_fp32_master_v1'
+FEDSA_MATCHED_PROTOCOL = 'fedsalora_llava_fedavg_lora_recipe_v1'
 
 
 def fedsa_config(args):
-    return {
+    if getattr(args, 'fedsa_recipe', 'official') == 'fedavg_lora':
+        recipe = fedlora_config(args)
+        recipe.update({
+            'implementation': FEDSA_MATCHED_PROTOCOL,
+            'adaptation': 'FedSA aggregation with the FedAvg+LoRA optimization/model recipe',
+            'comparison_recipe': 'fedavg_lora',
+            'fedsa_reference': 'FedSA-LoRA@5e616a06e806a8804e09820ddebfcbd2363f0a2f',
+            'aggregation': 'A and projector weighted by visible training QA counts',
+            'global_B': 'arithmetic mean of all visible client B, evaluation only',
+            'B_communication': 'one upload per client per evaluation event, never broadcast',
+        })
+        return recipe
+    recipe = {
         'implementation': FEDSA_PROTOCOL,
         'reference': 'FedSA-LoRA@5e616a06e806a8804e09820ddebfcbd2363f0a2f',
         'source_config': 'federatedscope/llm/yamls/fedsa-lora.yaml',
@@ -42,16 +58,64 @@ def fedsa_config(args):
         'B_communication': 'one upload per client per evaluation event, never broadcast',
         'train_sample_counts': list(getattr(args, 'train_sample_counts', [])),
     }
+    # Preserve the existing BF16 fingerprint, including absent legacy options.
+    if getattr(args, 'fedsa_update_precision', 'bf16') == 'fp32':
+        recipe.update({
+            'implementation': FEDSA_FP32_PROTOCOL,
+            'optimizer': 'SGD with persistent FP32 master parameters',
+            'parameter_update_dtype': 'float32',
+            'client_server_storage_dtype': 'float32',
+            'compute_and_gradient_dtype': 'bfloat16',
+        })
+    return recipe
 
 
 class fedsalora_vlm(FedVLMBase):
+    # Used only by delegated AdamW optimizer/scheduler checkpoint methods.
+    TRAINING_STATE_VERSION = FEDSA_MATCHED_PROTOCOL
+
     def __init__(self, args):
-        args.vlm_mode = 'fedsalora'
+        matched = getattr(args, 'fedsa_recipe', 'official') == 'fedavg_lora'
+        if matched and getattr(args, 'fedsa_update_precision', 'bf16') != 'bf16':
+            raise ValueError('FedAvg+LoRA recipe comparison requires the same BF16 updates')
+        # Reuse exactly the FedAvg model construction, including alpha/sqrt(r).
+        # The algorithm remains FedSA; B is still private after aggregation.
+        args.vlm_mode = 'fedavglora' if matched else 'fedsalora'
         self._sample_weights(args)
         if args.local_epochs != 1:
             raise ValueError('FedSA-LoRA benchmark requires one local epoch')
         super().__init__(args)
+        if matched:
+            self.client_scheduler_states = [None] * args.n_clients
+        if self.fp32_updates:
+            self.server_adapter = {k: v.float() for k, v in self.server_adapter.items()}
+            self.client_adapters = [
+                {k: v.float() for k, v in state.items()} for state in self.client_adapters]
         self._global_eval_ready = False
+
+    @property
+    def matched_recipe(self):
+        return getattr(self.args, 'fedsa_recipe', 'official') == 'fedavg_lora'
+
+    @property
+    def fp32_updates(self):
+        return getattr(self.args, 'fedsa_update_precision', 'bf16') == 'fp32'
+
+    @property
+    def training_protocol(self):
+        if self.matched_recipe:
+            return FEDSA_MATCHED_PROTOCOL
+        return FEDSA_FP32_PROTOCOL if self.fp32_updates else FEDSA_PROTOCOL
+
+    @staticmethod
+    def _snapshot_parameters(model, state):
+        """Resolve HF snapshot keys to the wrapper's trainable Parameters."""
+        params = {k: p for k, p in model.named_parameters() if p.requires_grad}
+        resolved = {k: params[k] if k in params else params['hf_model.' + k]
+                    for k in state}
+        if {id(p) for p in resolved.values()} != {id(p) for p in params.values()}:
+            raise ValueError('FedSA snapshot does not cover every trainable parameter')
+        return resolved
 
     @staticmethod
     def _sample_weights(args):
@@ -66,22 +130,45 @@ class fedsalora_vlm(FedVLMBase):
         return self._sample_weights(self.args)
 
     def _make_optimizer(self, params):
+        if self.matched_recipe:
+            return fedavglora_vlm._make_optimizer(self, params)
+        if self.fp32_updates:
+            return FP32MasterSGD(params, lr=self.args.lr,
+                                 weight_decay=self.args.weight_decay)
         return torch.optim.SGD(params, lr=self.args.lr, momentum=0.0,
                                weight_decay=self.args.weight_decay, nesterov=False)
 
     def _load_client_to_gpu(self, cid, gpu_id):
+        if self.matched_recipe:
+            return fedavglora_vlm._load_client_to_gpu(self, cid, gpu_id)
         model = self.gpu_models[gpu_id]
         model.load_trainable_state_dict(self.client_adapters[cid])
         # The official trainer rebuilds SGD at each local training routine.
         self.gpu_optimizers[gpu_id] = self._make_optimizer(
             [p for p in model.parameters() if p.requires_grad])
+        if self.fp32_updates:
+            self.gpu_optimizers[gpu_id].load_master_weights(
+                self._snapshot_parameters(model, self.client_adapters[cid]),
+                self.client_adapters[cid])
 
     def _save_client_from_gpu(self, cid, gpu_id):
-        self.client_adapters[cid] = self.gpu_models[gpu_id].trainable_state_dict()
+        if self.matched_recipe:
+            return fedavglora_vlm._save_client_from_gpu(self, cid, gpu_id)
+        if self.fp32_updates:
+            self.client_adapters[cid] = self.gpu_optimizers[gpu_id].master_weights(
+                self._snapshot_parameters(self.gpu_models[gpu_id], self.client_adapters[cid]))
+        else:
+            self.client_adapters[cid] = self.gpu_models[gpu_id].trainable_state_dict()
         self.client_opt_states[cid] = None  # SGD without momentum has no history.
         self.gpu_optimizers[gpu_id].zero_grad(set_to_none=True)
 
+    def _client_scheduler(self, cid, optimizer, steps_per_round, round_idx):
+        return fedavglora_vlm._client_scheduler(self, cid, optimizer, steps_per_round, round_idx)
+
     def client_train(self, cid, dataloader, round_idx, gpu_id=None, local_steps=None):
+        if self.matched_recipe:
+            self._global_eval_ready = False
+            return fedavglora_vlm.client_train(self, cid, dataloader, round_idx, gpu_id, local_steps)
         if local_steps is not None or len(dataloader) == 0:
             raise ValueError('FedSA-LoRA requires a nonempty complete local epoch')
         gpu_id = cid % self.n_gpus if gpu_id is None else gpu_id
@@ -168,6 +255,8 @@ class fedsalora_vlm(FedVLMBase):
         if state.keys() != self.server_adapter.keys():
             raise ValueError('FedSA-LoRA client/server parameter sets differ')
         for key, value in state.items():
+            if self.fp32_updates and value.dtype != torch.float32:
+                raise ValueError(f'FedSA FP32 master state must be float32: {key}')
             if value.shape != self.server_adapter[key].shape:
                 raise ValueError(f'FedSA-LoRA parameter shape mismatch: {key}')
 
@@ -184,6 +273,7 @@ class fedsalora_vlm(FedVLMBase):
             self._validate_state(state)
 
     def load_server_adapter(self, state):
+        self._validate_state(state)
         super().load_server_adapter(state)
         self._global_eval_ready = False
 
@@ -193,8 +283,12 @@ class fedsalora_vlm(FedVLMBase):
         self._global_eval_ready = False
 
     def training_state_dict(self):
+        if self.matched_recipe:
+            state = fedavglora_vlm.training_state_dict(self)
+            state['global_eval_ready'] = self._global_eval_ready
+            return state
         return {
-            'version': FEDSA_PROTOCOL,
+            'version': self.training_protocol,
             'global_eval_ready': self._global_eval_ready,
             'rng': {
                 'torch': torch.get_rng_state(),
@@ -204,7 +298,12 @@ class fedsalora_vlm(FedVLMBase):
         }
 
     def validate_training_state(self, state):
-        if (not state or state.get('version') != FEDSA_PROTOCOL
+        if self.matched_recipe:
+            fedavglora_vlm.validate_training_state(self, state)
+            if not isinstance(state.get('global_eval_ready'), bool):
+                raise ValueError('Missing FedSA global evaluation state')
+            return
+        if (not state or state.get('version') != self.training_protocol
                 or not isinstance(state.get('global_eval_ready'), bool)
                 or not {'torch', 'cuda', 'numpy', 'python'} <= state.get('rng', {}).keys()):
             raise ValueError('Missing/incompatible FedSA-LoRA training state')
@@ -215,6 +314,8 @@ class fedsalora_vlm(FedVLMBase):
         self.validate_training_state(state)
         self._validate_client_states()
         self._global_eval_ready = state['global_eval_ready']
+        if self.matched_recipe:
+            return fedavglora_vlm.load_training_state_dict(self, state)
         rng = state['rng']
         torch.set_rng_state(rng['torch'])
         if rng['cuda']:

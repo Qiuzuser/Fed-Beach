@@ -62,7 +62,39 @@ VLM_SAVE_DIR=./VLM_v3/fedsalora_llava_v1 \
 
 基础冻结权重仍由相同 `model_name` 加载。保存 RNG 不保证多 GPU 并发次序变化时逐位复现。已有 FedAvg+LoRA、FFA-LoRA 的默认优化配方不受本次 FedSA 修正影响。
 
+## 匹配 FedAvg+LoRA 参数的消融
+
+`--alg fedsalora_vlm --fedsa_recipe fedavg_lora` 保留 FedSA 共享 A/Projector、私有 B 及 G/U 算术平均 B 的机制，完整复用 FedAvg+LoRA 的本地训练配方：
+
+- BF16；r=16、alpha=1、dropout=0.25，缩放采用 **alpha/sqrt(r)=0.25**。
+- AdamW，lr=2e-4、weight_decay=0.01、beta=(0.9,0.999)、eps=1e-8。
+- CosineAnnealingLR，eta_min=1e-6；按每客户端累计更新步数，沿用200轮周期，不添加 warmup/梯度裁剪。
+- 每个客户端的 AdamW 和调度器状态跨轮、跨断点保留；训练参数、数据划分及训练批次大小与基准一致。
+
+这改变了秩和缩放，必须从预训练模型重新初始化，不续接 r8 SGD 断点，也不使用已经微调的 FedAvg 权重。新的配置和恢复协议有独立指纹；默认 `official` 与已有 SGD/FP32 对照保持兼容。匹配配方只接受 BF16 更新，避免同时叠加精度因素。该结果属于本项目 FedSA 配置消融，不能写成原论文默认配置或单一超参数的因果证据。
+
+自动准备及排队工具：
+
+```bash
+python tools/run_fedsa_matched.py --mode prepare \
+  --root VLM_new/fedsalora_fedavg_recipe_comparison \
+  --baseline VLM_new/fedavglora_vlm \
+  --wait-for VLM_new/fedsalora_precision_comparison
+python tools/run_fedsa_matched.py --mode run \
+  --root VLM_new/fedsalora_fedavg_recipe_comparison
+```
+
+启动器冻结已完成基准的参数和指标、当前源码；等前一个精度实验退出且空闲显存达到40 GiB后启动，默认最多200轮及同一早停规则。每5轮评估/保存最佳、每10轮及结束保存恢复断点、每轮记录loss。`comparison.csv/json` 汇总各自验证集最优点的 G/P/U/O 和效率，`validation_by_round.csv` 比较相同轮次验证指标；新实验未结束时明确标为 running。新参数数目与基准一致，为62.92M（0.83%），其中 B 为私有参数，通信计数仍按 FedSA 规则。
+
 ## 验证范围
+
+### 可选的 FP32 参数更新对照
+
+`--fedsa_update_precision fp32` 使用持久 FP32 主权重执行同一 SGD 更新，再同步到 BF16 计算副本。前向、反向和梯度仍为 BF16；LoRA A/B 与 Projector 的客户端快照、服务器快照和检查点使用 FP32。共享 A/Projector 的加权规则和评估用 B 的算术平均规则不变。实际通信按 FP32 张量大小计费。默认 `bf16` 保持旧配方及检查点指纹；两种精度的正常恢复互不兼容。
+
+`tools/compare_fedsa_precision.py` 提供独立的断点续训对照：先 `--mode prepare --root <新目录> --source <原始_last.pth> --config <原始_config.json>` 冻结源断点和代码，再用同一环境执行 `--mode run --root <新目录>`。先通过真实批次梯度更新校验，再依次运行 FP32/BF16 两组。各续训 5 个完整通信轮，恢复同一源随机状态，记录逐轮数据顺序及 RNG 校验和，在固定终点评估完整验证集和 G/P/U。FP32 源状态转换在此工具中显式完成，不放宽正式恢复校验。
+
+产物包含独立配置、权重、loss 曲线、EM-ACC、增量通信/显存指标和最终差值汇总。这只能回答当前断点附近的精度敏感性，不能替代从初始化开始的完整 FP32 训练结果；准确率提高与否需要等待实际评估。
 
 CPU 回归覆盖七类注入与冻结、不同训练样本数下 A/Projector 加权与 B 算术平均、私有 B 保留、评估上传计数及快照刷新、SGD 与独立参考训练逐张量一致、断点恢复后的下一轮参数和通信量一致、旧 checkpoint 拒绝。
 
