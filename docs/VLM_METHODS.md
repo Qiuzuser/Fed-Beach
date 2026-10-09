@@ -41,4 +41,4 @@ bash run_vlm_benchmark.sh 0 spider_vlm
 
 当前13种方法的参数名、state_dict结构和checkpoint默认配置指纹保持兼容。旧方法专属字段只在指纹计算中补回历史默认值，避免仅清理无效CLI参数就导致现有运行无法续训。如果曾手动修改这些与当前方法无关的旧参数，原checkpoint仍会按配置不一致拒绝恢复，不会绕过校验。
 
-`VLM/`、`VLM_1/`、`VLM_v1/`、`VLM_v3/`中的原始产物以及所有数据、checkpoint均保留；历史结果不会自动成为当前算法的结果。CLIP方法不在此次VLM方法清理范围内。
+`VLM/` 等历史目录的结果表、loss曲线以及所有数据、checkpoint均保留；历史结果不会自动成为当前算法的结果。2026-10-09 清理了旧 `VLM/logs/` 中的 Slurm 原始日志及当前实验的失效运行文件，详见[实验文件说明](VLM_ARTIFACTS.md)。CLIP方法不在此次VLM方法清理范围内。

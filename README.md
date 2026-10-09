@@ -40,6 +40,8 @@ The VLM benchmark also retains **13 methods**: FedAvg full fine-tuning
 
 CLI names, reproduction notes and cleanup compatibility are in
 [the VLM method roster](docs/VLM_METHODS.md).
+Current H20 runs and FedSA comparisons use `VLM_new/`; see
+[VLM experiment artifacts](docs/VLM_ARTIFACTS.md) for result locations and retention rules.
 
 ## Quick Start
 
