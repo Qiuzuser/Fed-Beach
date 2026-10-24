@@ -1,0 +1,65 @@
+{
+  "method": "zero_train_sam",
+  "backbone": "sam",
+  "dataset": "Nuclei_1024",
+  "seed": 0,
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "run_manifest": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/queue_plan.json",
+  "code_snapshot": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/code",
+  "queue_status": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/queue_status.json",
+  "tasks": [
+    {
+      "method": "zero_train_sam",
+      "fold": "all",
+      "backbone": "sam",
+      "log": "/public/xingyuezhao/research/icml/综述code/result/SAM-B/zero_train_sam/logs/zero_train_sam.log",
+      "command": [
+        "/public/xingyuezhao/miniconda3/bin/python",
+        "-u",
+        "tools/sam/evaluate_zero_train.py",
+        "--backbone",
+        "sam",
+        "--sam_checkpoint",
+        "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--save_path",
+        "/public/xingyuezhao/research/icml/综述code/result/SAM-B/zero_train_sam",
+        "--seed",
+        "0",
+        "--eval_batch",
+        "1",
+        "--split_dir",
+        "/public/xingyuezhao/research/icml/综述code/dataset/SAM-Nuclei/splits/mixed_group_70_10_20_seed0_v2"
+      ],
+      "task_id": "sam/zero_train_sam/all",
+      "kind": "zero_train",
+      "cwd": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/code",
+      "seed": 0,
+      "initial_mode": "fresh",
+      "resume_round": 0,
+      "result": "/public/xingyuezhao/research/icml/综述code/result/SAM-B/zero_train_sam/zero_train_summary.json",
+      "last": "/public/xingyuezhao/research/icml/综述code/result/SAM-B/zero_train_sam/zero_train_sam_unseenall_seed0_last.pth",
+      "prefix": "/public/xingyuezhao/research/icml/综述code/result/SAM-B/zero_train_sam/zero_train_sam_unseenall_seed0",
+      "environment": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "gpu_min_free_mib": 8192,
+      "storage_budget_bytes": 1073741824,
+      "baseline_identity_sha256": "55618c29b3aba7f4276da6575c5ea7ac1609335fde4ac8e22d188c7cdee5e193"
+    }
+  ],
+  "protocol_note": "Existing VPT snapshot continues exact saved state; all other methods use the audited current code. Baseline performs no training."
+}

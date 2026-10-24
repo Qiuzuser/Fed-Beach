@@ -1,0 +1,66 @@
+{
+  "verified_at": "2026-10-25T00:28:23.218711+08:00",
+  "submitted": true,
+  "status": "waiting_resources",
+  "counts": {
+    "pending": 142
+  },
+  "controller_pid": 3241135,
+  "supervisor_pid": 3241132,
+  "tasks": 142,
+  "fold_experiments": 154,
+  "existing_lora_queue_status": "waiting_resources",
+  "existing_lora_counts": {
+    "pending": 41,
+    "completed": 1
+  },
+  "existing_vpt_resume_round": 40,
+  "new_training_started": false,
+  "results": [
+    "result/SAM-B/<method>/",
+    "result/MedSAM/<method>/"
+  ],
+  "preflight_tasks_passed": 142,
+  "baseline_and_launcher_tests_passed": 5,
+  "queue_tests_passed": 3,
+  "native_baseline_forward_checks_passed": 2,
+  "run_dir": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining",
+  "snapshot_sha256": "a92205f5e71312ffb9e5a1a8aa62e9c0afb2511087d70a0cbcbf9cff7dd97673",
+  "gpu_observations_at_submission": {
+    "1": {
+      "free_mib": 6538,
+      "utilization_percent": 90,
+      "ready": false
+    },
+    "3": {
+      "free_mib": 6538,
+      "utilization_percent": 95,
+      "ready": false
+    },
+    "4": {
+      "free_mib": 6536,
+      "utilization_percent": 94,
+      "ready": false
+    },
+    "5": {
+      "free_mib": 6538,
+      "utilization_percent": 88,
+      "ready": false
+    },
+    "6": {
+      "free_mib": 6538,
+      "utilization_percent": 87,
+      "ready": false
+    },
+    "7": {
+      "free_mib": 6538,
+      "utilization_percent": 88,
+      "ready": false
+    }
+  },
+  "disk_observation_at_submission": {
+    "free_bytes": 380516425728,
+    "reserve_bytes": 68719476736,
+    "active_write_budget_bytes": 0
+  }
+}

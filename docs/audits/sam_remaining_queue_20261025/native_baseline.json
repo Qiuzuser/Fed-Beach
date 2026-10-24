@@ -1,0 +1,26 @@
+[
+  {
+    "backbone": "sam",
+    "shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "trainable_parameters": 0,
+    "finite": true,
+    "device": "cpu"
+  },
+  {
+    "backbone": "medsam",
+    "shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "trainable_parameters": 0,
+    "finite": true,
+    "device": "cpu"
+  }
+]

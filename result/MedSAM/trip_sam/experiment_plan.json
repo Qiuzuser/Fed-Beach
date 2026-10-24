@@ -12,10 +12,9 @@
     5,
     6
   ],
-  "selection_metric": "G_val",
-  "run_manifest": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/_run/20261023_014448_lora_prompt/launch_manifest.json",
-  "code_snapshot": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/_run/20261023_014448_lora_prompt/code",
-  "queue_status": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/_run/20261023_014448_lora_prompt/queue_status.json",
+  "run_manifest": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/queue_plan.json",
+  "code_snapshot": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/code",
+  "queue_status": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/queue_status.json",
   "tasks": [
     {
       "method": "trip_sam",
@@ -93,10 +92,91 @@
         "medsam"
       ],
       "task_id": "medsam/trip_sam/fold0",
-      "queue_index": 7,
-      "selection_metric": "G_val",
+      "kind": "training",
+      "cwd": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/code",
+      "seed": 0,
+      "initial_mode": "fresh",
+      "resume_round": 0,
       "result": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen0_seed0_result.json",
-      "status": "queued"
+      "last": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen0_seed0_last.pth",
+      "prefix": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen0_seed0",
+      "environment": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "gpu_min_free_mib": 57344,
+      "storage_budget_bytes": 2147483648,
+      "expected_model": {
+        "backbone": "medsam",
+        "architecture": "vit_b",
+        "checkpoint": "/public/xingyuezhao/research/icml/综述code/checkpoints/medsam_vit_b.pth",
+        "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+        "input_normalization": "medsam",
+        "external_prompts": "none",
+        "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+      },
+      "expected_training_protocol": {
+        "recipe": "sam_unified_v1",
+        "objective": "U",
+        "selection_policy": "objective",
+        "selection_metric": "G_val",
+        "X_definition": "G_val",
+        "base_loss": "bce_with_logits",
+        "pos_weight": 2.0,
+        "loss_reduction": "mean",
+        "optimizer": {
+          "name": "Adam",
+          "lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "schedule": "none",
+          "warmup": false,
+          "gradient_clipping": false,
+          "state_aggregation": false
+        },
+        "lora_initialization": null,
+        "communication": {
+          "version": "sam_distributed_evaluation_comm_v2",
+          "parameter_dtype": "float32",
+          "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+          "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+          "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+          "ga": "two_float64_validation_scores_per_client_per_round",
+          "excludes": [
+            "initial_backbone_deployment",
+            "ordinary_reporting_metrics",
+            "checkpoint_IO"
+          ]
+        },
+        "prompt": {
+          "version": "sam_prompt_unified_v1",
+          "encoder_positions": 12,
+          "encoder_dim": 768,
+          "decoder_positions": 1,
+          "decoder_dim": 256,
+          "effective_tokens": 8,
+          "initialization": "Normal(0,0.02); paired VPT/sigma; independent private factors and experts",
+          "head": "shared",
+          "dropout": 0.0,
+          "experts": 4,
+          "tokens_per_expert": 8,
+          "cluster_iters": 100,
+          "eta": 0.0001,
+          "tol": 0.0001,
+          "temperature": 1.0,
+          "teacher": "matching frozen backbone; no learned prompts",
+          "debias": "unweighted Bernoulli KL(teacher||student); soft BCE gradient equivalent"
+        }
+      },
+      "experiment_fingerprint": "5ac1bb0db1ed83f6"
     },
     {
       "method": "trip_sam",
@@ -174,10 +254,91 @@
         "medsam"
       ],
       "task_id": "medsam/trip_sam/fold1",
-      "queue_index": 16,
-      "selection_metric": "G_val",
+      "kind": "training",
+      "cwd": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/code",
+      "seed": 0,
+      "initial_mode": "fresh",
+      "resume_round": 0,
       "result": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen1_seed0_result.json",
-      "status": "queued"
+      "last": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen1_seed0_last.pth",
+      "prefix": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen1_seed0",
+      "environment": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "gpu_min_free_mib": 57344,
+      "storage_budget_bytes": 2147483648,
+      "expected_model": {
+        "backbone": "medsam",
+        "architecture": "vit_b",
+        "checkpoint": "/public/xingyuezhao/research/icml/综述code/checkpoints/medsam_vit_b.pth",
+        "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+        "input_normalization": "medsam",
+        "external_prompts": "none",
+        "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+      },
+      "expected_training_protocol": {
+        "recipe": "sam_unified_v1",
+        "objective": "U",
+        "selection_policy": "objective",
+        "selection_metric": "G_val",
+        "X_definition": "G_val",
+        "base_loss": "bce_with_logits",
+        "pos_weight": 2.0,
+        "loss_reduction": "mean",
+        "optimizer": {
+          "name": "Adam",
+          "lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "schedule": "none",
+          "warmup": false,
+          "gradient_clipping": false,
+          "state_aggregation": false
+        },
+        "lora_initialization": null,
+        "communication": {
+          "version": "sam_distributed_evaluation_comm_v2",
+          "parameter_dtype": "float32",
+          "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+          "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+          "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+          "ga": "two_float64_validation_scores_per_client_per_round",
+          "excludes": [
+            "initial_backbone_deployment",
+            "ordinary_reporting_metrics",
+            "checkpoint_IO"
+          ]
+        },
+        "prompt": {
+          "version": "sam_prompt_unified_v1",
+          "encoder_positions": 12,
+          "encoder_dim": 768,
+          "decoder_positions": 1,
+          "decoder_dim": 256,
+          "effective_tokens": 8,
+          "initialization": "Normal(0,0.02); paired VPT/sigma; independent private factors and experts",
+          "head": "shared",
+          "dropout": 0.0,
+          "experts": 4,
+          "tokens_per_expert": 8,
+          "cluster_iters": 100,
+          "eta": 0.0001,
+          "tol": 0.0001,
+          "temperature": 1.0,
+          "teacher": "matching frozen backbone; no learned prompts",
+          "debias": "unweighted Bernoulli KL(teacher||student); soft BCE gradient equivalent"
+        }
+      },
+      "experiment_fingerprint": "df815925c9a1fac9"
     },
     {
       "method": "trip_sam",
@@ -255,10 +416,91 @@
         "medsam"
       ],
       "task_id": "medsam/trip_sam/fold2",
-      "queue_index": 25,
-      "selection_metric": "G_val",
+      "kind": "training",
+      "cwd": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/code",
+      "seed": 0,
+      "initial_mode": "fresh",
+      "resume_round": 0,
       "result": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen2_seed0_result.json",
-      "status": "queued"
+      "last": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen2_seed0_last.pth",
+      "prefix": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen2_seed0",
+      "environment": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "gpu_min_free_mib": 57344,
+      "storage_budget_bytes": 2147483648,
+      "expected_model": {
+        "backbone": "medsam",
+        "architecture": "vit_b",
+        "checkpoint": "/public/xingyuezhao/research/icml/综述code/checkpoints/medsam_vit_b.pth",
+        "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+        "input_normalization": "medsam",
+        "external_prompts": "none",
+        "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+      },
+      "expected_training_protocol": {
+        "recipe": "sam_unified_v1",
+        "objective": "U",
+        "selection_policy": "objective",
+        "selection_metric": "G_val",
+        "X_definition": "G_val",
+        "base_loss": "bce_with_logits",
+        "pos_weight": 2.0,
+        "loss_reduction": "mean",
+        "optimizer": {
+          "name": "Adam",
+          "lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "schedule": "none",
+          "warmup": false,
+          "gradient_clipping": false,
+          "state_aggregation": false
+        },
+        "lora_initialization": null,
+        "communication": {
+          "version": "sam_distributed_evaluation_comm_v2",
+          "parameter_dtype": "float32",
+          "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+          "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+          "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+          "ga": "two_float64_validation_scores_per_client_per_round",
+          "excludes": [
+            "initial_backbone_deployment",
+            "ordinary_reporting_metrics",
+            "checkpoint_IO"
+          ]
+        },
+        "prompt": {
+          "version": "sam_prompt_unified_v1",
+          "encoder_positions": 12,
+          "encoder_dim": 768,
+          "decoder_positions": 1,
+          "decoder_dim": 256,
+          "effective_tokens": 8,
+          "initialization": "Normal(0,0.02); paired VPT/sigma; independent private factors and experts",
+          "head": "shared",
+          "dropout": 0.0,
+          "experts": 4,
+          "tokens_per_expert": 8,
+          "cluster_iters": 100,
+          "eta": 0.0001,
+          "tol": 0.0001,
+          "temperature": 1.0,
+          "teacher": "matching frozen backbone; no learned prompts",
+          "debias": "unweighted Bernoulli KL(teacher||student); soft BCE gradient equivalent"
+        }
+      },
+      "experiment_fingerprint": "7f1b455cdcd4aaba"
     },
     {
       "method": "trip_sam",
@@ -336,10 +578,91 @@
         "medsam"
       ],
       "task_id": "medsam/trip_sam/fold3",
-      "queue_index": 34,
-      "selection_metric": "G_val",
+      "kind": "training",
+      "cwd": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/code",
+      "seed": 0,
+      "initial_mode": "fresh",
+      "resume_round": 0,
       "result": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen3_seed0_result.json",
-      "status": "queued"
+      "last": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen3_seed0_last.pth",
+      "prefix": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen3_seed0",
+      "environment": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "gpu_min_free_mib": 57344,
+      "storage_budget_bytes": 2147483648,
+      "expected_model": {
+        "backbone": "medsam",
+        "architecture": "vit_b",
+        "checkpoint": "/public/xingyuezhao/research/icml/综述code/checkpoints/medsam_vit_b.pth",
+        "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+        "input_normalization": "medsam",
+        "external_prompts": "none",
+        "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+      },
+      "expected_training_protocol": {
+        "recipe": "sam_unified_v1",
+        "objective": "U",
+        "selection_policy": "objective",
+        "selection_metric": "G_val",
+        "X_definition": "G_val",
+        "base_loss": "bce_with_logits",
+        "pos_weight": 2.0,
+        "loss_reduction": "mean",
+        "optimizer": {
+          "name": "Adam",
+          "lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "schedule": "none",
+          "warmup": false,
+          "gradient_clipping": false,
+          "state_aggregation": false
+        },
+        "lora_initialization": null,
+        "communication": {
+          "version": "sam_distributed_evaluation_comm_v2",
+          "parameter_dtype": "float32",
+          "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+          "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+          "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+          "ga": "two_float64_validation_scores_per_client_per_round",
+          "excludes": [
+            "initial_backbone_deployment",
+            "ordinary_reporting_metrics",
+            "checkpoint_IO"
+          ]
+        },
+        "prompt": {
+          "version": "sam_prompt_unified_v1",
+          "encoder_positions": 12,
+          "encoder_dim": 768,
+          "decoder_positions": 1,
+          "decoder_dim": 256,
+          "effective_tokens": 8,
+          "initialization": "Normal(0,0.02); paired VPT/sigma; independent private factors and experts",
+          "head": "shared",
+          "dropout": 0.0,
+          "experts": 4,
+          "tokens_per_expert": 8,
+          "cluster_iters": 100,
+          "eta": 0.0001,
+          "tol": 0.0001,
+          "temperature": 1.0,
+          "teacher": "matching frozen backbone; no learned prompts",
+          "debias": "unweighted Bernoulli KL(teacher||student); soft BCE gradient equivalent"
+        }
+      },
+      "experiment_fingerprint": "cdef4bad87716493"
     },
     {
       "method": "trip_sam",
@@ -417,10 +740,91 @@
         "medsam"
       ],
       "task_id": "medsam/trip_sam/fold4",
-      "queue_index": 43,
-      "selection_metric": "G_val",
+      "kind": "training",
+      "cwd": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/code",
+      "seed": 0,
+      "initial_mode": "fresh",
+      "resume_round": 0,
       "result": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen4_seed0_result.json",
-      "status": "queued"
+      "last": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen4_seed0_last.pth",
+      "prefix": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen4_seed0",
+      "environment": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "gpu_min_free_mib": 57344,
+      "storage_budget_bytes": 2147483648,
+      "expected_model": {
+        "backbone": "medsam",
+        "architecture": "vit_b",
+        "checkpoint": "/public/xingyuezhao/research/icml/综述code/checkpoints/medsam_vit_b.pth",
+        "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+        "input_normalization": "medsam",
+        "external_prompts": "none",
+        "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+      },
+      "expected_training_protocol": {
+        "recipe": "sam_unified_v1",
+        "objective": "U",
+        "selection_policy": "objective",
+        "selection_metric": "G_val",
+        "X_definition": "G_val",
+        "base_loss": "bce_with_logits",
+        "pos_weight": 2.0,
+        "loss_reduction": "mean",
+        "optimizer": {
+          "name": "Adam",
+          "lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "schedule": "none",
+          "warmup": false,
+          "gradient_clipping": false,
+          "state_aggregation": false
+        },
+        "lora_initialization": null,
+        "communication": {
+          "version": "sam_distributed_evaluation_comm_v2",
+          "parameter_dtype": "float32",
+          "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+          "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+          "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+          "ga": "two_float64_validation_scores_per_client_per_round",
+          "excludes": [
+            "initial_backbone_deployment",
+            "ordinary_reporting_metrics",
+            "checkpoint_IO"
+          ]
+        },
+        "prompt": {
+          "version": "sam_prompt_unified_v1",
+          "encoder_positions": 12,
+          "encoder_dim": 768,
+          "decoder_positions": 1,
+          "decoder_dim": 256,
+          "effective_tokens": 8,
+          "initialization": "Normal(0,0.02); paired VPT/sigma; independent private factors and experts",
+          "head": "shared",
+          "dropout": 0.0,
+          "experts": 4,
+          "tokens_per_expert": 8,
+          "cluster_iters": 100,
+          "eta": 0.0001,
+          "tol": 0.0001,
+          "temperature": 1.0,
+          "teacher": "matching frozen backbone; no learned prompts",
+          "debias": "unweighted Bernoulli KL(teacher||student); soft BCE gradient equivalent"
+        }
+      },
+      "experiment_fingerprint": "8bc0c5a5d3dbb470"
     },
     {
       "method": "trip_sam",
@@ -498,10 +902,91 @@
         "medsam"
       ],
       "task_id": "medsam/trip_sam/fold5",
-      "queue_index": 52,
-      "selection_metric": "G_val",
+      "kind": "training",
+      "cwd": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/code",
+      "seed": 0,
+      "initial_mode": "fresh",
+      "resume_round": 0,
       "result": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen5_seed0_result.json",
-      "status": "queued"
+      "last": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen5_seed0_last.pth",
+      "prefix": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen5_seed0",
+      "environment": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "gpu_min_free_mib": 57344,
+      "storage_budget_bytes": 2147483648,
+      "expected_model": {
+        "backbone": "medsam",
+        "architecture": "vit_b",
+        "checkpoint": "/public/xingyuezhao/research/icml/综述code/checkpoints/medsam_vit_b.pth",
+        "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+        "input_normalization": "medsam",
+        "external_prompts": "none",
+        "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+      },
+      "expected_training_protocol": {
+        "recipe": "sam_unified_v1",
+        "objective": "U",
+        "selection_policy": "objective",
+        "selection_metric": "G_val",
+        "X_definition": "G_val",
+        "base_loss": "bce_with_logits",
+        "pos_weight": 2.0,
+        "loss_reduction": "mean",
+        "optimizer": {
+          "name": "Adam",
+          "lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "schedule": "none",
+          "warmup": false,
+          "gradient_clipping": false,
+          "state_aggregation": false
+        },
+        "lora_initialization": null,
+        "communication": {
+          "version": "sam_distributed_evaluation_comm_v2",
+          "parameter_dtype": "float32",
+          "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+          "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+          "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+          "ga": "two_float64_validation_scores_per_client_per_round",
+          "excludes": [
+            "initial_backbone_deployment",
+            "ordinary_reporting_metrics",
+            "checkpoint_IO"
+          ]
+        },
+        "prompt": {
+          "version": "sam_prompt_unified_v1",
+          "encoder_positions": 12,
+          "encoder_dim": 768,
+          "decoder_positions": 1,
+          "decoder_dim": 256,
+          "effective_tokens": 8,
+          "initialization": "Normal(0,0.02); paired VPT/sigma; independent private factors and experts",
+          "head": "shared",
+          "dropout": 0.0,
+          "experts": 4,
+          "tokens_per_expert": 8,
+          "cluster_iters": 100,
+          "eta": 0.0001,
+          "tol": 0.0001,
+          "temperature": 1.0,
+          "teacher": "matching frozen backbone; no learned prompts",
+          "debias": "unweighted Bernoulli KL(teacher||student); soft BCE gradient equivalent"
+        }
+      },
+      "experiment_fingerprint": "20237ab8a486b258"
     },
     {
       "method": "trip_sam",
@@ -579,10 +1064,92 @@
         "medsam"
       ],
       "task_id": "medsam/trip_sam/fold6",
-      "queue_index": 61,
-      "selection_metric": "G_val",
+      "kind": "training",
+      "cwd": "/public/xingyuezhao/research/icml/综述code/result/_run/20261025_002038_sam_remaining/code",
+      "seed": 0,
+      "initial_mode": "fresh",
+      "resume_round": 0,
       "result": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen6_seed0_result.json",
-      "status": "queued"
+      "last": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen6_seed0_last.pth",
+      "prefix": "/public/xingyuezhao/research/icml/综述code/result/MedSAM/trip_sam/trip_sam_unseen6_seed0",
+      "environment": {
+        "OMP_NUM_THREADS": "2",
+        "MKL_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "gpu_min_free_mib": 57344,
+      "storage_budget_bytes": 2147483648,
+      "expected_model": {
+        "backbone": "medsam",
+        "architecture": "vit_b",
+        "checkpoint": "/public/xingyuezhao/research/icml/综述code/checkpoints/medsam_vit_b.pth",
+        "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+        "input_normalization": "medsam",
+        "external_prompts": "none",
+        "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+      },
+      "expected_training_protocol": {
+        "recipe": "sam_unified_v1",
+        "objective": "U",
+        "selection_policy": "objective",
+        "selection_metric": "G_val",
+        "X_definition": "G_val",
+        "base_loss": "bce_with_logits",
+        "pos_weight": 2.0,
+        "loss_reduction": "mean",
+        "optimizer": {
+          "name": "Adam",
+          "lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "schedule": "none",
+          "warmup": false,
+          "gradient_clipping": false,
+          "state_aggregation": false
+        },
+        "lora_initialization": null,
+        "communication": {
+          "version": "sam_distributed_evaluation_comm_v2",
+          "parameter_dtype": "float32",
+          "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+          "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+          "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+          "ga": "two_float64_validation_scores_per_client_per_round",
+          "excludes": [
+            "initial_backbone_deployment",
+            "ordinary_reporting_metrics",
+            "checkpoint_IO"
+          ]
+        },
+        "prompt": {
+          "version": "sam_prompt_unified_v1",
+          "encoder_positions": 12,
+          "encoder_dim": 768,
+          "decoder_positions": 1,
+          "decoder_dim": 256,
+          "effective_tokens": 8,
+          "initialization": "Normal(0,0.02); paired VPT/sigma; independent private factors and experts",
+          "head": "shared",
+          "dropout": 0.0,
+          "experts": 4,
+          "tokens_per_expert": 8,
+          "cluster_iters": 100,
+          "eta": 0.0001,
+          "tol": 0.0001,
+          "temperature": 1.0,
+          "teacher": "matching frozen backbone; no learned prompts",
+          "debias": "unweighted Bernoulli KL(teacher||student); soft BCE gradient equivalent"
+        }
+      },
+      "experiment_fingerprint": "cad1098e3a885173"
     }
-  ]
+  ],
+  "protocol_note": "Existing VPT snapshot continues exact saved state; all other methods use the audited current code. Baseline performs no training."
 }

@@ -1,26 +1,42 @@
 # SAM-B 正式实验
 
-Nuclei_1024 七域留一，seed=0；仅原版 SAM ViT-B，三个 LoRA 方法各七折，共21个任务。
-结果分别位于 `fedavglora_sam/`、`fedsalora_sam/`、`fedpego_sam/`。
+当前采用Nuclei_1024七域固定清单，seed=0；每方法报告七折G/P/U/O。
+本次2026-10-25提交零训练基线、全参数FedAvg及Prompt/Adapter/Selective各3种方法，共77个折实验。
+三种LoRA继续由原LoRA队列处理，没有重复提交。
 
-统一配置：独立Q/V，rank预算16，FP32关闭AMP/TF32，batch4，Adam lr=1e-4，
-客户端状态跨轮保留；最多200轮，每轮验证，最少50轮，patience40。
-FedAvg+LoRA、PEGO按G_val选模，FedSA按P_val选模；同轮记录G/P/U/O。
+| 方法目录 | 方法 | 选模指标 | 折数 |
+|---|---|---|---:|
+| zero_train_sam | 零训练原生单掩码基线 | 无选模 | 7 |
+| fedavg_sam | FedAvg 全参数微调 | G_val | 7 |
+| fedvpt_sam | FedAvg+VPT | G_val | 7 |
+| fedpgp_sam | FedPGP | P_val | 7 |
+| trip_sam | TRIP | G_val | 7 |
+| fedavgadapter_sam | FedAvg–AdapterSAM | G_val | 7 |
+| ditto_sam | Ditto–AdapterSAM | P_val | 7 |
+| feddgga_sam | FedDG-GA–AdapterSAM | G_val | 7 |
+| fedavglateft_sam | FedAvg+Late FT | G_val | 7 |
+| fedspu_sam | FedSPU | P_val | 7 |
+| fedavggps_sam | FedAvg+GPS | G_val | 7 |
 
-GPU 1、3各维护串行队列。任务顺序和分配见 `_run/20261022_222117/plan.json`；
-队列日志见 `_run/20261022_222117/queue.log`，各折日志保存在对应方法的 `logs/`。
-本次代码快照、环境与校验值见 `_run/20261022_222117/launch_manifest.json`。
-后续排队任务从该代码快照启动。全部任务成功完成后生成本目录的 `results.md`。
+训练使用FP32，关闭AMP/TF32；batch4，每个客户端每轮1 epoch；Ditto两分支各1 epoch。
+最多200轮，每轮广播后验证，最少50轮、patience40；min_delta=.001仅控制早停计数。
+零训练基线冻结原始模型，不加外部提示、不拟合任务头，使用预训练single-mask输出；
+每幅图只推理一次，按原固定划分计算七折，训练轮数/参数/通信均为0。
 
-## 新增 Prompt 七折实验
+本次两个骨干合计142个执行任务：140个训练任务＋2个基线推理任务，覆盖154个折实验。
+队列使用GPU 1、3、4、5、6、7，与原LoRA队列共享互斥锁；每卡同一时刻至多一个本项目任务。
+训练要求空闲显存至少56GiB，基线至少8GiB，启动时GPU利用率不超过30%；每30秒复查。
+磁盘保留64GiB并预留活动任务的完整检查点写入空间；资源不满足时保持排队。
 
-FedAvg+VPT、FedPGP、TRIP各7折，共21个新增任务，分别保存到
-`fedvpt_sam/`、`fedpgp_sam/`、`trip_sam/`。
-采用原版SAM ViT-B权重和SAM mean/std归一化；与既有LoRA使用相同公共实验协议。
-FedAvg+VPT/TRIP按G_val选模，FedPGP按P_val选模。
+FedVPT折0从已有第40轮完整断点续训；全部FedVPT折使用原固定代码，保持协议一致。
+其他新方法使用2026-10-24核查后的框架。代码快照、权重和清单校验值均在启动前验证。
+不同方法/历史版本的训练及通信口径按各自experiment_plan.json记录，不把不同版本的折混成同一方法均值。
 
-新增任务与MedSAM的42个LoRA/Prompt任务共用GPU 4、5、6、7队列，每卡单任务。
-既有LoRA队列继续使用GPU 1、3。
-本模型新增任务计划和启动配置位于 `_run/20261023_014448_lora_prompt/`；
-该目录中的 `queue_status.json`、`queue.log` 和 `code/` 链接到这次联合提交的记录。
-全部新增任务结束后生成 `results_lora_prompt.md`。
+队列计划：`../_run/20261025_002038_sam_remaining/queue_plan.json`。
+实时状态：`../_run/20261025_002038_sam_remaining/queue_status.json`；日志：同目录`queue.log`。
+原LoRA队列：`../_run/20261024_012906_sam_lora_resume/queue_status.json`。
+
+每个方法目录包含experiment_plan.json、logs/及逐折结果和检查点。
+训练完成一折后更新method_summary.json，只有七折完成才标记final=true；
+基线输出zero_train_summary.json、七折result.json及逐图Dice明细。
+运行目录与检查点仅保留在本机，不上传GitHub。此前提交计划已备份在本次运行目录previous_plans/。

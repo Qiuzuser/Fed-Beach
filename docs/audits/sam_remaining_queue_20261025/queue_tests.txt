@@ -1,0 +1,25 @@
+2026-10-25T00:25:11.934517+08:00 QUEUE START {'pending': 2}; GPUs=[1]
+2026-10-25T00:25:11.935252+08:00 START medsam/zero_train_sam/all GPU=1 PID=3236071
+2026-10-25T00:25:11.935507+08:00 RUNNING {'running': 1, 'pending': 1} GPU={1: {'free_mib': 12000, 'utilization_percent': 0, 'ready': False}}
+2026-10-25T00:25:11.935624+08:00 COMPLETED medsam/zero_train_sam/all exit=0
+2026-10-25T00:25:11.935987+08:00 QUEUE paused {'completed': 1, 'pending': 1}
+/tmp/test_sam_remaining_queue.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpurmxp_xw/locks/sam_remaining_queue.lock' mode='a' encoding='UTF-8'>
+  self.assertEqual(queue.run_queue(),0)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.2026-10-25T00:25:12.084221+08:00 QUEUE START {'pending': 2}; GPUs=[1]
+2026-10-25T00:25:12.084474+08:00 WAITING_RESOURCES {'pending': 2} GPU={1: {'free_mib': 70000, 'utilization_percent': 0, 'ready': False}}
+2026-10-25T00:25:12.084867+08:00 QUEUE paused {'pending': 2}
+/tmp/test_sam_remaining_queue.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmps64xijim/locks/sam_remaining_queue.lock' mode='a' encoding='UTF-8'>
+  self.assertEqual(queue.run_queue(),0)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.2026-10-25T00:25:12.086538+08:00 QUEUE START {'pending': 2}; GPUs=[1]
+2026-10-25T00:25:12.086744+08:00 WAITING_RESOURCES {'pending': 2} GPU={1: {'free_mib': 6500, 'utilization_percent': 0, 'ready': False}}
+2026-10-25T00:25:12.087126+08:00 QUEUE paused {'pending': 2}
+/tmp/test_sam_remaining_queue.py:38: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpt_3b58fu/locks/sam_remaining_queue.lock' mode='a' encoding='UTF-8'>
+  self.assertEqual(queue.run_queue(),0)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 3 tests in 0.155s
+
+OK
