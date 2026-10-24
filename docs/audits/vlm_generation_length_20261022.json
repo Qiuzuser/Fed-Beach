@@ -1,0 +1,25 @@
+{
+  "scope": "visible SLAKE train/validation only; no U or visible-test answer statistics",
+  "split_protocol": "slake_image_disjoint_en_anchor_v1",
+  "split_sha256": "f285ad8e95303c3dc6ac17687c91c37d9cef4231d5e72aa8f390067742016082",
+  "tokenizer": "microsoft/llava-med-v1.5-mistral-7b; use_fast=False",
+  "token_count_rule": "answer encoded alone with add_special_tokens=False; add one token for EOS",
+  "recommended_max_new_tokens": 64,
+  "tokenizer_file_sha256": {
+    "tokenizer_config.json": "5b219f9212f7263269898c799cc9d9be2326e853bf1e497f1c412f3a274d0597",
+    "special_tokens_map.json": "719833ff26ac897a3ec8ed946028a135de2a351470af59b4008744ab1f0ee9b7",
+    "tokenizer.model": "dadfd56d766715c61d2ef780a525ab43b8e6da4de6865bda3d95fdef5e134055"
+  },
+  "splits": {
+    "train": {
+      "all": {"n": 9735, "max_answer_tokens_including_eos": 43, "p99_answer_tokens_including_eos": 22, "exceeds_32": 7, "exceeds_64": 0},
+      "en": {"n": 4888, "max_answer_tokens_including_eos": 41, "p99_answer_tokens_including_eos": 17, "exceeds_32": 1, "exceeds_64": 0},
+      "zh": {"n": 4847, "max_answer_tokens_including_eos": 43, "p99_answer_tokens_including_eos": 25, "exceeds_32": 6, "exceeds_64": 0}
+    },
+    "validation": {
+      "all": {"n": 2103, "max_answer_tokens_including_eos": 41, "p99_answer_tokens_including_eos": 22, "exceeds_32": 1, "exceeds_64": 0},
+      "en": {"n": 1053, "max_answer_tokens_including_eos": 24, "p99_answer_tokens_including_eos": 20, "exceeds_32": 0, "exceeds_64": 0},
+      "zh": {"n": 1050, "max_answer_tokens_including_eos": 41, "p99_answer_tokens_including_eos": 24, "exceeds_32": 1, "exceeds_64": 0}
+    }
+  }
+}

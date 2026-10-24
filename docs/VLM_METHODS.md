@@ -1,44 +1,52 @@
-# 当前 VLM 实验方法（13种）
+# 当前 VLM 方法表
 
-基线为 **FedAvg 全参数训练**（`fedavg_vlm`）：训练 CLIP Vision Encoder、multimodal projector 和完整 Mistral-7B。其余12种方法按研究设定整理如下。
+全参数基线 `fedavg_vlm` 训练 CLIP Vision Encoder、完整 Projector 和 Mistral-7B。
+另有四类范式各三种方法，总计13种。†/‡ 表示迁移或结构改造，具体规则见对应说明。
 
-| 微调范式 | Global | P | U |
+| 范式 | Global | P | U |
 |---|---|---|---|
-| LoRA | FedAvg + LoRA (`fedavglora_vlm`) | FedSA-LoRA-LLaVA† (`fedsalora_vlm`) | FedAvg + PEGO-LLaVA† (`fedpego_vlm`) |
-| Prompt | PromptFL-LLaVA (`promptfl_vlm`) | FedPGP-LLaVA† (`fedpgp_vlm`) | TRIP-LLaVA† (`trip_vlm`) |
-| Adapter | FedDAT-LLaVA† (`feddat_vlm`) | C2A-LLaVA (`c2a_vlm`) | FedSDAF-LLaVA† (`fedsdaf_vlm`) |
-| Selective | Selective Layer FT-LLaVA† (`selectivelayer_vlm`) | SubFLOT‡-LLaVA† (`subflot_vlm`) | FedAvg + SPIDER‡ (`spider_vlm`) |
+| LoRA | FedAvg＋LoRA (`fedavglora_vlm`) | FedSA-LoRA-LLaVA† (`fedsalora_vlm`) | FedAvg＋PEGO-LLaVA† (`fedpego_vlm`) |
+| Prompt | PromptFL-LLaVA† (`promptfl_vlm`) | FedPGP-LLaVA† (`fedpgp_vlm`) | TRIP-LLaVA† (`trip_vlm`) |
+| Adapter | FedAvg＋Adapter–LLaVA† (`fedavgadapter_vlm`) | Ditto–Adapter–LLaVA† (`ditto_vlm`) | FedDG-GA–Adapter–LLaVA† (`feddgga_vlm`) |
+| Selective | Selective Layer FT-LLaVA† (`selectivelayer_vlm`) | FedSPU-LLaVA† (`fedspu_vlm`) | FedAvg＋SPIDER‡ (`spider_vlm`) |
 
-列名是实验分组，每种方法仍统一记录 G/P/U/O 和效率指标。†/‡ 对应联邦迁移或结构化改造，具体含义与原论文差异以各方法说明为准。
+Selective仅保留Layer FT、FedSPU、FedAvg＋SPIDER，三者均接入原生Med/NeXT双骨干v2统一框架。
 
-## 训练位置及复现说明
+实验入口只有 `run_llava_med_benchmark.sh` 与 `run_llava_next_benchmark.sh`，
+唯一Python训练入口为`main_vlm.py`，四个范式共用参数解析、训练、验证和恢复循环；`--alg`决定方法。shell共同接口为 `GPU_ID [all|full_lora|lora|prompt|adapter|selective|方法名] [all|0..3] [选项]`。
+默认all涵盖全部13方法；每骨干四折、三档LR共156次候选。完整用法见[启动说明](VLM_LAUNCHERS.md)。
 
-- LoRA：冻结 CLIP，Mistral 全部层 Q/K/V/O、gate/up/down 上的 LoRA 与完整 projector 训练。[FedAvg+LoRA](VLM_FedAvg_LoRA.md)、[FedSA](VLM_FedSA_LoRA.md)、[PEGO](VLM_FedAvg_PEGO.md)。
-- Prompt：冻结 CLIP、projector、Mistral 全部原始参数，仅学习 LLM 输入 Soft Prompt。[PromptFL](VLM_PromptFL.md)、[FedPGP](VLM_FedPGP.md)、[TRIP](VLM_TRIP.md)。
-- Adapter：冻结 CLIP 与 Mistral 原始参数，在每层 FFN 后训练方法规定的 Adapter/融合组件，并完整训练 projector。[FedDAT](VLM_FedDAT.md)、[C2A](VLM_C2A.md)、[FedSDAF](VLM_FedSDAF.md)。
-- Selective：冻结 CLIP，只训练 projector 和各方法选中的 Decoder 原始参数。[Selective Layer FT](VLM_Selective_Layer_FT.md)、[SubFLOT](VLM_SubFLOT.md)、[SPIDER](VLM_SPIDER.md)。
-- 全参数基线：[FedAvg](VLM_FedAvg.md)。
+| 范围 | 统一入口的算法选择 | 配方说明 |
+|---|---|---|
+| 全参数 / LoRA | `--alg fedavg_vlm / fedavglora_vlm / fedsalora_vlm / fedpego_vlm` | [统一框架](VLM_UNIFIED_FULL_LORA.md) |
+| Prompt | `--alg promptfl_vlm / fedpgp_vlm / trip_vlm` | [统一框架](VLM_UNIFIED_PROMPT.md) |
+| Adapter | `--alg fedavgadapter_vlm / ditto_vlm / feddgga_vlm` | [统一框架](VLM_UNIFIED_ADAPTER.md) |
+| Selective | `--alg selectivelayer_vlm / fedspu_vlm / spider_vlm` | [统一框架](VLM_UNIFIED_SELECTIVE.md) |
 
-## 运行
+统一框架分别运行 LLaVA-Med v1.5-Mistral-7B 与 LLaVA-NeXT v1.6-Mistral-7B，
+非量化 BF16 autocast、FP32 可训练主参数/梯度/状态、关闭 TF32，四源留一。
+每轮广播后验证；四个范式v2均按角色选模：全局/泛化用G_val，个性化用P_val，同一最佳checkpoint报告全部G/P/U/O。Selective三方法均每轮重建AdamW，保留累计步数。
+训练、解码、早停和效率口径以各框架说明为准；legacy 结果不自动具备统一协议资格。
+
+三种 Adapter 共享32个 FFN 输出 Adapter 与完整预训练 Projector。
+FedAvg 使用训练 QA 数加权；Ditto 只聚合上传分支并保留完整私有分支；
+FedDG-GA 使用源验证反馈更新动态权重。FedAvg、FedDG-GA 的广播后 P=G。
 
 ```bash
-# 全部13种方法，依次运行
-bash run_vlm_benchmark.sh 0,1 all
+# 每个模型分别预览全套实验
+bash run_llava_med_benchmark.sh 0 all all --plan_only
+bash run_llava_next_benchmark.sh 1 all all --plan_only
 
-# 单独一种方法
-bash run_vlm_benchmark.sh 0 spider_vlm
+# 单独执行GA Adapter的四折三档LR实验
+bash run_llava_med_benchmark.sh 0 feddgga_vlm all
 ```
 
-模型、数据、输出目录及解释器通过 `VLM_MODEL`、`VLM_DATA_ROOT`、`VLM_SAVE_DIR`、`VLM_PYTHON` 配置。方法之间串行；全参数 FedAvg 使用第一张指定GPU，其他方法在指定GPU之间分配客户端。命令本身不会自动检查资源是否足够，具体显存需按模型和方法测量。
+原来的6个VLM shell和6个分散Python队列已移除；训练后端、参考资料与已有结果保留。
+旧结果读取函数移至`util/vlm/legacy_reporting.py`，不再提供legacy套件启动命令。
 
-协议继续为非量化 BF16、最多200轮、本地epoch1、batch16、每5轮验证；SLAKE六个可见客户端，VQA-RAD仅用于U评估，按可见验证X选模。清理没有修改这13种方法的优化器、学习率、聚合规则和训练目标。
+2026-10-24 已移除 FedDAT、C2A、FedSDAF 的活动实现、模型分支、CLI、注册项、启动配置及专用测试/说明。
+删除清单和文件校验值见 [审计清单](audits/vlm_feddgga_adapter_20261024/removed_methods.json)。
+论文、参考仓库、历史实验产物不作为当前方法入口，旧检查点不会迁移为新 Adapter 结果。
+其他 legacy 方法仍通过指纹函数补齐历史未使用字段默认值，避免清理专属 CLI 影响默认配方恢复。
 
-13种方法统一每10轮覆盖保存最新 `_last.pth`（`--checkpoint_every 10`），正常结束或早停轮补存。每5轮验证及最后一轮验证时，X严格创新高立即保存最佳 `.pth`；训练loss仍每轮记录。最新权重保存不要求该轮验证，保存间隔不进入训练配置指纹，已有兼容checkpoint仍可续训。
-
-## 旧方法与兼容性
-
-2026-09-25将 VLM Zero-shot、FFA-LoRA、FedPepTAO、LLM-Adapter、BitFit、旧FedSelect及Surgical FT移出活动代码。入口不再接受这些方法，也不接受其专属参数。旧算法及清理前模型快照见[归档目录](../archive/retired_vlm_20260925/README.md)；归档不会被当前注册器、启动器或默认测试发现加载。
-
-当前13种方法的参数名、state_dict结构和checkpoint默认配置指纹保持兼容。旧方法专属字段只在指纹计算中补回历史默认值，避免仅清理无效CLI参数就导致现有运行无法续训。如果曾手动修改这些与当前方法无关的旧参数，原checkpoint仍会按配置不一致拒绝恢复，不会绕过校验。
-
-`VLM/` 等历史目录的结果表、loss曲线以及所有数据、checkpoint均保留；历史结果不会自动成为当前算法的结果。2026-10-09 清理了旧 `VLM/logs/` 中的 Slurm 原始日志及当前实验的失效运行文件，详见[实验文件说明](VLM_ARTIFACTS.md)。CLIP方法不在此次VLM方法清理范围内。
+2026-10-24已移除SubFLOT的活动实现、注册、CLI、启动配置及专用测试/说明；清单见[FedSPU审计](audits/vlm_fedspu_20261024/removed_methods.json)。历史产物与参考资料保留。

@@ -12,13 +12,13 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from alg.trip_vlm import trip_vlm, trip_config, EXPERT_KEY
-from network.trip_routing import cluster_tokens, match_experts
-from network.trip_vlm import TRIPInputPrompts, reverse_kl
-from network.fedpgp_vlm import insert_after_image
+from alg.VLM.trip_vlm import trip_vlm, trip_config, EXPERT_KEY
+from network.common.trip_routing import cluster_tokens, match_experts
+from network.VLM.trip_vlm import TRIPInputPrompts, reverse_kl
+from network.VLM.fedpgp_vlm import insert_after_image
 from tests.test_vlm_fedavglora import llava_med, DummyHFModel
 from tests.test_vlm_fedsalora import cli_args
-from util.evalandprint_vlm import (
+from util.vlm.evaluation import (
     _fingerprint, _last_ckpt, save_vlm_checkpoint, load_vlm_checkpoint, load_vlm_resume,
 )
 
@@ -119,7 +119,7 @@ class TRIPVLMTests(unittest.TestCase):
         self.assertIsNone(tokens.grad)
         self.assertIsNone(bank.route_keys.grad)
         # The same tokens use separate cached train/inference capacity policies.
-        with patch('network.trip_vlm.cluster_tokens', wraps=cluster_tokens) as clustered:
+        with patch('network.VLM.trip_vlm.cluster_tokens', wraps=cluster_tokens) as clustered:
             bank._route_cache.clear()
             bank.route(tokens[:1], training=False)
             self.assertEqual(clustered.call_args.args[2], 2.)

@@ -1,0 +1,1090 @@
+[
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "07968e5e06754fb87316fc8edabe012e3894d34a6c42fac843c52d858df88e69",
+    "question_normalized": "is carcinoma present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:012618",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/a9b244b70095153057bb045d60a992c664ff3bdaa8d430a4e78dbf716dbcd698.jpg",
+        "question": "is carcinoma present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 12618,
+        "source_record": {
+          "qid": "train_012618",
+          "image": "images/a9b244b70095153057bb045d60a992c664ff3bdaa8d430a4e78dbf716dbcd698.jpg",
+          "image_sha256": "a9b244b70095153057bb045d60a992c664ff3bdaa8d430a4e78dbf716dbcd698",
+          "question": "is carcinoma present?",
+          "answer": "no",
+          "source_image_path": "img_3666.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_85d149f705ed79d2d7c46d13",
+        "image_sha256": "a9b244b70095153057bb045d60a992c664ff3bdaa8d430a4e78dbf716dbcd698",
+        "pixel_sha256": "07968e5e06754fb87316fc8edabe012e3894d34a6c42fac843c52d858df88e69",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:train:012620",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/a9b244b70095153057bb045d60a992c664ff3bdaa8d430a4e78dbf716dbcd698.jpg",
+        "question": "is carcinoma present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 12620,
+        "source_record": {
+          "qid": "train_012620",
+          "image": "images/a9b244b70095153057bb045d60a992c664ff3bdaa8d430a4e78dbf716dbcd698.jpg",
+          "image_sha256": "a9b244b70095153057bb045d60a992c664ff3bdaa8d430a4e78dbf716dbcd698",
+          "question": "is carcinoma present?",
+          "answer": "yes",
+          "source_image_path": "img_3668.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_85d149f705ed79d2d7c46d13",
+        "image_sha256": "a9b244b70095153057bb045d60a992c664ff3bdaa8d430a4e78dbf716dbcd698",
+        "pixel_sha256": "07968e5e06754fb87316fc8edabe012e3894d34a6c42fac843c52d858df88e69",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "09352e567bf5a5ff9a654bb5db1e426ae7b488176461fb389b26c90fd4353aec",
+    "question_normalized": "is thymus present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:test:003422",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/3f28a98c047402417e7080cfd1932445ca423e3183881885926bf522c1d06339.jpg",
+        "question": "is thymus present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "test",
+        "source_annotation": "PathVQA/annotations/test.json",
+        "source_row_index": 3422,
+        "source_record": {
+          "qid": "test_003422",
+          "image": "images/3f28a98c047402417e7080cfd1932445ca423e3183881885926bf522c1d06339.jpg",
+          "image_sha256": "3f28a98c047402417e7080cfd1932445ca423e3183881885926bf522c1d06339",
+          "question": "is thymus present?",
+          "answer": "yes",
+          "source_image_path": "img_4078.jpg",
+          "source_shard": "test-00001-of-00003-7ea98873fc919813.parquet"
+        },
+        "group_id": "g_286550fa7f5529b264d0c3d6",
+        "image_sha256": "3f28a98c047402417e7080cfd1932445ca423e3183881885926bf522c1d06339",
+        "pixel_sha256": "09352e567bf5a5ff9a654bb5db1e426ae7b488176461fb389b26c90fd4353aec",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:test:003427",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/3f28a98c047402417e7080cfd1932445ca423e3183881885926bf522c1d06339.jpg",
+        "question": "is thymus present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "test",
+        "source_annotation": "PathVQA/annotations/test.json",
+        "source_row_index": 3427,
+        "source_record": {
+          "qid": "test_003427",
+          "image": "images/3f28a98c047402417e7080cfd1932445ca423e3183881885926bf522c1d06339.jpg",
+          "image_sha256": "3f28a98c047402417e7080cfd1932445ca423e3183881885926bf522c1d06339",
+          "question": "is thymus present?",
+          "answer": "no",
+          "source_image_path": "img_4082.jpg",
+          "source_shard": "test-00001-of-00003-7ea98873fc919813.parquet"
+        },
+        "group_id": "g_286550fa7f5529b264d0c3d6",
+        "image_sha256": "3f28a98c047402417e7080cfd1932445ca423e3183881885926bf522c1d06339",
+        "pixel_sha256": "09352e567bf5a5ff9a654bb5db1e426ae7b488176461fb389b26c90fd4353aec",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "09a4760fdb457001975d86da2c14f80e0c4f5fe488f1554db93db673c67bafa0",
+    "question_normalized": "is hemochromatosis present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:016294",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/7de1bb2ba4b356492c8446aa06ba395646596efd89085d1782d1e9624f7171d4.jpg",
+        "question": "is hemochromatosis present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 16294,
+        "source_record": {
+          "qid": "train_016294",
+          "image": "images/7de1bb2ba4b356492c8446aa06ba395646596efd89085d1782d1e9624f7171d4.jpg",
+          "image_sha256": "7de1bb2ba4b356492c8446aa06ba395646596efd89085d1782d1e9624f7171d4",
+          "question": "is hemochromatosis present?",
+          "answer": "no",
+          "source_image_path": "img_6975.jpg",
+          "source_shard": "train-00005-of-00007-5332ec423be520bd.parquet"
+        },
+        "group_id": "g_f80181bce6c8cf19c6c079eb",
+        "image_sha256": "7de1bb2ba4b356492c8446aa06ba395646596efd89085d1782d1e9624f7171d4",
+        "pixel_sha256": "09a4760fdb457001975d86da2c14f80e0c4f5fe488f1554db93db673c67bafa0",
+        "split": "validation"
+      },
+      {
+        "id": "PathVQA:train:016296",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/7de1bb2ba4b356492c8446aa06ba395646596efd89085d1782d1e9624f7171d4.jpg",
+        "question": "is hemochromatosis present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 16296,
+        "source_record": {
+          "qid": "train_016296",
+          "image": "images/7de1bb2ba4b356492c8446aa06ba395646596efd89085d1782d1e9624f7171d4.jpg",
+          "image_sha256": "7de1bb2ba4b356492c8446aa06ba395646596efd89085d1782d1e9624f7171d4",
+          "question": "is hemochromatosis present?",
+          "answer": "yes",
+          "source_image_path": "img_6977.jpg",
+          "source_shard": "train-00005-of-00007-5332ec423be520bd.parquet"
+        },
+        "group_id": "g_f80181bce6c8cf19c6c079eb",
+        "image_sha256": "7de1bb2ba4b356492c8446aa06ba395646596efd89085d1782d1e9624f7171d4",
+        "pixel_sha256": "09a4760fdb457001975d86da2c14f80e0c4f5fe488f1554db93db673c67bafa0",
+        "split": "validation"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "1c01f9aaab9a3b6147d55654ed2a2469c485d22590e19e0418fc82dafcfe0cfb",
+    "question_normalized": "is peritoneum present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:test:000124",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/028d004be71acc51a07c65b8af02a31ebc2eb39d5290538ab555aa8229ef4b44.jpg",
+        "question": "is peritoneum present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "test",
+        "source_annotation": "PathVQA/annotations/test.json",
+        "source_row_index": 124,
+        "source_record": {
+          "qid": "test_000124",
+          "image": "images/028d004be71acc51a07c65b8af02a31ebc2eb39d5290538ab555aa8229ef4b44.jpg",
+          "image_sha256": "028d004be71acc51a07c65b8af02a31ebc2eb39d5290538ab555aa8229ef4b44",
+          "question": "is peritoneum present?",
+          "answer": "yes",
+          "source_image_path": "img_1109.jpg",
+          "source_shard": "test-00000-of-00003-e9adadb4799f44d3.parquet"
+        },
+        "group_id": "g_b3f16efe56b9c5f2fa8e68ee",
+        "image_sha256": "028d004be71acc51a07c65b8af02a31ebc2eb39d5290538ab555aa8229ef4b44",
+        "pixel_sha256": "1c01f9aaab9a3b6147d55654ed2a2469c485d22590e19e0418fc82dafcfe0cfb",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:test:000129",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/028d004be71acc51a07c65b8af02a31ebc2eb39d5290538ab555aa8229ef4b44.jpg",
+        "question": "is peritoneum present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "test",
+        "source_annotation": "PathVQA/annotations/test.json",
+        "source_row_index": 129,
+        "source_record": {
+          "qid": "test_000129",
+          "image": "images/028d004be71acc51a07c65b8af02a31ebc2eb39d5290538ab555aa8229ef4b44.jpg",
+          "image_sha256": "028d004be71acc51a07c65b8af02a31ebc2eb39d5290538ab555aa8229ef4b44",
+          "question": "is peritoneum present?",
+          "answer": "no",
+          "source_image_path": "img_1113.jpg",
+          "source_shard": "test-00000-of-00003-e9adadb4799f44d3.parquet"
+        },
+        "group_id": "g_b3f16efe56b9c5f2fa8e68ee",
+        "image_sha256": "028d004be71acc51a07c65b8af02a31ebc2eb39d5290538ab555aa8229ef4b44",
+        "pixel_sha256": "1c01f9aaab9a3b6147d55654ed2a2469c485d22590e19e0418fc82dafcfe0cfb",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "1fdb818233b61b7956cb10cb4cc7cc6a245090f1ff85399cfc6188c8c8cc5386",
+    "question_normalized": "is cardiovascular present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:014690",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/b68c0270d484297c8d9c4650b3c78091e9ed05c7e287e6dac25f11ad58f8bde5.jpg",
+        "question": "is cardiovascular present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 14690,
+        "source_record": {
+          "qid": "train_014690",
+          "image": "images/b68c0270d484297c8d9c4650b3c78091e9ed05c7e287e6dac25f11ad58f8bde5.jpg",
+          "image_sha256": "b68c0270d484297c8d9c4650b3c78091e9ed05c7e287e6dac25f11ad58f8bde5",
+          "question": "is cardiovascular present?",
+          "answer": "yes",
+          "source_image_path": "img_5530.jpg",
+          "source_shard": "train-00005-of-00007-5332ec423be520bd.parquet"
+        },
+        "group_id": "g_ba13dfeabf43584e49c04dbc",
+        "image_sha256": "b68c0270d484297c8d9c4650b3c78091e9ed05c7e287e6dac25f11ad58f8bde5",
+        "pixel_sha256": "1fdb818233b61b7956cb10cb4cc7cc6a245090f1ff85399cfc6188c8c8cc5386",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:train:014694",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/b68c0270d484297c8d9c4650b3c78091e9ed05c7e287e6dac25f11ad58f8bde5.jpg",
+        "question": "is cardiovascular present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 14694,
+        "source_record": {
+          "qid": "train_014694",
+          "image": "images/b68c0270d484297c8d9c4650b3c78091e9ed05c7e287e6dac25f11ad58f8bde5.jpg",
+          "image_sha256": "b68c0270d484297c8d9c4650b3c78091e9ed05c7e287e6dac25f11ad58f8bde5",
+          "question": "is cardiovascular present?",
+          "answer": "no",
+          "source_image_path": "img_5534.jpg",
+          "source_shard": "train-00005-of-00007-5332ec423be520bd.parquet"
+        },
+        "group_id": "g_ba13dfeabf43584e49c04dbc",
+        "image_sha256": "b68c0270d484297c8d9c4650b3c78091e9ed05c7e287e6dac25f11ad58f8bde5",
+        "pixel_sha256": "1fdb818233b61b7956cb10cb4cc7cc6a245090f1ff85399cfc6188c8c8cc5386",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "2e073e4718e65bb71f321a3259b6dafe57905de7307821b9a5c3669ff7f8fdf5",
+    "question_normalized": "is abdomen present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:012393",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/128a55aa15f571df6481c4e20bfe60e02fc86ea77abf43dfb437801f4ce7982c.jpg",
+        "question": "is abdomen present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 12393,
+        "source_record": {
+          "qid": "train_012393",
+          "image": "images/128a55aa15f571df6481c4e20bfe60e02fc86ea77abf43dfb437801f4ce7982c.jpg",
+          "image_sha256": "128a55aa15f571df6481c4e20bfe60e02fc86ea77abf43dfb437801f4ce7982c",
+          "question": "is abdomen present?",
+          "answer": "yes",
+          "source_image_path": "img_3463.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_84d9b07d16d2937ed40b1c77",
+        "image_sha256": "128a55aa15f571df6481c4e20bfe60e02fc86ea77abf43dfb437801f4ce7982c",
+        "pixel_sha256": "2e073e4718e65bb71f321a3259b6dafe57905de7307821b9a5c3669ff7f8fdf5",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:train:012397",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/128a55aa15f571df6481c4e20bfe60e02fc86ea77abf43dfb437801f4ce7982c.jpg",
+        "question": "is abdomen present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 12397,
+        "source_record": {
+          "qid": "train_012397",
+          "image": "images/128a55aa15f571df6481c4e20bfe60e02fc86ea77abf43dfb437801f4ce7982c.jpg",
+          "image_sha256": "128a55aa15f571df6481c4e20bfe60e02fc86ea77abf43dfb437801f4ce7982c",
+          "question": "is abdomen present?",
+          "answer": "no",
+          "source_image_path": "img_3467.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_84d9b07d16d2937ed40b1c77",
+        "image_sha256": "128a55aa15f571df6481c4e20bfe60e02fc86ea77abf43dfb437801f4ce7982c",
+        "pixel_sha256": "2e073e4718e65bb71f321a3259b6dafe57905de7307821b9a5c3669ff7f8fdf5",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "3bbd51333cf32f2935bd6a3a3ce75d737994e3a29e288c9d34e0d7ce47dbd347",
+    "question_normalized": "is larynx present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:006857",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/e5335a59d93032fe3eb4bd57a19fa7773740dc0133809593e38d953a6ef77253.jpg",
+        "question": "is larynx present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 6857,
+        "source_record": {
+          "qid": "train_006857",
+          "image": "images/e5335a59d93032fe3eb4bd57a19fa7773740dc0133809593e38d953a6ef77253.jpg",
+          "image_sha256": "e5335a59d93032fe3eb4bd57a19fa7773740dc0133809593e38d953a6ef77253",
+          "question": "is larynx present?",
+          "answer": "yes",
+          "source_image_path": "img_16169.jpg",
+          "source_shard": "train-00002-of-00007-7fb5037c4c5da7be.parquet"
+        },
+        "group_id": "g_d89b84010b33c2a1410d181f",
+        "image_sha256": "e5335a59d93032fe3eb4bd57a19fa7773740dc0133809593e38d953a6ef77253",
+        "pixel_sha256": "3bbd51333cf32f2935bd6a3a3ce75d737994e3a29e288c9d34e0d7ce47dbd347",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:train:006862",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/e5335a59d93032fe3eb4bd57a19fa7773740dc0133809593e38d953a6ef77253.jpg",
+        "question": "is larynx present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 6862,
+        "source_record": {
+          "qid": "train_006862",
+          "image": "images/e5335a59d93032fe3eb4bd57a19fa7773740dc0133809593e38d953a6ef77253.jpg",
+          "image_sha256": "e5335a59d93032fe3eb4bd57a19fa7773740dc0133809593e38d953a6ef77253",
+          "question": "is larynx present?",
+          "answer": "no",
+          "source_image_path": "img_16173.jpg",
+          "source_shard": "train-00002-of-00007-7fb5037c4c5da7be.parquet"
+        },
+        "group_id": "g_d89b84010b33c2a1410d181f",
+        "image_sha256": "e5335a59d93032fe3eb4bd57a19fa7773740dc0133809593e38d953a6ef77253",
+        "pixel_sha256": "3bbd51333cf32f2935bd6a3a3ce75d737994e3a29e288c9d34e0d7ce47dbd347",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "696f32b6864161ef39c2dc06b431290655c4eaad1c38f4c1bbe9bfea2ba1e9c6",
+    "question_normalized": "is tuberculous peritonitis present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:012638",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/37ad0703a1e0f8c8d4b4a549164bf1db1469e50de84bb448fb59bb6c85705f79.jpg",
+        "question": "is tuberculous peritonitis present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 12638,
+        "source_record": {
+          "qid": "train_012638",
+          "image": "images/37ad0703a1e0f8c8d4b4a549164bf1db1469e50de84bb448fb59bb6c85705f79.jpg",
+          "image_sha256": "37ad0703a1e0f8c8d4b4a549164bf1db1469e50de84bb448fb59bb6c85705f79",
+          "question": "is tuberculous peritonitis present?",
+          "answer": "no",
+          "source_image_path": "img_3684.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_4f514e6399dd738afecc2739",
+        "image_sha256": "37ad0703a1e0f8c8d4b4a549164bf1db1469e50de84bb448fb59bb6c85705f79",
+        "pixel_sha256": "696f32b6864161ef39c2dc06b431290655c4eaad1c38f4c1bbe9bfea2ba1e9c6",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:train:012643",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/37ad0703a1e0f8c8d4b4a549164bf1db1469e50de84bb448fb59bb6c85705f79.jpg",
+        "question": "is tuberculous peritonitis present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 12643,
+        "source_record": {
+          "qid": "train_012643",
+          "image": "images/37ad0703a1e0f8c8d4b4a549164bf1db1469e50de84bb448fb59bb6c85705f79.jpg",
+          "image_sha256": "37ad0703a1e0f8c8d4b4a549164bf1db1469e50de84bb448fb59bb6c85705f79",
+          "question": "is tuberculous peritonitis present?",
+          "answer": "yes",
+          "source_image_path": "img_3689.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_4f514e6399dd738afecc2739",
+        "image_sha256": "37ad0703a1e0f8c8d4b4a549164bf1db1469e50de84bb448fb59bb6c85705f79",
+        "pixel_sha256": "696f32b6864161ef39c2dc06b431290655c4eaad1c38f4c1bbe9bfea2ba1e9c6",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "6d997a7050b421414a92e6168d9a1480417adb7f50a0ea48f24db01b740f1802",
+    "question_normalized": "is endocrine present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:016193",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/e4ba7928fc2325c1f1616316675044405f1d25a5c06235111314e58141c6ad87.jpg",
+        "question": "is endocrine present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 16193,
+        "source_record": {
+          "qid": "train_016193",
+          "image": "images/e4ba7928fc2325c1f1616316675044405f1d25a5c06235111314e58141c6ad87.jpg",
+          "image_sha256": "e4ba7928fc2325c1f1616316675044405f1d25a5c06235111314e58141c6ad87",
+          "question": "is endocrine present?",
+          "answer": "yes",
+          "source_image_path": "img_6884.jpg",
+          "source_shard": "train-00005-of-00007-5332ec423be520bd.parquet"
+        },
+        "group_id": "g_e75b95671a2ce6e827cf3e57",
+        "image_sha256": "e4ba7928fc2325c1f1616316675044405f1d25a5c06235111314e58141c6ad87",
+        "pixel_sha256": "6d997a7050b421414a92e6168d9a1480417adb7f50a0ea48f24db01b740f1802",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:train:016197",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/e4ba7928fc2325c1f1616316675044405f1d25a5c06235111314e58141c6ad87.jpg",
+        "question": "is endocrine present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 16197,
+        "source_record": {
+          "qid": "train_016197",
+          "image": "images/e4ba7928fc2325c1f1616316675044405f1d25a5c06235111314e58141c6ad87.jpg",
+          "image_sha256": "e4ba7928fc2325c1f1616316675044405f1d25a5c06235111314e58141c6ad87",
+          "question": "is endocrine present?",
+          "answer": "no",
+          "source_image_path": "img_6888.jpg",
+          "source_shard": "train-00005-of-00007-5332ec423be520bd.parquet"
+        },
+        "group_id": "g_e75b95671a2ce6e827cf3e57",
+        "image_sha256": "e4ba7928fc2325c1f1616316675044405f1d25a5c06235111314e58141c6ad87",
+        "pixel_sha256": "6d997a7050b421414a92e6168d9a1480417adb7f50a0ea48f24db01b740f1802",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "991d8dc201fa81832bd7f43f14862835182a7a34eb6b2bec148adb2ed74dc75c",
+    "question_normalized": "is hematologic present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:002665",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/bf1abc283a6bf018f7e84accc327162bc62310dbc0681e1a0993c2163605b8d2.jpg",
+        "question": "is hematologic present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 2665,
+        "source_record": {
+          "qid": "train_002665",
+          "image": "images/bf1abc283a6bf018f7e84accc327162bc62310dbc0681e1a0993c2163605b8d2.jpg",
+          "image_sha256": "bf1abc283a6bf018f7e84accc327162bc62310dbc0681e1a0993c2163605b8d2",
+          "question": "is hematologic present?",
+          "answer": "yes",
+          "source_image_path": "img_12396.jpg",
+          "source_shard": "train-00000-of-00007-f2d0e9ef9f022d38.parquet"
+        },
+        "group_id": "g_e2c919e9de8fb0ed9f4df5a0",
+        "image_sha256": "bf1abc283a6bf018f7e84accc327162bc62310dbc0681e1a0993c2163605b8d2",
+        "pixel_sha256": "991d8dc201fa81832bd7f43f14862835182a7a34eb6b2bec148adb2ed74dc75c",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:train:002671",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/bf1abc283a6bf018f7e84accc327162bc62310dbc0681e1a0993c2163605b8d2.jpg",
+        "question": "is hematologic present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 2671,
+        "source_record": {
+          "qid": "train_002671",
+          "image": "images/bf1abc283a6bf018f7e84accc327162bc62310dbc0681e1a0993c2163605b8d2.jpg",
+          "image_sha256": "bf1abc283a6bf018f7e84accc327162bc62310dbc0681e1a0993c2163605b8d2",
+          "question": "is hematologic present?",
+          "answer": "no",
+          "source_image_path": "img_12400.jpg",
+          "source_shard": "train-00000-of-00007-f2d0e9ef9f022d38.parquet"
+        },
+        "group_id": "g_e2c919e9de8fb0ed9f4df5a0",
+        "image_sha256": "bf1abc283a6bf018f7e84accc327162bc62310dbc0681e1a0993c2163605b8d2",
+        "pixel_sha256": "991d8dc201fa81832bd7f43f14862835182a7a34eb6b2bec148adb2ed74dc75c",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "a97882b54330fb53e8b81e73638fc8467fe1f9dc19c1c2da03f5eb938653c3ab",
+    "question_normalized": "is retroperitoneal liposarcoma present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:012549",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/fb4f461fbe33cc8e0cd45d253e34e4c11a698b96703b5c03cfa329a0b81af02b.jpg",
+        "question": "is retroperitoneal liposarcoma present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 12549,
+        "source_record": {
+          "qid": "train_012549",
+          "image": "images/fb4f461fbe33cc8e0cd45d253e34e4c11a698b96703b5c03cfa329a0b81af02b.jpg",
+          "image_sha256": "fb4f461fbe33cc8e0cd45d253e34e4c11a698b96703b5c03cfa329a0b81af02b",
+          "question": "is retroperitoneal liposarcoma present?",
+          "answer": "no",
+          "source_image_path": "img_3603.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_c0c4b2f094856ab6957d1546",
+        "image_sha256": "fb4f461fbe33cc8e0cd45d253e34e4c11a698b96703b5c03cfa329a0b81af02b",
+        "pixel_sha256": "a97882b54330fb53e8b81e73638fc8467fe1f9dc19c1c2da03f5eb938653c3ab",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:train:012551",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/fb4f461fbe33cc8e0cd45d253e34e4c11a698b96703b5c03cfa329a0b81af02b.jpg",
+        "question": "is retroperitoneal liposarcoma present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 12551,
+        "source_record": {
+          "qid": "train_012551",
+          "image": "images/fb4f461fbe33cc8e0cd45d253e34e4c11a698b96703b5c03cfa329a0b81af02b.jpg",
+          "image_sha256": "fb4f461fbe33cc8e0cd45d253e34e4c11a698b96703b5c03cfa329a0b81af02b",
+          "question": "is retroperitoneal liposarcoma present?",
+          "answer": "yes",
+          "source_image_path": "img_3605.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_c0c4b2f094856ab6957d1546",
+        "image_sha256": "fb4f461fbe33cc8e0cd45d253e34e4c11a698b96703b5c03cfa329a0b81af02b",
+        "pixel_sha256": "a97882b54330fb53e8b81e73638fc8467fe1f9dc19c1c2da03f5eb938653c3ab",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "b9cf01e4054b01b59902eacf46247f98d7b8b1f50db8cd50278b3fbb2bc94e58",
+    "question_normalized": "is female reproductive present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:017740",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/581832f5e7c7ce8b4a549e761cbbff707ada571ef37930d82ffea08090e8537e.jpg",
+        "question": "is female reproductive present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 17740,
+        "source_record": {
+          "qid": "train_017740",
+          "image": "images/581832f5e7c7ce8b4a549e761cbbff707ada571ef37930d82ffea08090e8537e.jpg",
+          "image_sha256": "581832f5e7c7ce8b4a549e761cbbff707ada571ef37930d82ffea08090e8537e",
+          "question": "is female reproductive present?",
+          "answer": "yes",
+          "source_image_path": "img_8276.jpg",
+          "source_shard": "train-00006-of-00007-637a58c700b604af.parquet"
+        },
+        "group_id": "g_1db1675d40d589053436b592",
+        "image_sha256": "581832f5e7c7ce8b4a549e761cbbff707ada571ef37930d82ffea08090e8537e",
+        "pixel_sha256": "b9cf01e4054b01b59902eacf46247f98d7b8b1f50db8cd50278b3fbb2bc94e58",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:train:017748",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/581832f5e7c7ce8b4a549e761cbbff707ada571ef37930d82ffea08090e8537e.jpg",
+        "question": "is female reproductive present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 17748,
+        "source_record": {
+          "qid": "train_017748",
+          "image": "images/581832f5e7c7ce8b4a549e761cbbff707ada571ef37930d82ffea08090e8537e.jpg",
+          "image_sha256": "581832f5e7c7ce8b4a549e761cbbff707ada571ef37930d82ffea08090e8537e",
+          "question": "is female reproductive present?",
+          "answer": "no",
+          "source_image_path": "img_8283.jpg",
+          "source_shard": "train-00006-of-00007-637a58c700b604af.parquet"
+        },
+        "group_id": "g_1db1675d40d589053436b592",
+        "image_sha256": "581832f5e7c7ce8b4a549e761cbbff707ada571ef37930d82ffea08090e8537e",
+        "pixel_sha256": "b9cf01e4054b01b59902eacf46247f98d7b8b1f50db8cd50278b3fbb2bc94e58",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "bdc7c279d045a33ae76d01e3fa3c5a1c45ad00ef6169708a024ce1e8e5aa1fbe",
+    "question_normalized": "is cardiovascular present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:013486",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/452672bd678e724c40f2023e246fd3c796ef0c40da5cbe75a1958a40d6c42777.jpg",
+        "question": "is cardiovascular present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 13486,
+        "source_record": {
+          "qid": "train_013486",
+          "image": "images/452672bd678e724c40f2023e246fd3c796ef0c40da5cbe75a1958a40d6c42777.jpg",
+          "image_sha256": "452672bd678e724c40f2023e246fd3c796ef0c40da5cbe75a1958a40d6c42777",
+          "question": "is cardiovascular present?",
+          "answer": "yes",
+          "source_image_path": "img_4447.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_29b03b1796c8793e6f7c9af2",
+        "image_sha256": "452672bd678e724c40f2023e246fd3c796ef0c40da5cbe75a1958a40d6c42777",
+        "pixel_sha256": "bdc7c279d045a33ae76d01e3fa3c5a1c45ad00ef6169708a024ce1e8e5aa1fbe",
+        "split": "test"
+      },
+      {
+        "id": "PathVQA:train:013491",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/452672bd678e724c40f2023e246fd3c796ef0c40da5cbe75a1958a40d6c42777.jpg",
+        "question": "is cardiovascular present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 13491,
+        "source_record": {
+          "qid": "train_013491",
+          "image": "images/452672bd678e724c40f2023e246fd3c796ef0c40da5cbe75a1958a40d6c42777.jpg",
+          "image_sha256": "452672bd678e724c40f2023e246fd3c796ef0c40da5cbe75a1958a40d6c42777",
+          "question": "is cardiovascular present?",
+          "answer": "no",
+          "source_image_path": "img_4451.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_29b03b1796c8793e6f7c9af2",
+        "image_sha256": "452672bd678e724c40f2023e246fd3c796ef0c40da5cbe75a1958a40d6c42777",
+        "pixel_sha256": "bdc7c279d045a33ae76d01e3fa3c5a1c45ad00ef6169708a024ce1e8e5aa1fbe",
+        "split": "test"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "cd5be6f405a7de0f05840f4fb2f47afec38ca3f82f1a7b87a729db5c3e5b0415",
+    "question_normalized": "is gastrointestinal present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:test:002962",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/fd3b938a397e4dbdfea6695b3ba81aaf61d0a70f04eeebc6a907c253508b4b81.jpg",
+        "question": "is gastrointestinal present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "test",
+        "source_annotation": "PathVQA/annotations/test.json",
+        "source_row_index": 2962,
+        "source_record": {
+          "qid": "test_002962",
+          "image": "images/fd3b938a397e4dbdfea6695b3ba81aaf61d0a70f04eeebc6a907c253508b4b81.jpg",
+          "image_sha256": "fd3b938a397e4dbdfea6695b3ba81aaf61d0a70f04eeebc6a907c253508b4b81",
+          "question": "is gastrointestinal present?",
+          "answer": "yes",
+          "source_image_path": "img_3664.jpg",
+          "source_shard": "test-00001-of-00003-7ea98873fc919813.parquet"
+        },
+        "group_id": "g_79fa31f98f5166770b755538",
+        "image_sha256": "fd3b938a397e4dbdfea6695b3ba81aaf61d0a70f04eeebc6a907c253508b4b81",
+        "pixel_sha256": "cd5be6f405a7de0f05840f4fb2f47afec38ca3f82f1a7b87a729db5c3e5b0415",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:test:002966",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/fd3b938a397e4dbdfea6695b3ba81aaf61d0a70f04eeebc6a907c253508b4b81.jpg",
+        "question": "is gastrointestinal present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "test",
+        "source_annotation": "PathVQA/annotations/test.json",
+        "source_row_index": 2966,
+        "source_record": {
+          "qid": "test_002966",
+          "image": "images/fd3b938a397e4dbdfea6695b3ba81aaf61d0a70f04eeebc6a907c253508b4b81.jpg",
+          "image_sha256": "fd3b938a397e4dbdfea6695b3ba81aaf61d0a70f04eeebc6a907c253508b4b81",
+          "question": "is gastrointestinal present?",
+          "answer": "no",
+          "source_image_path": "img_3668.jpg",
+          "source_shard": "test-00001-of-00003-7ea98873fc919813.parquet"
+        },
+        "group_id": "g_79fa31f98f5166770b755538",
+        "image_sha256": "fd3b938a397e4dbdfea6695b3ba81aaf61d0a70f04eeebc6a907c253508b4b81",
+        "pixel_sha256": "cd5be6f405a7de0f05840f4fb2f47afec38ca3f82f1a7b87a729db5c3e5b0415",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "d0c6807467ab645314a3f18e371879f8bd8b8de551a25cfeedec3c9e1ad03d2a",
+    "question_normalized": "is abdomen present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:train:012326",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/49f0333ae7404fb32853c98c5f9840f649a0b28b47fc0b2a9586e2badad7b517.jpg",
+        "question": "is abdomen present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 12326,
+        "source_record": {
+          "qid": "train_012326",
+          "image": "images/49f0333ae7404fb32853c98c5f9840f649a0b28b47fc0b2a9586e2badad7b517.jpg",
+          "image_sha256": "49f0333ae7404fb32853c98c5f9840f649a0b28b47fc0b2a9586e2badad7b517",
+          "question": "is abdomen present?",
+          "answer": "yes",
+          "source_image_path": "img_3402.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_53de1eeb1feb6877349e58f1",
+        "image_sha256": "49f0333ae7404fb32853c98c5f9840f649a0b28b47fc0b2a9586e2badad7b517",
+        "pixel_sha256": "d0c6807467ab645314a3f18e371879f8bd8b8de551a25cfeedec3c9e1ad03d2a",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:train:012329",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/49f0333ae7404fb32853c98c5f9840f649a0b28b47fc0b2a9586e2badad7b517.jpg",
+        "question": "is abdomen present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "train",
+        "source_annotation": "PathVQA/annotations/train.json",
+        "source_row_index": 12329,
+        "source_record": {
+          "qid": "train_012329",
+          "image": "images/49f0333ae7404fb32853c98c5f9840f649a0b28b47fc0b2a9586e2badad7b517.jpg",
+          "image_sha256": "49f0333ae7404fb32853c98c5f9840f649a0b28b47fc0b2a9586e2badad7b517",
+          "question": "is abdomen present?",
+          "answer": "no",
+          "source_image_path": "img_3405.jpg",
+          "source_shard": "train-00004-of-00007-77eea90af4a55dce.parquet"
+        },
+        "group_id": "g_53de1eeb1feb6877349e58f1",
+        "image_sha256": "49f0333ae7404fb32853c98c5f9840f649a0b28b47fc0b2a9586e2badad7b517",
+        "pixel_sha256": "d0c6807467ab645314a3f18e371879f8bd8b8de551a25cfeedec3c9e1ad03d2a",
+        "split": "train"
+      }
+    ]
+  },
+  {
+    "dataset": "PathVQA",
+    "pixel_sha256": "de6eda1bd7e28e6fd6bff94428576eb1e0bb49270eaba7c71307eb31e7945b13",
+    "question_normalized": "is testicle present?",
+    "answers_normalized": [
+      "no",
+      "yes"
+    ],
+    "action": "Quarantine the complete conflicting QA group; no answer is chosen or rewritten.",
+    "records": [
+      {
+        "id": "PathVQA:validation:003903",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/a1ee9219d80ee2f408c2b56793ce304acaa1610c025c334eb3fd6957e7385370.jpg",
+        "question": "is testicle present?",
+        "answer": "yes",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "validation",
+        "source_annotation": "PathVQA/annotations/validation.json",
+        "source_row_index": 3903,
+        "source_record": {
+          "qid": "validation_003903",
+          "image": "images/a1ee9219d80ee2f408c2b56793ce304acaa1610c025c334eb3fd6957e7385370.jpg",
+          "image_sha256": "a1ee9219d80ee2f408c2b56793ce304acaa1610c025c334eb3fd6957e7385370",
+          "question": "is testicle present?",
+          "answer": "yes",
+          "source_image_path": "img_4510.jpg",
+          "source_shard": "validation-00001-of-00003-cbfe947a3418595c.parquet"
+        },
+        "group_id": "g_08199a8fe4d80a7b3af8d684",
+        "image_sha256": "a1ee9219d80ee2f408c2b56793ce304acaa1610c025c334eb3fd6957e7385370",
+        "pixel_sha256": "de6eda1bd7e28e6fd6bff94428576eb1e0bb49270eaba7c71307eb31e7945b13",
+        "split": "train"
+      },
+      {
+        "id": "PathVQA:validation:003907",
+        "dataset": "PathVQA",
+        "image": "PathVQA/images/a1ee9219d80ee2f408c2b56793ce304acaa1610c025c334eb3fd6957e7385370.jpg",
+        "question": "is testicle present?",
+        "answer": "no",
+        "answer_type": "CLOSED",
+        "question_type": "unknown",
+        "organ": "unknown",
+        "modality": "unknown",
+        "case_ids": [],
+        "original_split": "validation",
+        "source_annotation": "PathVQA/annotations/validation.json",
+        "source_row_index": 3907,
+        "source_record": {
+          "qid": "validation_003907",
+          "image": "images/a1ee9219d80ee2f408c2b56793ce304acaa1610c025c334eb3fd6957e7385370.jpg",
+          "image_sha256": "a1ee9219d80ee2f408c2b56793ce304acaa1610c025c334eb3fd6957e7385370",
+          "question": "is testicle present?",
+          "answer": "no",
+          "source_image_path": "img_4514.jpg",
+          "source_shard": "validation-00001-of-00003-cbfe947a3418595c.parquet"
+        },
+        "group_id": "g_08199a8fe4d80a7b3af8d684",
+        "image_sha256": "a1ee9219d80ee2f408c2b56793ce304acaa1610c025c334eb3fd6957e7385370",
+        "pixel_sha256": "de6eda1bd7e28e6fd6bff94428576eb1e0bb49270eaba7c71307eb31e7945b13",
+        "split": "train"
+      }
+    ]
+  }
+]

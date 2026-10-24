@@ -1,3 +1,5 @@
+> 本文保留legacy实现与来源说明；当前双骨干v2配置、优化器和选模规则以[统一框架](VLM_UNIFIED_FULL_LORA.md)为准。
+
 # VLM FedAvg + LoRA：微调范围与官方配方迁移
 
 `fedavglora_vlm` 冻结 LLaVA-Med 的 CLIP 视觉编码器，在 Mistral-7B **每个 Decoder 层**的 `q_proj/k_proj/v_proj/o_proj/gate_proj/up_proj/down_proj` 上分别训练 LoRA A/B，并全参数训练 `mm_projector`。Mistral 原始权重、embedding、norm、lm_head 均冻结。LLaVA 只使用 CLIP 视觉塔，没有另一个 CLIP 文本编码器参与训练。
@@ -47,8 +49,8 @@ checkpoint 保存 A/B、Projector、各客户端 Adam 状态、调度状态，�
 ## 使用与验证
 
 ```bash
-VLM_SAVE_DIR=./VLM_v3/fedavglora_clip_recipe_v1 \
-  bash run_vlm_benchmark.sh 0 fedavglora_vlm
+# 当前原生统一配方；仅打印计划。完整用法见VLM_LAUNCHERS.md
+bash run_llava_med_benchmark.sh 0 fedavglora_vlm all --plan_only
 ```
 
 测试覆盖官方 LinearLoRA 输出/梯度对照、七类投影冻结范围、样本加权聚合、同 GPU 客户端状态隔离、完整余弦周期、断点前后更新一致性和不完整 checkpoint 拒绝。

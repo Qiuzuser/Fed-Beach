@@ -1,0 +1,2207 @@
+{
+  "created_at": "2026-10-23T00:06:46.848860+08:00",
+  "method": "FedSPU-SAM†",
+  "version": "sam_fedspu_v1",
+  "formal_training_started": false,
+  "unit_suites": [
+    {
+      "tests": 169,
+      "status": "passed",
+      "log": "/tmp/sam_fedspu_regression_final.log"
+    },
+    {
+      "tests": 9,
+      "status": "passed",
+      "log": "/tmp/sam_fedspu_nuclei_tests.log"
+    }
+  ],
+  "unit_tests_total": 178,
+  "dedicated_fedspu_tests_included": 10,
+  "checks_passed": 59,
+  "checks": [
+    "169 tests passed: /tmp/sam_fedspu_regression_final.log",
+    "9 tests passed: /tmp/sam_fedspu_nuclei_tests.log",
+    "sam: completed real GPU check",
+    "sam: matching pretrained backbone and preprocessing",
+    "sam: correct candidate and dense decoder/head scopes",
+    "sam: active budget distinguished from gradient candidates",
+    "sam: actual encoder updates near 50 percent",
+    "sam: calibrated neuron probability recorded",
+    "sam: checkpoint and strict freezing verified",
+    "sam: six source client histories retained",
+    "sam: activity statistics and cumulative union valid",
+    "sam: P selection and coordinate Adam metadata",
+    "sam round 1: P_val criterion",
+    "sam round 1: G/P/U/O coherent",
+    "sam round 1: exact FP32 payload and int64 index accounting",
+    "sam round 1: efficiency accounting",
+    "sam round 1: P after partial broadcast",
+    "sam round 2: P_val criterion",
+    "sam round 2: G/P/U/O coherent",
+    "sam round 2: exact FP32 payload and int64 index accounting",
+    "sam round 2: efficiency accounting",
+    "sam round 2: P after partial broadcast",
+    "sam: temporary large checkpoint cleaned after successful verification",
+    "medsam: completed real GPU check",
+    "medsam: matching pretrained backbone and preprocessing",
+    "medsam: correct candidate and dense decoder/head scopes",
+    "medsam: active budget distinguished from gradient candidates",
+    "medsam: actual encoder updates near 50 percent",
+    "medsam: calibrated neuron probability recorded",
+    "medsam: checkpoint and strict freezing verified",
+    "medsam: six source client histories retained",
+    "medsam: activity statistics and cumulative union valid",
+    "medsam: P selection and coordinate Adam metadata",
+    "medsam round 1: P_val criterion",
+    "medsam round 1: G/P/U/O coherent",
+    "medsam round 1: exact FP32 payload and int64 index accounting",
+    "medsam round 1: efficiency accounting",
+    "medsam round 1: P after partial broadcast",
+    "medsam round 2: P_val criterion",
+    "medsam round 2: G/P/U/O coherent",
+    "medsam round 2: exact FP32 payload and int64 index accounting",
+    "medsam round 2: efficiency accounting",
+    "medsam round 2: P after partial broadcast",
+    "medsam: temporary large checkpoint cleaned after successful verification",
+    "Launcher has 14 unique backbone/fold tasks",
+    "Launcher only schedules the requested method",
+    "alg/SAM/fedspu_sam.py: no trailing whitespace",
+    "network/sam_fedspu.py: no trailing whitespace",
+    "util/masked_adam.py: no trailing whitespace",
+    "alg/SAM/algs_sam.py: no trailing whitespace",
+    "util/sam_training_protocol.py: no trailing whitespace",
+    "util/sam_efficiency.py: no trailing whitespace",
+    "main_sam.py: no trailing whitespace",
+    "tools/summarize_sam.py: no trailing whitespace",
+    "tests/test_sam_fedspu.py: no trailing whitespace",
+    "tests/test_sam_labels.py: no trailing whitespace",
+    "run_sam_benchmark.sh: no trailing whitespace",
+    "run_sam_fedspu_benchmark.sh: no trailing whitespace",
+    "docs/SAM_FedSPU.md: no trailing whitespace"
+  ],
+  "reference": {
+    "git_commit": "a84aee82a31e9e0e6d6ee28367ef48e550f8801b",
+    "paper_sha256": "178c214cd766923017e8ed5e6b678ec4cddcc8276a921c56205500b8dfd595fc",
+    "source_files_sha256": {
+      "CIFAR10/spues.py": "0e3d35f41f421cfcc91f2a588d40d8e477ae1f163f8c46e71590cf15e98be43d",
+      "CIFAR10/spues_client.py": "07aa02e26c786fe73c13401f7f06f564e91f74fa37fa552083f767be44cb1293",
+      "CIFAR10/util.py": "a4e4a35fa8d9b4d3d08fe0696afedfcf8e5b6f681591f9fbb4f8dc6f1e94f037"
+    }
+  },
+  "implementation_files_sha256": {
+    "alg/SAM/fedspu_sam.py": "ab88d7f70fedccdc066388517954d8f069c2d2245a95632473ecc8238cb19050",
+    "network/sam_fedspu.py": "1e2c38e3f22a96375461b224782d9fffc36415e0a8dae47a1e45696f8f98e4e6",
+    "util/masked_adam.py": "efce274e4f694c6c84117d38b55183ee421c7661ebe3d1f523e798b099e833a1",
+    "alg/SAM/algs_sam.py": "81fba33749831b94633eca0acc30b43fe1fbe0c0bb7757dff0a07e4689d16795",
+    "util/sam_training_protocol.py": "d14a424fdc0b0dcd42ac36ba20112c358c4a97ca5a8a2a1fb88b8462d532700f",
+    "util/sam_efficiency.py": "093827a4318016cc52974bb18db6776bba60dfbdaa0e087627aeca0d08c3c58f",
+    "main_sam.py": "cebe026c76c986470491cc24ba64b0c3a8a2f412ec296d33b9f46d6892b0c8a5",
+    "tools/summarize_sam.py": "9864300f5bb082f9a6fca2c71799c49a5a74627fb368b015aac03006c60fbb98",
+    "tests/test_sam_fedspu.py": "e39cc02fda08a518c068392c1581e947ab4a0259d8bb783e7b0d6adb59de90bb",
+    "tests/test_sam_labels.py": "3e06f814865957c8db05afd6a8ce0a86cd151ead2ff2b71c3d7705ad3897e7fa",
+    "run_sam_benchmark.sh": "f273b8127ebc4959ca1dcb4c58f2152a36b74c0dfacf7b1066afa39878937615",
+    "run_sam_fedspu_benchmark.sh": "18dff1a3d8d1635ebfa3f2996e60f8358deb074d400592e407bbf89f1b6d8fbe",
+    "docs/SAM_FedSPU.md": "b75070757ebae4b7e1384fdf73caac4e61636c942294d209729f90120f6e9e2a"
+  },
+  "adaptation_decisions": [
+    "SAM residual/head/FFN neuron mapping with complete forward graph",
+    "Coordinate-wise persistent FP32 Adam instead of original stateless SGD",
+    "Train-image counts instead of source implementation batch counts",
+    "Next-round partial download moved to end of current round for post-broadcast P",
+    "Base FedSPU without optional client-exit ES; common P_val stopping",
+    "Communication counts algorithmic selected values and indices, not Flower actor bookkeeping"
+  ],
+  "gpu_checks": [
+    {
+      "backbone": "sam",
+      "status": "passed",
+      "rounds": 2,
+      "batch": 4,
+      "samples_per_split": 4,
+      "unseen": 6,
+      "model": {
+        "backbone": "sam",
+        "architecture": "vit_b",
+        "checkpoint": "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+        "checkpoint_sha256": "ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912",
+        "input_normalization": "sam",
+        "external_prompts": "none"
+      },
+      "protocol": {
+        "recipe": "sam_unified_v1",
+        "objective": "P",
+        "selection_policy": "objective",
+        "selection_metric": "P_val",
+        "X_definition": "P_val",
+        "base_loss": "bce_with_logits",
+        "pos_weight": 2.0,
+        "loss_reduction": "mean",
+        "optimizer": {
+          "name": "Adam",
+          "lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "schedule": "none",
+          "warmup": false,
+          "gradient_clipping": false,
+          "state_aggregation": false,
+          "implementation": "MaskedAdam",
+          "step_policy": "per_coordinate_active_updates"
+        },
+        "lora_initialization": null,
+        "selective": {
+          "version": "sam_fedspu_v1",
+          "mask_mapping": "sam_fedspu_neuron_endpoints_v1",
+          "encoder_candidates": "blocks[0:12]",
+          "target_encoder_fraction": 0.5,
+          "always_active": "effective_mask_decoder_and_task_head",
+          "aggregation": "sample_weighted_over_active_contributors",
+          "broadcast": "next_round_mask_at_previous_round_end",
+          "client_exit_es": false
+        }
+      },
+      "activity": {
+        "active_parameters": 46494689,
+        "gradient_candidate_parameters": 89072869,
+        "encoder_candidate_parameters": 85147136,
+        "always_active_parameters": 3925733,
+        "requested_encoder_fraction": 0.5,
+        "actual_encoder_fraction": 0.49994583493683215,
+        "calibrated_neuron_fraction": 0.7080078125,
+        "completed_rounds": 2,
+        "global_cumulative_encoder_union": 85129662,
+        "client_statistics": {
+          "0": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 63707968,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67633701
+          },
+          "1": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 63950548,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67876281
+          },
+          "2": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 64013308,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67939041
+          },
+          "3": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 63326652,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67252385
+          },
+          "4": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 63776124,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67701857
+          },
+          "5": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 64043334,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67969067
+          }
+        },
+        "optimizer_state_bytes_per_client": {
+          "0": 1425165904,
+          "1": 1425165904,
+          "2": 1425165904,
+          "3": 1425165904,
+          "4": 1425165904,
+          "5": 1425165904
+        },
+        "implementation": "dense_forward_backward_with_masked_coordinate_updates"
+      },
+      "records": [
+        {
+          "round": 1,
+          "losses": {
+            "0": 1.164536714553833,
+            "1": 1.1476876735687256,
+            "2": 1.1589659452438354,
+            "3": 1.0668151378631592,
+            "4": 1.802185297012329,
+            "5": 1.2110376358032227
+          },
+          "metrics": {
+            "G_val": 0.23800240084528923,
+            "P_val": 0.23802744348843893,
+            "A_G": 0.3029865076144536,
+            "A_P": 0.3029526472091675,
+            "A_U": 0.4396460950374603,
+            "X_val": 0.23802744348843893,
+            "O_bar": 0.34852841662036044,
+            "details": {
+              "G_val": {
+                "0": {
+                  "nucleus_dice": 0.25424569845199585,
+                  "dice": 0.25424569845199585,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.303894579410553,
+                  "dice": 0.303894579410553,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.18344087898731232,
+                  "dice": 0.18344087898731232,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2769157886505127,
+                  "dice": 0.2769157886505127,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.28985825181007385,
+                  "dice": 0.28985825181007385,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.11965920776128769,
+                  "dice": 0.11965920776128769,
+                  "n": 4
+                }
+              },
+              "P_val": {
+                "0": {
+                  "nucleus_dice": 0.2542472779750824,
+                  "dice": 0.2542472779750824,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.3038998246192932,
+                  "dice": 0.3038998246192932,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.18359844386577606,
+                  "dice": 0.18359844386577606,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.27690446376800537,
+                  "dice": 0.27690446376800537,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.28985825181007385,
+                  "dice": 0.28985825181007385,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.11965639889240265,
+                  "dice": 0.11965639889240265,
+                  "n": 4
+                }
+              },
+              "G_test": {
+                "0": {
+                  "nucleus_dice": 0.2995859384536743,
+                  "dice": 0.2995859384536743,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.3811754286289215,
+                  "dice": 0.3811754286289215,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.21664366126060486,
+                  "dice": 0.21664366126060486,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2630700170993805,
+                  "dice": 0.2630700170993805,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.3229205012321472,
+                  "dice": 0.3229205012321472,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.3345234990119934,
+                  "dice": 0.3345234990119934,
+                  "n": 4
+                }
+              },
+              "P_test": {
+                "0": {
+                  "nucleus_dice": 0.2995859384536743,
+                  "dice": 0.2995859384536743,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.3811754286289215,
+                  "dice": 0.3811754286289215,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.21654421091079712,
+                  "dice": 0.21654421091079712,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2630700170993805,
+                  "dice": 0.2630700170993805,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.32281678915023804,
+                  "dice": 0.32281678915023804,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.3345234990119934,
+                  "dice": 0.3345234990119934,
+                  "n": 4
+                }
+              },
+              "U": {
+                "nucleus_dice": 0.4396460950374603,
+                "dice": 0.4396460950374603,
+                "n": 4
+              }
+            },
+            "balanced_val": 0.2380149221668641,
+            "selection_metric": "P_val",
+            "selection_score": 0.23802744348843893
+          },
+          "seconds": 43.74741768836975,
+          "efficiency": {
+            "completed_rounds": 1,
+            "trainable_params": 46494689,
+            "total_params": 93735477,
+            "reference_params": 93735472,
+            "params": "46.5M(49.60%)",
+            "upload_bytes": 1117177320,
+            "download_bytes": 1117177320,
+            "comm_bytes": 2234354640,
+            "evaluation_upload_bytes": 0,
+            "evaluation_download_bytes": 0,
+            "client_peak_cuda_bytes": {
+              "0": 35581962988,
+              "1": 35564530412,
+              "2": 35564530412,
+              "3": 35564530412,
+              "4": 35564530412,
+              "5": 35564530412
+            },
+            "peak_cuda_bytes": 35581962988,
+            "selective_activity": {
+              "active_parameters": 46494689,
+              "gradient_candidate_parameters": 89072869,
+              "encoder_candidate_parameters": 85147136,
+              "always_active_parameters": 3925733,
+              "requested_encoder_fraction": 0.5,
+              "actual_encoder_fraction": 0.49994583493683215,
+              "calibrated_neuron_fraction": 0.7080078125,
+              "completed_rounds": 1,
+              "global_cumulative_encoder_union": 83868011,
+              "client_statistics": {
+                "0": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                },
+                "1": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                },
+                "2": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                },
+                "3": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                },
+                "4": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                },
+                "5": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                }
+              },
+              "optimizer_state_bytes_per_client": {
+                "0": 1425165904,
+                "1": 1425165904,
+                "2": 1425165904,
+                "3": 1425165904,
+                "4": 1425165904,
+                "5": 1425165904
+              },
+              "implementation": "dense_forward_backward_with_masked_coordinate_updates"
+            },
+            "gradient_candidate_params": 89072869
+          },
+          "aggregation": {
+            "round": 1,
+            "covered_encoder_coordinates": 83868011,
+            "aggregation": "sample_weighted_over_active_contributors",
+            "uncovered_server_coordinates": "retain_previous_global",
+            "personal_evaluation": "after_next_epoch_partial_download",
+            "next_mask_sha256": {
+              "0": "1ea78987d02ec3517cc669175d89c46a33f62c6d72e4e3bda637d7fb8521804b",
+              "1": "1883103a7df83eb2613fca5edb234cf5596ebc52332bf7d651a1da9caa5edeb5",
+              "2": "a9603b6e777b7a4b8eb05a1acc75a872504afe331ad1012de67da7172cab22cf",
+              "3": "b1db4027a0ffca3511de6ffbfc700d9c355c49e679fd44cb77ba74c1a9df97b9",
+              "4": "b54d3ae4bb937ca04dc1f7a5aec0c2c11f58d0b1642b222dfc4934ce029c80f4",
+              "5": "cf7dc984ed94d7e2322d75c4233eea6f60b640a6e63961c2e1529bae86e5bf33"
+            }
+          }
+        },
+        {
+          "round": 2,
+          "losses": {
+            "0": 0.8966624736785889,
+            "1": 0.8550769686698914,
+            "2": 0.8702477216720581,
+            "3": 0.9375467896461487,
+            "4": 0.959494948387146,
+            "5": 0.8983527421951294
+          },
+          "metrics": {
+            "G_val": 0.2380004140237967,
+            "P_val": 0.23789654299616814,
+            "A_G": 0.30295583605766296,
+            "A_P": 0.3029087682565053,
+            "A_U": 0.4396460950374603,
+            "X_val": 0.23789654299616814,
+            "O_bar": 0.34850356645054287,
+            "details": {
+              "G_val": {
+                "0": {
+                  "nucleus_dice": 0.25424569845199585,
+                  "dice": 0.25424569845199585,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.303894579410553,
+                  "dice": 0.303894579410553,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.18344087898731232,
+                  "dice": 0.18344087898731232,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2769038677215576,
+                  "dice": 0.2769038677215576,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.28985825181007385,
+                  "dice": 0.28985825181007385,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.11965920776128769,
+                  "dice": 0.11965920776128769,
+                  "n": 4
+                }
+              },
+              "P_val": {
+                "0": {
+                  "nucleus_dice": 0.25424569845199585,
+                  "dice": 0.25424569845199585,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.303894579410553,
+                  "dice": 0.303894579410553,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.18344087898731232,
+                  "dice": 0.18344087898731232,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2769038677215576,
+                  "dice": 0.2769038677215576,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.28923502564430237,
+                  "dice": 0.28923502564430237,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.11965920776128769,
+                  "dice": 0.11965920776128769,
+                  "n": 4
+                }
+              },
+              "G_test": {
+                "0": {
+                  "nucleus_dice": 0.2995859384536743,
+                  "dice": 0.2995859384536743,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.3811754286289215,
+                  "dice": 0.3811754286289215,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.21664366126060486,
+                  "dice": 0.21664366126060486,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2630700170993805,
+                  "dice": 0.2630700170993805,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.3227364718914032,
+                  "dice": 0.3227364718914032,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.3345234990119934,
+                  "dice": 0.3345234990119934,
+                  "n": 4
+                }
+              },
+              "P_test": {
+                "0": {
+                  "nucleus_dice": 0.2995859384536743,
+                  "dice": 0.2995859384536743,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.3811754286289215,
+                  "dice": 0.3811754286289215,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.21671676635742188,
+                  "dice": 0.21671676635742188,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2630700170993805,
+                  "dice": 0.2630700170993805,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.32239270210266113,
+                  "dice": 0.32239270210266113,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.33451175689697266,
+                  "dice": 0.33451175689697266,
+                  "n": 4
+                }
+              },
+              "U": {
+                "nucleus_dice": 0.4396460950374603,
+                "dice": 0.4396460950374603,
+                "n": 4
+              }
+            },
+            "balanced_val": 0.2379484785099824,
+            "selection_metric": "P_val",
+            "selection_score": 0.23789654299616814
+          },
+          "seconds": 42.01840162277222,
+          "efficiency": {
+            "completed_rounds": 2,
+            "trainable_params": 46494689,
+            "total_params": 93735477,
+            "reference_params": 93735472,
+            "params": "46.5M(49.60%)",
+            "upload_bytes": 2234354640,
+            "download_bytes": 2234354640,
+            "comm_bytes": 4468709280,
+            "evaluation_upload_bytes": 0,
+            "evaluation_download_bytes": 0,
+            "client_peak_cuda_bytes": {
+              "0": 36999853804,
+              "1": 36999853804,
+              "2": 36999853804,
+              "3": 36999853804,
+              "4": 36999853804,
+              "5": 36999853804
+            },
+            "peak_cuda_bytes": 36999853804,
+            "selective_activity": {
+              "active_parameters": 46494689,
+              "gradient_candidate_parameters": 89072869,
+              "encoder_candidate_parameters": 85147136,
+              "always_active_parameters": 3925733,
+              "requested_encoder_fraction": 0.5,
+              "actual_encoder_fraction": 0.49994583493683215,
+              "calibrated_neuron_fraction": 0.7080078125,
+              "completed_rounds": 2,
+              "global_cumulative_encoder_union": 85129662,
+              "client_statistics": {
+                "0": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 63707968,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67633701
+                },
+                "1": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 63950548,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67876281
+                },
+                "2": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 64013308,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67939041
+                },
+                "3": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 63326652,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67252385
+                },
+                "4": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 63776124,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67701857
+                },
+                "5": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 64043334,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67969067
+                }
+              },
+              "optimizer_state_bytes_per_client": {
+                "0": 1425165904,
+                "1": 1425165904,
+                "2": 1425165904,
+                "3": 1425165904,
+                "4": 1425165904,
+                "5": 1425165904
+              },
+              "implementation": "dense_forward_backward_with_masked_coordinate_updates"
+            },
+            "gradient_candidate_params": 89072869
+          },
+          "aggregation": {
+            "round": 2,
+            "covered_encoder_coordinates": 83867257,
+            "aggregation": "sample_weighted_over_active_contributors",
+            "uncovered_server_coordinates": "retain_previous_global",
+            "personal_evaluation": "after_next_epoch_partial_download",
+            "next_mask_sha256": {
+              "0": "fba65b9a4b78ea3bfbed8ac18ae97e9bd9f7bc172baf1612dd215e0f700c7afb",
+              "1": "d2f8cd8bf64aa99b20acf73dc14f096d664b41c5677d4edebc889836d7e43d5e",
+              "2": "68edbbc83e3f98843ceea6c96757a4210e05706553512cd5d6ec1986508f20be",
+              "3": "3d852bfe8ba25daac4527ae01bf04574eed49acca222572d0f3b35592781b680",
+              "4": "b4b416d7933af35e027da816e33e5f6a04ae84a84c64af21f613c99ff6c80016",
+              "5": "0b7e1aa8630ae499c1cc43a95449f1484e1acb81d45b4830a4e5cd7a13468916"
+            }
+          }
+        }
+      ],
+      "checkpoint_roundtrip_verified": true,
+      "serialized_method_state_bytes": 11552025673,
+      "frozen_parameters_unchanged": true,
+      "inactive_probe_parameters_moments_clocks_unchanged": true,
+      "peak_client_cuda_bytes": 36999853804,
+      "note": "Short correctness check, not a benchmark result. Temporary full state was removed after verification."
+    },
+    {
+      "backbone": "medsam",
+      "status": "passed",
+      "rounds": 2,
+      "batch": 4,
+      "samples_per_split": 4,
+      "unseen": 6,
+      "model": {
+        "backbone": "medsam",
+        "architecture": "vit_b",
+        "checkpoint": "/public/xingyuezhao/research/icml/综述code/checkpoints/medsam_vit_b.pth",
+        "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+        "input_normalization": "medsam",
+        "external_prompts": "none"
+      },
+      "protocol": {
+        "recipe": "sam_unified_v1",
+        "objective": "P",
+        "selection_policy": "objective",
+        "selection_metric": "P_val",
+        "X_definition": "P_val",
+        "base_loss": "bce_with_logits",
+        "pos_weight": 2.0,
+        "loss_reduction": "mean",
+        "optimizer": {
+          "name": "Adam",
+          "lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "schedule": "none",
+          "warmup": false,
+          "gradient_clipping": false,
+          "state_aggregation": false,
+          "implementation": "MaskedAdam",
+          "step_policy": "per_coordinate_active_updates"
+        },
+        "lora_initialization": null,
+        "selective": {
+          "version": "sam_fedspu_v1",
+          "mask_mapping": "sam_fedspu_neuron_endpoints_v1",
+          "encoder_candidates": "blocks[0:12]",
+          "target_encoder_fraction": 0.5,
+          "always_active": "effective_mask_decoder_and_task_head",
+          "aggregation": "sample_weighted_over_active_contributors",
+          "broadcast": "next_round_mask_at_previous_round_end",
+          "client_exit_es": false
+        }
+      },
+      "activity": {
+        "active_parameters": 46494689,
+        "gradient_candidate_parameters": 89072869,
+        "encoder_candidate_parameters": 85147136,
+        "always_active_parameters": 3925733,
+        "requested_encoder_fraction": 0.5,
+        "actual_encoder_fraction": 0.49994583493683215,
+        "calibrated_neuron_fraction": 0.7080078125,
+        "completed_rounds": 2,
+        "global_cumulative_encoder_union": 85129662,
+        "client_statistics": {
+          "0": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 63707968,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67633701
+          },
+          "1": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 63950548,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67876281
+          },
+          "2": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 64013308,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67939041
+          },
+          "3": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 63326652,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67252385
+          },
+          "4": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 63776124,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67701857
+          },
+          "5": {
+            "rounds": 2,
+            "active_sum": 85137912,
+            "active_max": 42568956,
+            "union": 64043334,
+            "mean_active_encoder": 42568956.0,
+            "total_cumulative_union": 67969067
+          }
+        },
+        "optimizer_state_bytes_per_client": {
+          "0": 1425165904,
+          "1": 1425165904,
+          "2": 1425165904,
+          "3": 1425165904,
+          "4": 1425165904,
+          "5": 1425165904
+        },
+        "implementation": "dense_forward_backward_with_masked_coordinate_updates"
+      },
+      "records": [
+        {
+          "round": 1,
+          "losses": {
+            "0": 9.274773597717285,
+            "1": 10.737663269042969,
+            "2": 9.953136444091797,
+            "3": 8.007667541503906,
+            "4": 9.415718078613281,
+            "5": 9.838608741760254
+          },
+          "metrics": {
+            "G_val": 0.2380004140237967,
+            "P_val": 0.2380004140237967,
+            "A_G": 0.30295583605766296,
+            "A_P": 0.30295583605766296,
+            "A_U": 0.4396460950374603,
+            "X_val": 0.2380004140237967,
+            "O_bar": 0.3485192557175954,
+            "details": {
+              "G_val": {
+                "0": {
+                  "nucleus_dice": 0.25424569845199585,
+                  "dice": 0.25424569845199585,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.303894579410553,
+                  "dice": 0.303894579410553,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.18344087898731232,
+                  "dice": 0.18344087898731232,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2769038677215576,
+                  "dice": 0.2769038677215576,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.28985825181007385,
+                  "dice": 0.28985825181007385,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.11965920776128769,
+                  "dice": 0.11965920776128769,
+                  "n": 4
+                }
+              },
+              "P_val": {
+                "0": {
+                  "nucleus_dice": 0.25424569845199585,
+                  "dice": 0.25424569845199585,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.303894579410553,
+                  "dice": 0.303894579410553,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.18344087898731232,
+                  "dice": 0.18344087898731232,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2769038677215576,
+                  "dice": 0.2769038677215576,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.28985825181007385,
+                  "dice": 0.28985825181007385,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.11965920776128769,
+                  "dice": 0.11965920776128769,
+                  "n": 4
+                }
+              },
+              "G_test": {
+                "0": {
+                  "nucleus_dice": 0.2995859384536743,
+                  "dice": 0.2995859384536743,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.3811754286289215,
+                  "dice": 0.3811754286289215,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.21664366126060486,
+                  "dice": 0.21664366126060486,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2630700170993805,
+                  "dice": 0.2630700170993805,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.3227364718914032,
+                  "dice": 0.3227364718914032,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.3345234990119934,
+                  "dice": 0.3345234990119934,
+                  "n": 4
+                }
+              },
+              "P_test": {
+                "0": {
+                  "nucleus_dice": 0.2995859384536743,
+                  "dice": 0.2995859384536743,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.3811754286289215,
+                  "dice": 0.3811754286289215,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.21664366126060486,
+                  "dice": 0.21664366126060486,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2630700170993805,
+                  "dice": 0.2630700170993805,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.3227364718914032,
+                  "dice": 0.3227364718914032,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.3345234990119934,
+                  "dice": 0.3345234990119934,
+                  "n": 4
+                }
+              },
+              "U": {
+                "nucleus_dice": 0.4396460950374603,
+                "dice": 0.4396460950374603,
+                "n": 4
+              }
+            },
+            "balanced_val": 0.2380004140237967,
+            "selection_metric": "P_val",
+            "selection_score": 0.2380004140237967
+          },
+          "seconds": 43.4410183429718,
+          "efficiency": {
+            "completed_rounds": 1,
+            "trainable_params": 46494689,
+            "total_params": 93735477,
+            "reference_params": 93735472,
+            "params": "46.5M(49.60%)",
+            "upload_bytes": 1117177320,
+            "download_bytes": 1117177320,
+            "comm_bytes": 2234354640,
+            "evaluation_upload_bytes": 0,
+            "evaluation_download_bytes": 0,
+            "client_peak_cuda_bytes": {
+              "0": 35581962988,
+              "1": 35564530412,
+              "2": 35564530412,
+              "3": 35564530412,
+              "4": 35564530412,
+              "5": 35564530412
+            },
+            "peak_cuda_bytes": 35581962988,
+            "selective_activity": {
+              "active_parameters": 46494689,
+              "gradient_candidate_parameters": 89072869,
+              "encoder_candidate_parameters": 85147136,
+              "always_active_parameters": 3925733,
+              "requested_encoder_fraction": 0.5,
+              "actual_encoder_fraction": 0.49994583493683215,
+              "calibrated_neuron_fraction": 0.7080078125,
+              "completed_rounds": 1,
+              "global_cumulative_encoder_union": 83868011,
+              "client_statistics": {
+                "0": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                },
+                "1": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                },
+                "2": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                },
+                "3": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                },
+                "4": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                },
+                "5": {
+                  "rounds": 1,
+                  "active_sum": 42568956,
+                  "active_max": 42568956,
+                  "union": 42568956,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 46494689
+                }
+              },
+              "optimizer_state_bytes_per_client": {
+                "0": 1425165904,
+                "1": 1425165904,
+                "2": 1425165904,
+                "3": 1425165904,
+                "4": 1425165904,
+                "5": 1425165904
+              },
+              "implementation": "dense_forward_backward_with_masked_coordinate_updates"
+            },
+            "gradient_candidate_params": 89072869
+          },
+          "aggregation": {
+            "round": 1,
+            "covered_encoder_coordinates": 83868011,
+            "aggregation": "sample_weighted_over_active_contributors",
+            "uncovered_server_coordinates": "retain_previous_global",
+            "personal_evaluation": "after_next_epoch_partial_download",
+            "next_mask_sha256": {
+              "0": "1ea78987d02ec3517cc669175d89c46a33f62c6d72e4e3bda637d7fb8521804b",
+              "1": "1883103a7df83eb2613fca5edb234cf5596ebc52332bf7d651a1da9caa5edeb5",
+              "2": "a9603b6e777b7a4b8eb05a1acc75a872504afe331ad1012de67da7172cab22cf",
+              "3": "b1db4027a0ffca3511de6ffbfc700d9c355c49e679fd44cb77ba74c1a9df97b9",
+              "4": "b54d3ae4bb937ca04dc1f7a5aec0c2c11f58d0b1642b222dfc4934ce029c80f4",
+              "5": "cf7dc984ed94d7e2322d75c4233eea6f60b640a6e63961c2e1529bae86e5bf33"
+            }
+          }
+        },
+        {
+          "round": 2,
+          "losses": {
+            "0": 3.840442657470703,
+            "1": 4.427236557006836,
+            "2": 4.062010765075684,
+            "3": 3.3144307136535645,
+            "4": 3.983186960220337,
+            "5": 4.117644786834717
+          },
+          "metrics": {
+            "G_val": 0.23759680365522703,
+            "P_val": 0.2376441371937593,
+            "A_G": 0.30257923404375714,
+            "A_P": 0.3026205152273178,
+            "A_U": 0.43960145115852356,
+            "X_val": 0.2376441371937593,
+            "O_bar": 0.3482670668098662,
+            "details": {
+              "G_val": {
+                "0": {
+                  "nucleus_dice": 0.2534698247909546,
+                  "dice": 0.2534698247909546,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.3031274378299713,
+                  "dice": 0.3031274378299713,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.18316450715065002,
+                  "dice": 0.18316450715065002,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.27653858065605164,
+                  "dice": 0.27653858065605164,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.28972432017326355,
+                  "dice": 0.28972432017326355,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.11955615133047104,
+                  "dice": 0.11955615133047104,
+                  "n": 4
+                }
+              },
+              "P_val": {
+                "0": {
+                  "nucleus_dice": 0.2535555064678192,
+                  "dice": 0.2535555064678192,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.3031500279903412,
+                  "dice": 0.3031500279903412,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.18323443830013275,
+                  "dice": 0.18323443830013275,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.27659937739372253,
+                  "dice": 0.27659937739372253,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.28976932168006897,
+                  "dice": 0.28976932168006897,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.11955615133047104,
+                  "dice": 0.11955615133047104,
+                  "n": 4
+                }
+              },
+              "G_test": {
+                "0": {
+                  "nucleus_dice": 0.2987227141857147,
+                  "dice": 0.2987227141857147,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.3806653618812561,
+                  "dice": 0.3806653618812561,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.21637538075447083,
+                  "dice": 0.21637538075447083,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.2628951370716095,
+                  "dice": 0.2628951370716095,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.32238253951072693,
+                  "dice": 0.32238253951072693,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.33443427085876465,
+                  "dice": 0.33443427085876465,
+                  "n": 4
+                }
+              },
+              "P_test": {
+                "0": {
+                  "nucleus_dice": 0.2988123893737793,
+                  "dice": 0.2988123893737793,
+                  "n": 4
+                },
+                "1": {
+                  "nucleus_dice": 0.38065749406814575,
+                  "dice": 0.38065749406814575,
+                  "n": 4
+                },
+                "2": {
+                  "nucleus_dice": 0.2164153754711151,
+                  "dice": 0.2164153754711151,
+                  "n": 4
+                },
+                "3": {
+                  "nucleus_dice": 0.26293691992759705,
+                  "dice": 0.26293691992759705,
+                  "n": 4
+                },
+                "4": {
+                  "nucleus_dice": 0.3224400579929352,
+                  "dice": 0.3224400579929352,
+                  "n": 4
+                },
+                "5": {
+                  "nucleus_dice": 0.3344608545303345,
+                  "dice": 0.3344608545303345,
+                  "n": 4
+                }
+              },
+              "U": {
+                "nucleus_dice": 0.43960145115852356,
+                "dice": 0.43960145115852356,
+                "n": 4
+              }
+            },
+            "balanced_val": 0.23762047042449316,
+            "selection_metric": "P_val",
+            "selection_score": 0.2376441371937593
+          },
+          "seconds": 42.00522828102112,
+          "efficiency": {
+            "completed_rounds": 2,
+            "trainable_params": 46494689,
+            "total_params": 93735477,
+            "reference_params": 93735472,
+            "params": "46.5M(49.60%)",
+            "upload_bytes": 2234354640,
+            "download_bytes": 2234354640,
+            "comm_bytes": 4468709280,
+            "evaluation_upload_bytes": 0,
+            "evaluation_download_bytes": 0,
+            "client_peak_cuda_bytes": {
+              "0": 36999853804,
+              "1": 36999853804,
+              "2": 36999853804,
+              "3": 36999853804,
+              "4": 36999853804,
+              "5": 36999853804
+            },
+            "peak_cuda_bytes": 36999853804,
+            "selective_activity": {
+              "active_parameters": 46494689,
+              "gradient_candidate_parameters": 89072869,
+              "encoder_candidate_parameters": 85147136,
+              "always_active_parameters": 3925733,
+              "requested_encoder_fraction": 0.5,
+              "actual_encoder_fraction": 0.49994583493683215,
+              "calibrated_neuron_fraction": 0.7080078125,
+              "completed_rounds": 2,
+              "global_cumulative_encoder_union": 85129662,
+              "client_statistics": {
+                "0": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 63707968,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67633701
+                },
+                "1": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 63950548,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67876281
+                },
+                "2": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 64013308,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67939041
+                },
+                "3": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 63326652,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67252385
+                },
+                "4": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 63776124,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67701857
+                },
+                "5": {
+                  "rounds": 2,
+                  "active_sum": 85137912,
+                  "active_max": 42568956,
+                  "union": 64043334,
+                  "mean_active_encoder": 42568956.0,
+                  "total_cumulative_union": 67969067
+                }
+              },
+              "optimizer_state_bytes_per_client": {
+                "0": 1425165904,
+                "1": 1425165904,
+                "2": 1425165904,
+                "3": 1425165904,
+                "4": 1425165904,
+                "5": 1425165904
+              },
+              "implementation": "dense_forward_backward_with_masked_coordinate_updates"
+            },
+            "gradient_candidate_params": 89072869
+          },
+          "aggregation": {
+            "round": 2,
+            "covered_encoder_coordinates": 83867257,
+            "aggregation": "sample_weighted_over_active_contributors",
+            "uncovered_server_coordinates": "retain_previous_global",
+            "personal_evaluation": "after_next_epoch_partial_download",
+            "next_mask_sha256": {
+              "0": "fba65b9a4b78ea3bfbed8ac18ae97e9bd9f7bc172baf1612dd215e0f700c7afb",
+              "1": "d2f8cd8bf64aa99b20acf73dc14f096d664b41c5677d4edebc889836d7e43d5e",
+              "2": "68edbbc83e3f98843ceea6c96757a4210e05706553512cd5d6ec1986508f20be",
+              "3": "3d852bfe8ba25daac4527ae01bf04574eed49acca222572d0f3b35592781b680",
+              "4": "b4b416d7933af35e027da816e33e5f6a04ae84a84c64af21f613c99ff6c80016",
+              "5": "0b7e1aa8630ae499c1cc43a95449f1484e1acb81d45b4830a4e5cd7a13468916"
+            }
+          }
+        }
+      ],
+      "checkpoint_roundtrip_verified": true,
+      "serialized_method_state_bytes": 11552049925,
+      "frozen_parameters_unchanged": true,
+      "inactive_probe_parameters_moments_clocks_unchanged": true,
+      "peak_client_cuda_bytes": 36999853804,
+      "note": "Short correctness check, not a benchmark result. Temporary full state was removed after verification."
+    }
+  ],
+  "plan": [
+    {
+      "method": "fedspu_sam",
+      "fold": 0,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam/logs/fedspu_sam_unseen0_seed0.log",
+      "backbone": "sam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "sam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "0",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 1,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam/logs/fedspu_sam_unseen1_seed0.log",
+      "backbone": "sam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "sam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "1",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 2,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam/logs/fedspu_sam_unseen2_seed0.log",
+      "backbone": "sam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "sam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "2",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 3,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam/logs/fedspu_sam_unseen3_seed0.log",
+      "backbone": "sam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "sam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "3",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 4,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam/logs/fedspu_sam_unseen4_seed0.log",
+      "backbone": "sam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "sam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "4",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 5,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam/logs/fedspu_sam_unseen5_seed0.log",
+      "backbone": "sam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "sam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "5",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 6,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam/logs/fedspu_sam_unseen6_seed0.log",
+      "backbone": "sam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "sam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/sam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "6",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 0,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam/logs/fedspu_sam_unseen0_seed0.log",
+      "backbone": "medsam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "medsam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "./checkpoints/medsam_vit_b.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "0",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 1,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam/logs/fedspu_sam_unseen1_seed0.log",
+      "backbone": "medsam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "medsam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "./checkpoints/medsam_vit_b.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "1",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 2,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam/logs/fedspu_sam_unseen2_seed0.log",
+      "backbone": "medsam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "medsam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "./checkpoints/medsam_vit_b.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "2",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 3,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam/logs/fedspu_sam_unseen3_seed0.log",
+      "backbone": "medsam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "medsam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "./checkpoints/medsam_vit_b.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "3",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 4,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam/logs/fedspu_sam_unseen4_seed0.log",
+      "backbone": "medsam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "medsam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "./checkpoints/medsam_vit_b.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "4",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 5,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam/logs/fedspu_sam_unseen5_seed0.log",
+      "backbone": "medsam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "medsam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "./checkpoints/medsam_vit_b.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "5",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    },
+    {
+      "method": "fedspu_sam",
+      "fold": 6,
+      "log": "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam/logs/fedspu_sam_unseen6_seed0.log",
+      "backbone": "medsam",
+      "command": [
+        "python",
+        "-u",
+        "main_sam.py",
+        "--alg",
+        "fedspu_sam",
+        "--dataset",
+        "nuclei",
+        "--backbone",
+        "medsam",
+        "--recipe",
+        "unified",
+        "--selection_policy",
+        "objective",
+        "--data_root",
+        "/public/xingyuezhao/research/icml/list/Nuclei_1024",
+        "--sam_checkpoint",
+        "./checkpoints/medsam_vit_b.pth",
+        "--save_path",
+        "./result/SAM/nuclei_70_10_20/sam_unified_v1/medsam/fedspu_sam",
+        "--seed",
+        "0",
+        "--device",
+        "cuda",
+        "--unseen_client_id",
+        "6",
+        "--iters",
+        "200",
+        "--batch",
+        "4",
+        "--eval_every",
+        "1",
+        "--patience",
+        "40",
+        "--min_train_rounds",
+        "50",
+        "--min_delta",
+        "0.001",
+        "--checkpoint_every",
+        "10",
+        "--lr",
+        "1e-4",
+        "--weight_decay",
+        "0",
+        "--spu_target_fraction",
+        "0.5",
+        "--resume"
+      ]
+    }
+  ],
+  "limits": [
+    "GPU validation used two rounds and at most four images per split; not benchmark scores.",
+    "Dense forward/backward and full candidate optimizer-state storage remain.",
+    "Complete method state for six clients is about 10.76 GiB; last checkpoints also retain best state."
+  ]
+}

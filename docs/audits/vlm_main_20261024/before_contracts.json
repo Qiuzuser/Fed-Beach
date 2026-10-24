@@ -1,0 +1,3130 @@
+{
+  "llava_med/fedavg_vlm": {
+    "contract": {
+      "version": "vlm_mistral_dual_fp32_master_v2",
+      "method": "fedavg_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 2e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "cpu",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0
+      },
+      "scope": "all_original_vision_projector_mistral",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 logical payload; training upload+broadcast, FedSA validation/test B upload+G broadcast; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_all_trainable_parameters"
+    },
+    "defaults": {
+      "lr": 2e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "cpu",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_dual_fp32_master_v2/llava_med/fedavg_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/fedavg_vlm": {
+    "contract": {
+      "version": "vlm_mistral_dual_fp32_master_v2",
+      "method": "fedavg_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 2e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "cpu",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0
+      },
+      "scope": "all_original_vision_projector_mistral",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 logical payload; training upload+broadcast, FedSA validation/test B upload+G broadcast; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_all_trainable_parameters"
+    },
+    "defaults": {
+      "lr": 2e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "cpu",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_dual_fp32_master_v2/llava_next/fedavg_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/fedavglora_vlm": {
+    "contract": {
+      "version": "vlm_mistral_dual_fp32_master_v2",
+      "method": "fedavglora_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0
+      },
+      "scope": "all_32_mistral_QKVO_gate_up_down_LoRA_plus_full_pretrained_projector",
+      "lora": {
+        "rank": 16,
+        "groups": 1,
+        "unit_scale": true,
+        "dropout": 0.0,
+        "bias": false,
+        "aligned_A_B_zero": true
+      },
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 logical payload; training upload+broadcast, FedSA validation/test B upload+G broadcast; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_all_trainable_parameters"
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_dual_fp32_master_v2/llava_med/fedavglora_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/fedavglora_vlm": {
+    "contract": {
+      "version": "vlm_mistral_dual_fp32_master_v2",
+      "method": "fedavglora_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0
+      },
+      "scope": "all_32_mistral_QKVO_gate_up_down_LoRA_plus_full_pretrained_projector",
+      "lora": {
+        "rank": 16,
+        "groups": 1,
+        "unit_scale": true,
+        "dropout": 0.0,
+        "bias": false,
+        "aligned_A_B_zero": true
+      },
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 logical payload; training upload+broadcast, FedSA validation/test B upload+G broadcast; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_all_trainable_parameters"
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_dual_fp32_master_v2/llava_next/fedavglora_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/fedsalora_vlm": {
+    "contract": {
+      "version": "vlm_mistral_dual_fp32_master_v2",
+      "method": "fedsalora_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0
+      },
+      "scope": "all_32_mistral_QKVO_gate_up_down_LoRA_plus_full_pretrained_projector",
+      "lora": {
+        "rank": 16,
+        "groups": 1,
+        "unit_scale": true,
+        "dropout": 0.0,
+        "bias": false,
+        "aligned_A_B_zero": true
+      },
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 logical payload; training upload+broadcast, FedSA validation/test B upload+G broadcast; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_shared_A_projector; private_B; global_equal_mean_B"
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_dual_fp32_master_v2/llava_med/fedsalora_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/fedsalora_vlm": {
+    "contract": {
+      "version": "vlm_mistral_dual_fp32_master_v2",
+      "method": "fedsalora_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0
+      },
+      "scope": "all_32_mistral_QKVO_gate_up_down_LoRA_plus_full_pretrained_projector",
+      "lora": {
+        "rank": 16,
+        "groups": 1,
+        "unit_scale": true,
+        "dropout": 0.0,
+        "bias": false,
+        "aligned_A_B_zero": true
+      },
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 logical payload; training upload+broadcast, FedSA validation/test B upload+G broadcast; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_shared_A_projector; private_B; global_equal_mean_B"
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_dual_fp32_master_v2/llava_next/fedsalora_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/fedpego_vlm": {
+    "contract": {
+      "version": "vlm_mistral_dual_fp32_master_v2",
+      "method": "fedpego_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.001
+      },
+      "scope": "all_32_mistral_QKVO_gate_up_down_LoRA_plus_full_pretrained_projector",
+      "lora": {
+        "rank": 16,
+        "groups": 4,
+        "unit_scale": true,
+        "dropout": 0.0,
+        "bias": false,
+        "aligned_A_B_zero": true
+      },
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 logical payload; training upload+broadcast, FedSA validation/test B upload+G broadcast; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_all_trainable_parameters"
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_dual_fp32_master_v2/llava_med/fedpego_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/fedpego_vlm": {
+    "contract": {
+      "version": "vlm_mistral_dual_fp32_master_v2",
+      "method": "fedpego_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.001
+      },
+      "scope": "all_32_mistral_QKVO_gate_up_down_LoRA_plus_full_pretrained_projector",
+      "lora": {
+        "rank": 16,
+        "groups": 4,
+        "unit_scale": true,
+        "dropout": 0.0,
+        "bias": false,
+        "aligned_A_B_zero": true
+      },
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 logical payload; training upload+broadcast, FedSA validation/test B upload+G broadcast; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_all_trainable_parameters"
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_dual_fp32_master_v2/llava_next/fedpego_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/promptfl_vlm": {
+    "contract": {
+      "version": "vlm_mistral_prompt_fp32_v2",
+      "method": "promptfl_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "prompt_lr": 0.0001
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "template_boundary_whitespace_supervised": false,
+        "reduction": "CE sum / effective-window answer tokens",
+        "auxiliary": null,
+        "vocabulary_chunk_tokens": 128
+      },
+      "scope": "shallow_input_prompt_plus_full_pretrained_shared_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 shared prompt and full Projector; private U/V, optimizer states and fixed keys stay local; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "equal_mean_shared_prompt; train_QA_weighted_shared_projector",
+      "prompt": {
+        "effective_tokens": 16,
+        "dimension": 4096,
+        "placement": "immediately_after_complete_native_image_sequence",
+        "depth": "input_only",
+        "kv_prefix": false,
+        "dropout": 0.0,
+        "projector": "trainable",
+        "initialization": "Normal(0,0.02); identical PromptFL/shared sigma; independent nonzero U/V and experts",
+        "fedpgp_rank": null,
+        "fedpgp_mu": null,
+        "fedpgp_temperature": null,
+        "trip_experts": null,
+        "tokens_per_expert": null,
+        "trip_capacity_train": null,
+        "trip_capacity_infer": null,
+        "trip_cluster_iters": null,
+        "trip_cache_size": null,
+        "trip_cpu_threads": null,
+        "trip_anchor": null,
+        "trip_router": "one QA; final frozen CLIP tokens including CLS; concatenate official AnyRes views; fixed prefill routing",
+        "reference": "no prompt; immutable pretrained projector and original frozen vision/LLM"
+      }
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_prompt_fp32_v2/llava_med/promptfl_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/promptfl_vlm": {
+    "contract": {
+      "version": "vlm_mistral_prompt_fp32_v2",
+      "method": "promptfl_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "prompt_lr": 0.0001
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "template_boundary_whitespace_supervised": false,
+        "reduction": "CE sum / effective-window answer tokens",
+        "auxiliary": null,
+        "vocabulary_chunk_tokens": 128
+      },
+      "scope": "shallow_input_prompt_plus_full_pretrained_shared_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 shared prompt and full Projector; private U/V, optimizer states and fixed keys stay local; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "equal_mean_shared_prompt; train_QA_weighted_shared_projector",
+      "prompt": {
+        "effective_tokens": 16,
+        "dimension": 4096,
+        "placement": "immediately_after_complete_native_image_sequence",
+        "depth": "input_only",
+        "kv_prefix": false,
+        "dropout": 0.0,
+        "projector": "trainable",
+        "initialization": "Normal(0,0.02); identical PromptFL/shared sigma; independent nonzero U/V and experts",
+        "fedpgp_rank": null,
+        "fedpgp_mu": null,
+        "fedpgp_temperature": null,
+        "trip_experts": null,
+        "tokens_per_expert": null,
+        "trip_capacity_train": null,
+        "trip_capacity_infer": null,
+        "trip_cluster_iters": null,
+        "trip_cache_size": null,
+        "trip_cpu_threads": null,
+        "trip_anchor": null,
+        "trip_router": "one QA; final frozen CLIP tokens including CLS; concatenate official AnyRes views; fixed prefill routing",
+        "reference": "no prompt; immutable pretrained projector and original frozen vision/LLM"
+      }
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_prompt_fp32_v2/llava_next/promptfl_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/fedpgp_vlm": {
+    "contract": {
+      "version": "vlm_mistral_prompt_fp32_v2",
+      "method": "fedpgp_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "prompt_lr": 0.0001
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "template_boundary_whitespace_supervised": false,
+        "reduction": "CE sum / effective-window answer tokens",
+        "auxiliary": "mu * contrast sum / effective-window QA count",
+        "vocabulary_chunk_tokens": 128
+      },
+      "scope": "shallow_input_prompt_plus_full_pretrained_shared_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 shared prompt and full Projector; private U/V, optimizer states and fixed keys stay local; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_sigma; private_U_V; global_sigma_only; train_QA_weighted_shared_projector",
+      "prompt": {
+        "effective_tokens": 16,
+        "dimension": 4096,
+        "placement": "immediately_after_complete_native_image_sequence",
+        "depth": "input_only",
+        "kv_prefix": false,
+        "dropout": 0.0,
+        "projector": "trainable",
+        "initialization": "Normal(0,0.02); identical PromptFL/shared sigma; independent nonzero U/V and experts",
+        "fedpgp_rank": 4,
+        "fedpgp_mu": 1.0,
+        "fedpgp_temperature": 0.5,
+        "trip_experts": null,
+        "tokens_per_expert": null,
+        "trip_capacity_train": null,
+        "trip_capacity_infer": null,
+        "trip_cluster_iters": null,
+        "trip_cache_size": null,
+        "trip_cpu_threads": null,
+        "trip_anchor": null,
+        "trip_router": "one QA; final frozen CLIP tokens including CLS; concatenate official AnyRes views; fixed prefill routing",
+        "reference": "no prompt; immutable pretrained projector and original frozen vision/LLM"
+      }
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_prompt_fp32_v2/llava_med/fedpgp_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/fedpgp_vlm": {
+    "contract": {
+      "version": "vlm_mistral_prompt_fp32_v2",
+      "method": "fedpgp_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "prompt_lr": 0.0001
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "template_boundary_whitespace_supervised": false,
+        "reduction": "CE sum / effective-window answer tokens",
+        "auxiliary": "mu * contrast sum / effective-window QA count",
+        "vocabulary_chunk_tokens": 128
+      },
+      "scope": "shallow_input_prompt_plus_full_pretrained_shared_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 shared prompt and full Projector; private U/V, optimizer states and fixed keys stay local; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_sigma; private_U_V; global_sigma_only; train_QA_weighted_shared_projector",
+      "prompt": {
+        "effective_tokens": 16,
+        "dimension": 4096,
+        "placement": "immediately_after_complete_native_image_sequence",
+        "depth": "input_only",
+        "kv_prefix": false,
+        "dropout": 0.0,
+        "projector": "trainable",
+        "initialization": "Normal(0,0.02); identical PromptFL/shared sigma; independent nonzero U/V and experts",
+        "fedpgp_rank": 4,
+        "fedpgp_mu": 1.0,
+        "fedpgp_temperature": 0.5,
+        "trip_experts": null,
+        "tokens_per_expert": null,
+        "trip_capacity_train": null,
+        "trip_capacity_infer": null,
+        "trip_cluster_iters": null,
+        "trip_cache_size": null,
+        "trip_cpu_threads": null,
+        "trip_anchor": null,
+        "trip_router": "one QA; final frozen CLIP tokens including CLS; concatenate official AnyRes views; fixed prefill routing",
+        "reference": "no prompt; immutable pretrained projector and original frozen vision/LLM"
+      }
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_prompt_fp32_v2/llava_next/fedpgp_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/trip_vlm": {
+    "contract": {
+      "version": "vlm_mistral_prompt_fp32_v2",
+      "method": "trip_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "prompt_lr": 0.0001
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "template_boundary_whitespace_supervised": false,
+        "reduction": "CE sum / effective-window answer tokens",
+        "auxiliary": "anchor * KL(prompt || frozen reference) sum / effective-window answer tokens",
+        "vocabulary_chunk_tokens": 128
+      },
+      "scope": "shallow_input_prompt_plus_full_pretrained_shared_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 shared prompt and full Projector; private U/V, optimizer states and fixed keys stay local; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_corresponding_experts; train_QA_weighted_shared_projector",
+      "prompt": {
+        "effective_tokens": 16,
+        "dimension": 4096,
+        "placement": "immediately_after_complete_native_image_sequence",
+        "depth": "input_only",
+        "kv_prefix": false,
+        "dropout": 0.0,
+        "projector": "trainable",
+        "initialization": "Normal(0,0.02); identical PromptFL/shared sigma; independent nonzero U/V and experts",
+        "fedpgp_rank": null,
+        "fedpgp_mu": null,
+        "fedpgp_temperature": null,
+        "trip_experts": 4,
+        "tokens_per_expert": 16,
+        "trip_capacity_train": 1.0,
+        "trip_capacity_infer": 2.0,
+        "trip_cluster_iters": 100,
+        "trip_cache_size": 4096,
+        "trip_cpu_threads": 4,
+        "trip_anchor": 1.0,
+        "trip_router": "one QA; final frozen CLIP tokens including CLS; concatenate official AnyRes views; fixed prefill routing",
+        "reference": "no prompt; immutable pretrained projector and original frozen vision/LLM"
+      }
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_prompt_fp32_v2/llava_med/trip_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/trip_vlm": {
+    "contract": {
+      "version": "vlm_mistral_prompt_fp32_v2",
+      "method": "trip_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0001,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "prompt_lr": 0.0001
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "template_boundary_whitespace_supervised": false,
+        "reduction": "CE sum / effective-window answer tokens",
+        "auxiliary": "anchor * KL(prompt || frozen reference) sum / effective-window answer tokens",
+        "vocabulary_chunk_tokens": 128
+      },
+      "scope": "shallow_input_prompt_plus_full_pretrained_shared_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 shared prompt and full Projector; private U/V, optimizer states and fixed keys stay local; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_corresponding_experts; train_QA_weighted_shared_projector",
+      "prompt": {
+        "effective_tokens": 16,
+        "dimension": 4096,
+        "placement": "immediately_after_complete_native_image_sequence",
+        "depth": "input_only",
+        "kv_prefix": false,
+        "dropout": 0.0,
+        "projector": "trainable",
+        "initialization": "Normal(0,0.02); identical PromptFL/shared sigma; independent nonzero U/V and experts",
+        "fedpgp_rank": null,
+        "fedpgp_mu": null,
+        "fedpgp_temperature": null,
+        "trip_experts": 4,
+        "tokens_per_expert": 16,
+        "trip_capacity_train": 1.0,
+        "trip_capacity_infer": 2.0,
+        "trip_cluster_iters": 100,
+        "trip_cache_size": 4096,
+        "trip_cpu_threads": 4,
+        "trip_anchor": 1.0,
+        "trip_router": "one QA; final frozen CLIP tokens including CLS; concatenate official AnyRes views; fixed prefill routing",
+        "reference": "no prompt; immutable pretrained projector and original frozen vision/LLM"
+      }
+    },
+    "defaults": {
+      "lr": 0.0001,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_prompt_fp32_v2/llava_next/trip_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/fedavgadapter_vlm": {
+    "contract": {
+      "version": "vlm_mistral_adapter_fp32_v2",
+      "method": "fedavgadapter_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 5e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "adapter_lr": 5e-05
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0,
+        "auxiliary": null
+      },
+      "scope": "all_32_mistral_FFN_output_bottleneck_adapters_plus_full_pretrained_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 Adapter+Projector upload and broadcast; no private parameters; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_all_adapters_and_full_projector",
+      "selection": {
+        "score": "All Normalized EM, unrounded visible-client macro mean",
+        "best": "save every strictly higher X; retain earlier round on ties",
+        "early_stop": "update stop_ref and reset patience only if X > stop_ref + 0.001",
+        "diagnostic_only": [
+          "balanced_val"
+        ],
+        "test_and_unseen_used": false,
+        "same_checkpoint_for": [
+          "G",
+          "P",
+          "U",
+          "O"
+        ]
+      },
+      "adapter": {
+        "count": 32,
+        "hidden_size": 4096,
+        "bottleneck_size": 256,
+        "activation": "Tanh",
+        "bias": false,
+        "extra_layer_norm": false,
+        "scale": 1.0,
+        "input_dropout": 0.05,
+        "placement": "after_FFN_down_proj_before_decoder_outer_residual",
+        "residual": "u=FFN(RMSNorm(x)); y=x+u+up(tanh(down(dropout(u))))",
+        "initialization": "both projections Normal(0,0.02); neither zero-initialized",
+        "initialization_alignment": "method/client-independent CPU generator; same seed gives identical factors",
+        "dropout_lifecycle": "enabled only in adapters during local training; disabled in all evaluations/generation",
+        "compute": "upstream FP32 dropout input; BF16 autocast linear projections; FP32 master parameters",
+        "reference": {
+          "repository": "https://github.com/AGI-Edgerunners/LLM-Adapters",
+          "commit": "816657208af4db747803f87ba40a4c71383fed7a",
+          "source_file": "peft/src/peft/tuners/bottleneck.py",
+          "source_sha256": "4d437331f23d51e4318ffeb61606c2308e183e4a7bc4705bd5c21a9cb17efc25",
+          "paper": "https://arxiv.org/abs/2304.01933",
+          "paper_sha256": "42e5adc38d4a762077a7060d3c6b6d84d03c1fca132e3ab2581ef3c1245eac7f",
+          "placement_reference": "https://aclanthology.org/2024.findings-acl.598/",
+          "variant": "output_adapter after each Mistral FFN down_proj; user-specified recipe"
+        }
+      },
+      "evaluation_models": "G/P/U use the broadcast global Adapter+Projector; P=G"
+    },
+    "defaults": {
+      "lr": 5e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/fedavgadapter_vlm": {
+    "contract": {
+      "version": "vlm_mistral_adapter_fp32_v2",
+      "method": "fedavgadapter_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 5e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "adapter_lr": 5e-05
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0,
+        "auxiliary": null
+      },
+      "scope": "all_32_mistral_FFN_output_bottleneck_adapters_plus_full_pretrained_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 Adapter+Projector upload and broadcast; no private parameters; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_all_adapters_and_full_projector",
+      "selection": {
+        "score": "All Normalized EM, unrounded visible-client macro mean",
+        "best": "save every strictly higher X; retain earlier round on ties",
+        "early_stop": "update stop_ref and reset patience only if X > stop_ref + 0.001",
+        "diagnostic_only": [
+          "balanced_val"
+        ],
+        "test_and_unseen_used": false,
+        "same_checkpoint_for": [
+          "G",
+          "P",
+          "U",
+          "O"
+        ]
+      },
+      "adapter": {
+        "count": 32,
+        "hidden_size": 4096,
+        "bottleneck_size": 256,
+        "activation": "Tanh",
+        "bias": false,
+        "extra_layer_norm": false,
+        "scale": 1.0,
+        "input_dropout": 0.05,
+        "placement": "after_FFN_down_proj_before_decoder_outer_residual",
+        "residual": "u=FFN(RMSNorm(x)); y=x+u+up(tanh(down(dropout(u))))",
+        "initialization": "both projections Normal(0,0.02); neither zero-initialized",
+        "initialization_alignment": "method/client-independent CPU generator; same seed gives identical factors",
+        "dropout_lifecycle": "enabled only in adapters during local training; disabled in all evaluations/generation",
+        "compute": "upstream FP32 dropout input; BF16 autocast linear projections; FP32 master parameters",
+        "reference": {
+          "repository": "https://github.com/AGI-Edgerunners/LLM-Adapters",
+          "commit": "816657208af4db747803f87ba40a4c71383fed7a",
+          "source_file": "peft/src/peft/tuners/bottleneck.py",
+          "source_sha256": "4d437331f23d51e4318ffeb61606c2308e183e4a7bc4705bd5c21a9cb17efc25",
+          "paper": "https://arxiv.org/abs/2304.01933",
+          "paper_sha256": "42e5adc38d4a762077a7060d3c6b6d84d03c1fca132e3ab2581ef3c1245eac7f",
+          "placement_reference": "https://aclanthology.org/2024.findings-acl.598/",
+          "variant": "output_adapter after each Mistral FFN down_proj; user-specified recipe"
+        }
+      },
+      "evaluation_models": "G/P/U use the broadcast global Adapter+Projector; P=G"
+    },
+    "defaults": {
+      "lr": 5e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/ditto_vlm": {
+    "contract": {
+      "version": "vlm_mistral_adapter_fp32_v2",
+      "method": "ditto_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0,
+        "local_epochs_scope": "per_branch",
+        "total_local_epochs_per_client": 2
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 5e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_independently_per_client_and_branch",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "adapter_lr": 5e-05
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0,
+        "auxiliary": "personal only: lambda/2 * squared_L2_sum(v_i - detached_round_start_w)"
+      },
+      "scope": "all_32_mistral_FFN_output_bottleneck_adapters_plus_full_pretrained_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 upload-branch Adapter+Projector upload/broadcast only; private branch stays local; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_upload_Adapter_and_Projector_only; broadcast_does_not_replace_personal_branch",
+      "selection": {
+        "score": "All Normalized EM, unrounded visible-client macro mean",
+        "best": "save every strictly higher X; retain earlier round on ties",
+        "early_stop": "update stop_ref and reset patience only if X > stop_ref + 0.001",
+        "diagnostic_only": [
+          "balanced_val"
+        ],
+        "test_and_unseen_used": false,
+        "same_checkpoint_for": [
+          "G",
+          "P",
+          "U",
+          "O"
+        ]
+      },
+      "adapter": {
+        "count": 32,
+        "hidden_size": 4096,
+        "bottleneck_size": 256,
+        "activation": "Tanh",
+        "bias": false,
+        "extra_layer_norm": false,
+        "scale": 1.0,
+        "input_dropout": 0.05,
+        "placement": "after_FFN_down_proj_before_decoder_outer_residual",
+        "residual": "u=FFN(RMSNorm(x)); y=x+u+up(tanh(down(dropout(u))))",
+        "initialization": "both projections Normal(0,0.02); neither zero-initialized",
+        "initialization_alignment": "method/client-independent CPU generator; same seed gives identical factors",
+        "dropout_lifecycle": "enabled only in adapters during local training; disabled in all evaluations/generation",
+        "compute": "upstream FP32 dropout input; BF16 autocast linear projections; FP32 master parameters",
+        "reference": {
+          "repository": "https://github.com/AGI-Edgerunners/LLM-Adapters",
+          "commit": "816657208af4db747803f87ba40a4c71383fed7a",
+          "source_file": "peft/src/peft/tuners/bottleneck.py",
+          "source_sha256": "4d437331f23d51e4318ffeb61606c2308e183e4a7bc4705bd5c21a9cb17efc25",
+          "paper": "https://arxiv.org/abs/2304.01933",
+          "paper_sha256": "42e5adc38d4a762077a7060d3c6b6d84d03c1fca132e3ab2581ef3c1245eac7f",
+          "placement_reference": "https://aclanthology.org/2024.findings-acl.598/",
+          "variant": "output_adapter after each Mistral FFN down_proj; user-specified recipe"
+        }
+      },
+      "evaluation_models": "G/U use global w; P uses retained personal v_i including its own Projector",
+      "ditto": {
+        "state_version": "ditto_adapter_branches_v1",
+        "lambda": 1.0,
+        "fold": 0,
+        "lambda_default": "project preset 1.0, configurable using visible validation only",
+        "scope": "all Adapter weights and all Projector weights/biases in both branches",
+        "anchor": "immutable round-start global w_t; never locally updated w or next-round w",
+        "initialization": "same values, independent FP32 parameter storage",
+        "branch_order": [
+          "upload",
+          "personal"
+        ],
+        "local_epochs_per_branch": 1,
+        "gradient_order": "normalize answer CE by window tokens; add proximal gradient once; jointly clip; AdamW",
+        "private_projector_exception": "personal Projector retained across rounds; only upload Projector communicated",
+        "randomness": "upload uses common stream; personal order/dropout use isolated client/fold/round seeds",
+        "reference": {
+          "paper": "https://proceedings.mlr.press/v139/li21h.html",
+          "paper_sha256": "d23b032d76d9033c641ef475d3c16c97228bcce29bac1e596986bc54a403d8ae",
+          "repository": "https://github.com/litian96/ditto",
+          "commit": "26d9b29a62f3872dcdf071be08e897607c283bb4",
+          "source_file": "flearn/trainers_MTL/ditto.py",
+          "source_sha256": "96a4fec01bef5724395b70de5c1a81e3932791c02beb7617e57329f0b17dec55"
+        }
+      }
+    },
+    "defaults": {
+      "lr": 5e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/ditto_vlm": {
+    "contract": {
+      "version": "vlm_mistral_adapter_fp32_v2",
+      "method": "ditto_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0,
+        "local_epochs_scope": "per_branch",
+        "total_local_epochs_per_client": 2
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 5e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_independently_per_client_and_branch",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "adapter_lr": 5e-05
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0,
+        "auxiliary": "personal only: lambda/2 * squared_L2_sum(v_i - detached_round_start_w)"
+      },
+      "scope": "all_32_mistral_FFN_output_bottleneck_adapters_plus_full_pretrained_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 upload-branch Adapter+Projector upload/broadcast only; private branch stays local; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "train_QA_weighted_upload_Adapter_and_Projector_only; broadcast_does_not_replace_personal_branch",
+      "selection": {
+        "score": "All Normalized EM, unrounded visible-client macro mean",
+        "best": "save every strictly higher X; retain earlier round on ties",
+        "early_stop": "update stop_ref and reset patience only if X > stop_ref + 0.001",
+        "diagnostic_only": [
+          "balanced_val"
+        ],
+        "test_and_unseen_used": false,
+        "same_checkpoint_for": [
+          "G",
+          "P",
+          "U",
+          "O"
+        ]
+      },
+      "adapter": {
+        "count": 32,
+        "hidden_size": 4096,
+        "bottleneck_size": 256,
+        "activation": "Tanh",
+        "bias": false,
+        "extra_layer_norm": false,
+        "scale": 1.0,
+        "input_dropout": 0.05,
+        "placement": "after_FFN_down_proj_before_decoder_outer_residual",
+        "residual": "u=FFN(RMSNorm(x)); y=x+u+up(tanh(down(dropout(u))))",
+        "initialization": "both projections Normal(0,0.02); neither zero-initialized",
+        "initialization_alignment": "method/client-independent CPU generator; same seed gives identical factors",
+        "dropout_lifecycle": "enabled only in adapters during local training; disabled in all evaluations/generation",
+        "compute": "upstream FP32 dropout input; BF16 autocast linear projections; FP32 master parameters",
+        "reference": {
+          "repository": "https://github.com/AGI-Edgerunners/LLM-Adapters",
+          "commit": "816657208af4db747803f87ba40a4c71383fed7a",
+          "source_file": "peft/src/peft/tuners/bottleneck.py",
+          "source_sha256": "4d437331f23d51e4318ffeb61606c2308e183e4a7bc4705bd5c21a9cb17efc25",
+          "paper": "https://arxiv.org/abs/2304.01933",
+          "paper_sha256": "42e5adc38d4a762077a7060d3c6b6d84d03c1fca132e3ab2581ef3c1245eac7f",
+          "placement_reference": "https://aclanthology.org/2024.findings-acl.598/",
+          "variant": "output_adapter after each Mistral FFN down_proj; user-specified recipe"
+        }
+      },
+      "evaluation_models": "G/U use global w; P uses retained personal v_i including its own Projector",
+      "ditto": {
+        "state_version": "ditto_adapter_branches_v1",
+        "lambda": 1.0,
+        "fold": 0,
+        "lambda_default": "project preset 1.0, configurable using visible validation only",
+        "scope": "all Adapter weights and all Projector weights/biases in both branches",
+        "anchor": "immutable round-start global w_t; never locally updated w or next-round w",
+        "initialization": "same values, independent FP32 parameter storage",
+        "branch_order": [
+          "upload",
+          "personal"
+        ],
+        "local_epochs_per_branch": 1,
+        "gradient_order": "normalize answer CE by window tokens; add proximal gradient once; jointly clip; AdamW",
+        "private_projector_exception": "personal Projector retained across rounds; only upload Projector communicated",
+        "randomness": "upload uses common stream; personal order/dropout use isolated client/fold/round seeds",
+        "reference": {
+          "paper": "https://proceedings.mlr.press/v139/li21h.html",
+          "paper_sha256": "d23b032d76d9033c641ef475d3c16c97228bcce29bac1e596986bc54a403d8ae",
+          "repository": "https://github.com/litian96/ditto",
+          "commit": "26d9b29a62f3872dcdf071be08e897607c283bb4",
+          "source_file": "flearn/trainers_MTL/ditto.py",
+          "source_sha256": "96a4fec01bef5724395b70de5c1a81e3932791c02beb7617e57329f0b17dec55"
+        }
+      }
+    },
+    "defaults": {
+      "lr": 5e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/feddgga_vlm": {
+    "contract": {
+      "version": "vlm_mistral_adapter_fp32_v2",
+      "method": "feddgga_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 5e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "adapter_lr": 5e-05
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0,
+        "auxiliary": null
+      },
+      "scope": "all_32_mistral_FFN_output_bottleneck_adapters_plus_full_pretrained_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 Adapter+Projector upload/broadcast plus two FP64 GA scores per visible client/round; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "GA_dynamic_weights_shared_by_all_Adapter_and_Projector_tensors",
+      "selection": {
+        "score": "All Normalized EM, unrounded visible-client macro mean",
+        "best": "save every strictly higher X; retain earlier round on ties",
+        "early_stop": "update stop_ref and reset patience only if X > stop_ref + 0.001",
+        "diagnostic_only": [
+          "balanced_val"
+        ],
+        "test_and_unseen_used": false,
+        "same_checkpoint_for": [
+          "G",
+          "P",
+          "U",
+          "O"
+        ]
+      },
+      "adapter": {
+        "count": 32,
+        "hidden_size": 4096,
+        "bottleneck_size": 256,
+        "activation": "Tanh",
+        "bias": false,
+        "extra_layer_norm": false,
+        "scale": 1.0,
+        "input_dropout": 0.05,
+        "placement": "after_FFN_down_proj_before_decoder_outer_residual",
+        "residual": "u=FFN(RMSNorm(x)); y=x+u+up(tanh(down(dropout(u))))",
+        "initialization": "both projections Normal(0,0.02); neither zero-initialized",
+        "initialization_alignment": "method/client-independent CPU generator; same seed gives identical factors",
+        "dropout_lifecycle": "enabled only in adapters during local training; disabled in all evaluations/generation",
+        "compute": "upstream FP32 dropout input; BF16 autocast linear projections; FP32 master parameters",
+        "reference": {
+          "repository": "https://github.com/AGI-Edgerunners/LLM-Adapters",
+          "commit": "816657208af4db747803f87ba40a4c71383fed7a",
+          "source_file": "peft/src/peft/tuners/bottleneck.py",
+          "source_sha256": "4d437331f23d51e4318ffeb61606c2308e183e4a7bc4705bd5c21a9cb17efc25",
+          "paper": "https://arxiv.org/abs/2304.01933",
+          "paper_sha256": "42e5adc38d4a762077a7060d3c6b6d84d03c1fca132e3ab2581ef3c1245eac7f",
+          "placement_reference": "https://aclanthology.org/2024.findings-acl.598/",
+          "variant": "output_adapter after each Mistral FFN down_proj; user-specified recipe"
+        }
+      },
+      "evaluation_models": "G/P/U use the broadcast global Adapter+Projector; P=G",
+      "ga": {
+        "state_version": "vlm_adapter_ga_released_accuracy_v1",
+        "base_step_size": 0.2,
+        "initial_weights": "equal across visible clients; not multiplied by train QA counts",
+        "feedback": "All Normalized EM on identical visible validation QA, local before aggregation and global after broadcast",
+        "update": "gap=global-local; next=normalize(clip(weight-gap/max(abs(gap))*step/M,0,1))",
+        "step_schedule": "base_step-(zero_based_round-1)*base_step/max_rounds",
+        "timing": "round t feedback changes weights for round t+1; no second aggregation",
+        "degenerate_feedback": "zero gap, zero step, or zero clipped sum retains previous weights",
+        "reference_variant": "released accuracy branch: raw gaps, no mean centering; differs from paper Eq.(3)",
+        "validation_selection": "macro G_val; never GA-weighted validation selection",
+        "additional_cost": "one local validation pass/client/round; reuse common G_val as post-aggregation feedback",
+        "reference": {
+          "paper": "https://openaccess.thecvf.com/content/CVPR2023/html/Zhang_Federated_Domain_Generalization_With_Generalization_Adjustment_CVPR_2023_paper.html",
+          "paper_sha256": "1998930fd13c8198c135dd76e478d720813c1458982730ba750458b831981ea3",
+          "repository": "https://github.com/MediaBrain-SJTU/FedDG-GA",
+          "commit": "8d03a24a2af2155dc0b8978afacfdb659146bf62",
+          "source_file": "utils/weight_adjust.py",
+          "source_sha256": "d696b3d8cf7b181b9cafe29811b2e2c40b7c54c4d51b3a613276d9aedb754292",
+          "training_file": "algorithms/fedavg/train_pacs_GA.py",
+          "training_sha256": "068196b152de5064535aa8145de671510119e87e6c51f7fa831310dfae23875a"
+        }
+      }
+    },
+    "defaults": {
+      "lr": 5e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/feddgga_vlm": {
+    "contract": {
+      "version": "vlm_mistral_adapter_fp32_v2",
+      "method": "feddgga_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 5e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "persistent_per_client",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+        "adapter_lr": 5e-05
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+        "template_boundary_whitespace_supervised": false,
+        "pego_lambda": 0.0,
+        "auxiliary": null
+      },
+      "scope": "all_32_mistral_FFN_output_bottleneck_adapters_plus_full_pretrained_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 Adapter+Projector upload/broadcast plus two FP64 GA scores per visible client/round; initial deployment excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "GA_dynamic_weights_shared_by_all_Adapter_and_Projector_tensors",
+      "selection": {
+        "score": "All Normalized EM, unrounded visible-client macro mean",
+        "best": "save every strictly higher X; retain earlier round on ties",
+        "early_stop": "update stop_ref and reset patience only if X > stop_ref + 0.001",
+        "diagnostic_only": [
+          "balanced_val"
+        ],
+        "test_and_unseen_used": false,
+        "same_checkpoint_for": [
+          "G",
+          "P",
+          "U",
+          "O"
+        ]
+      },
+      "adapter": {
+        "count": 32,
+        "hidden_size": 4096,
+        "bottleneck_size": 256,
+        "activation": "Tanh",
+        "bias": false,
+        "extra_layer_norm": false,
+        "scale": 1.0,
+        "input_dropout": 0.05,
+        "placement": "after_FFN_down_proj_before_decoder_outer_residual",
+        "residual": "u=FFN(RMSNorm(x)); y=x+u+up(tanh(down(dropout(u))))",
+        "initialization": "both projections Normal(0,0.02); neither zero-initialized",
+        "initialization_alignment": "method/client-independent CPU generator; same seed gives identical factors",
+        "dropout_lifecycle": "enabled only in adapters during local training; disabled in all evaluations/generation",
+        "compute": "upstream FP32 dropout input; BF16 autocast linear projections; FP32 master parameters",
+        "reference": {
+          "repository": "https://github.com/AGI-Edgerunners/LLM-Adapters",
+          "commit": "816657208af4db747803f87ba40a4c71383fed7a",
+          "source_file": "peft/src/peft/tuners/bottleneck.py",
+          "source_sha256": "4d437331f23d51e4318ffeb61606c2308e183e4a7bc4705bd5c21a9cb17efc25",
+          "paper": "https://arxiv.org/abs/2304.01933",
+          "paper_sha256": "42e5adc38d4a762077a7060d3c6b6d84d03c1fca132e3ab2581ef3c1245eac7f",
+          "placement_reference": "https://aclanthology.org/2024.findings-acl.598/",
+          "variant": "output_adapter after each Mistral FFN down_proj; user-specified recipe"
+        }
+      },
+      "evaluation_models": "G/P/U use the broadcast global Adapter+Projector; P=G",
+      "ga": {
+        "state_version": "vlm_adapter_ga_released_accuracy_v1",
+        "base_step_size": 0.2,
+        "initial_weights": "equal across visible clients; not multiplied by train QA counts",
+        "feedback": "All Normalized EM on identical visible validation QA, local before aggregation and global after broadcast",
+        "update": "gap=global-local; next=normalize(clip(weight-gap/max(abs(gap))*step/M,0,1))",
+        "step_schedule": "base_step-(zero_based_round-1)*base_step/max_rounds",
+        "timing": "round t feedback changes weights for round t+1; no second aggregation",
+        "degenerate_feedback": "zero gap, zero step, or zero clipped sum retains previous weights",
+        "reference_variant": "released accuracy branch: raw gaps, no mean centering; differs from paper Eq.(3)",
+        "validation_selection": "macro G_val; never GA-weighted validation selection",
+        "additional_cost": "one local validation pass/client/round; reuse common G_val as post-aggregation feedback",
+        "reference": {
+          "paper": "https://openaccess.thecvf.com/content/CVPR2023/html/Zhang_Federated_Domain_Generalization_With_Generalization_Adjustment_CVPR_2023_paper.html",
+          "paper_sha256": "1998930fd13c8198c135dd76e478d720813c1458982730ba750458b831981ea3",
+          "repository": "https://github.com/MediaBrain-SJTU/FedDG-GA",
+          "commit": "8d03a24a2af2155dc0b8978afacfdb659146bf62",
+          "source_file": "utils/weight_adjust.py",
+          "source_sha256": "d696b3d8cf7b181b9cafe29811b2e2c40b7c54c4d51b3a613276d9aedb754292",
+          "training_file": "algorithms/fedavg/train_pacs_GA.py",
+          "training_sha256": "068196b152de5064535aa8145de671510119e87e6c51f7fa831310dfae23875a"
+        }
+      }
+    },
+    "defaults": {
+      "lr": 5e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/selectivelayer_vlm": {
+    "contract": {
+      "version": "vlm_mistral_selective_fp32_v2",
+      "method": "selectivelayer_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 2e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "rebuild_per_client_per_round; discard_at_round_end; cumulative_schedule_retained",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "CE sum / accumulated valid answer tokens",
+        "template_boundary_whitespace_supervised": false,
+        "auxiliary": null
+      },
+      "scope": "all_32_original_blocks_candidates_plus_full_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 selected upload and union download + 32 FP32 scores and 2 int64 selections per client/round; initial base excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "each_block_QA_weighted_over_selected_contributors; full_projector_FedAvg; union_broadcast",
+      "selective": {
+        "candidate_type": "original_parameters_only; full_network_retained",
+        "frozen": "CLIP, token_embedding, final_outside_block_RMSNorm, lm_head, NeXT_image_newline",
+        "LLM_reference_lr": 2e-05,
+        "projector_reference_lr": 2e-05,
+        "local_epochs": 1,
+        "optimizer_boundary_state": "discard moments; retain cumulative schedule",
+        "candidate_precision": "persistent FP32; BF16 autocast compute; FP32 gradients/moments/loss/reductions",
+        "teacher_cost": 0,
+        "selection_teacher": "none"
+      },
+      "layer_ft": {
+        "blocks_per_client": 2,
+        "reselect": "every_round",
+        "balance": 5.0,
+        "probe": "extra full train epoch; sum independent microbatch mean-answer-CE squared gradient norms in FP32; no updates",
+        "probe_rng": "restored before formal training; separate loaders",
+        "joint_objective": "released sum(score*x) - lambda*pairwise_binary_disagreement; budget-safe completion",
+        "solver": "SciPy/HiGHS MILP; double precision solver input from FP32 scores",
+        "scipy_version": "1.15.3",
+        "evaluation": "G=P after union broadcast; U global",
+        "reference": "https://github.com/hiyuchang/fed_sel_tune/tree/66f07d374cce65e3ba29bbd460e6b570efe2199f",
+        "optimizer_adaptation": "user AdamW/cosine replaces released SGD; two blocks per client"
+      }
+    },
+    "defaults": {
+      "lr": 2e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_selective_fp32_v2/llava_med/selectivelayer_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/selectivelayer_vlm": {
+    "contract": {
+      "version": "vlm_mistral_selective_fp32_v2",
+      "method": "selectivelayer_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 2e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "rebuild_per_client_per_round; discard_at_round_end; cumulative_schedule_retained",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "CE sum / accumulated valid answer tokens",
+        "template_boundary_whitespace_supervised": false,
+        "auxiliary": null
+      },
+      "scope": "all_32_original_blocks_candidates_plus_full_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 selected upload and union download + 32 FP32 scores and 2 int64 selections per client/round; initial base excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "each_block_QA_weighted_over_selected_contributors; full_projector_FedAvg; union_broadcast",
+      "selective": {
+        "candidate_type": "original_parameters_only; full_network_retained",
+        "frozen": "CLIP, token_embedding, final_outside_block_RMSNorm, lm_head, NeXT_image_newline",
+        "LLM_reference_lr": 2e-05,
+        "projector_reference_lr": 2e-05,
+        "local_epochs": 1,
+        "optimizer_boundary_state": "discard moments; retain cumulative schedule",
+        "candidate_precision": "persistent FP32; BF16 autocast compute; FP32 gradients/moments/loss/reductions",
+        "teacher_cost": 0,
+        "selection_teacher": "none"
+      },
+      "layer_ft": {
+        "blocks_per_client": 2,
+        "reselect": "every_round",
+        "balance": 5.0,
+        "probe": "extra full train epoch; sum independent microbatch mean-answer-CE squared gradient norms in FP32; no updates",
+        "probe_rng": "restored before formal training; separate loaders",
+        "joint_objective": "released sum(score*x) - lambda*pairwise_binary_disagreement; budget-safe completion",
+        "solver": "SciPy/HiGHS MILP; double precision solver input from FP32 scores",
+        "scipy_version": "1.15.3",
+        "evaluation": "G=P after union broadcast; U global",
+        "reference": "https://github.com/hiyuchang/fed_sel_tune/tree/66f07d374cce65e3ba29bbd460e6b570efe2199f",
+        "optimizer_adaptation": "user AdamW/cosine replaces released SGD; two blocks per client"
+      }
+    },
+    "defaults": {
+      "lr": 2e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_selective_fp32_v2/llava_next/selectivelayer_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/fedspu_vlm": {
+    "contract": {
+      "version": "vlm_mistral_selective_fp32_v2",
+      "method": "fedspu_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 2e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "rebuild_per_client_per_round; discard_at_round_end; cumulative_schedule_retained",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "CE sum / accumulated valid answer tokens",
+        "template_boundary_whitespace_supervised": false,
+        "auxiliary": null
+      },
+      "scope": "original_parameters_in_all_32_decoder_blocks_plus_full_pretrained_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 active LLM + full Projector + int64 indices upload/download; G evaluation additionally downloads global inactive complement to temporary copies; initial base excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "each_LLM_coordinate_train_QA_weighted_over_active_contributors; full_projector_FedAvg",
+      "selective": {
+        "candidate_type": "original_parameters_only; full_network_retained",
+        "frozen": "CLIP, token_embedding, final_outside_block_RMSNorm, lm_head, NeXT_image_newline",
+        "LLM_reference_lr": 2e-05,
+        "projector_reference_lr": 2e-05,
+        "local_epochs": 1,
+        "optimizer_boundary_state": "discard moments; retain cumulative schedule",
+        "candidate_precision": "persistent FP32; BF16 autocast compute; FP32 gradients/moments/loss/reductions",
+        "teacher_cost": 0,
+        "selection_teacher": "none"
+      },
+      "fedspu": {
+        "version": "fedspu_llava_v1",
+        "target_LLM_scalar_fraction": 0.0625,
+        "default_budget": "2/32 original decoder parameters, excluding always-active Projector",
+        "calibration": "nearest shape-induced active scalar count, ties choose lower rate; no data used",
+        "mask": "global residual-channel identities; per-block head channels tied across Q/K/V with GQA dimensions; paired SwiGLU hidden units; RMSNorm residual coordinates",
+        "sampling": "independent client CPU RNG; sample once per round; fixed within local epoch",
+        "broadcast": "sample next training mask at completed round end, download only that LLM subset plus full Projector before P validation",
+        "personal_history": "all LLM candidates retained per client in FP32; never replaced by full global blocks",
+        "global_uncovered": "retain previous server coordinate",
+        "client_exit_ES": false,
+        "evaluation": "G/U server; P post-partial-broadcast client",
+        "implementation": "dense original forward/backward; packed active FP32 gradient accumulation and AdamW workspaces; CPU histories and bit-packed coverage",
+        "optimizer_adaptation": "user-specified per-round AdamW replaces original stateless SGD",
+        "weighting_adaptation": "retained train QA counts, not reference client code len(trainloader) batch counts",
+        "reference": {
+          "paper": "https://ojs.aaai.org/index.php/AAAI/article/view/34172",
+          "paper_sha256": "178c214cd766923017e8ed5e6b678ec4cddcc8276a921c56205500b8dfd595fc",
+          "repository": "https://github.com/ZiruNiu0/FedSPU",
+          "commit": "a84aee82a31e9e0e6d6ee28367ef48e550f8801b",
+          "source_sha256": {
+            "CIFAR10/spues.py": "0e3d35f41f421cfcc91f2a588d40d8e477ae1f163f8c46e71590cf15e98be43d",
+            "CIFAR10/spues_client.py": "07aa02e26c786fe73c13401f7f06f564e91f74fa37fa552083f767be44cb1293",
+            "CIFAR10/util.py": "a4e4a35fa8d9b4d3d08fe0696afedfcf8e5b6f681591f9fbb4f8dc6f1e94f037"
+          }
+        }
+      }
+    },
+    "defaults": {
+      "lr": 2e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_selective_fp32_v2/llava_med/fedspu_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/fedspu_vlm": {
+    "contract": {
+      "version": "vlm_mistral_selective_fp32_v2",
+      "method": "fedspu_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 2e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "rebuild_per_client_per_round; discard_at_round_end; cumulative_schedule_retained",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "CE sum / accumulated valid answer tokens",
+        "template_boundary_whitespace_supervised": false,
+        "auxiliary": null
+      },
+      "scope": "original_parameters_in_all_32_decoder_blocks_plus_full_pretrained_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "FP32 active LLM + full Projector + int64 indices upload/download; G evaluation additionally downloads global inactive complement to temporary copies; initial base excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "each_LLM_coordinate_train_QA_weighted_over_active_contributors; full_projector_FedAvg",
+      "selective": {
+        "candidate_type": "original_parameters_only; full_network_retained",
+        "frozen": "CLIP, token_embedding, final_outside_block_RMSNorm, lm_head, NeXT_image_newline",
+        "LLM_reference_lr": 2e-05,
+        "projector_reference_lr": 2e-05,
+        "local_epochs": 1,
+        "optimizer_boundary_state": "discard moments; retain cumulative schedule",
+        "candidate_precision": "persistent FP32; BF16 autocast compute; FP32 gradients/moments/loss/reductions",
+        "teacher_cost": 0,
+        "selection_teacher": "none"
+      },
+      "fedspu": {
+        "version": "fedspu_llava_v1",
+        "target_LLM_scalar_fraction": 0.0625,
+        "default_budget": "2/32 original decoder parameters, excluding always-active Projector",
+        "calibration": "nearest shape-induced active scalar count, ties choose lower rate; no data used",
+        "mask": "global residual-channel identities; per-block head channels tied across Q/K/V with GQA dimensions; paired SwiGLU hidden units; RMSNorm residual coordinates",
+        "sampling": "independent client CPU RNG; sample once per round; fixed within local epoch",
+        "broadcast": "sample next training mask at completed round end, download only that LLM subset plus full Projector before P validation",
+        "personal_history": "all LLM candidates retained per client in FP32; never replaced by full global blocks",
+        "global_uncovered": "retain previous server coordinate",
+        "client_exit_ES": false,
+        "evaluation": "G/U server; P post-partial-broadcast client",
+        "implementation": "dense original forward/backward; packed active FP32 gradient accumulation and AdamW workspaces; CPU histories and bit-packed coverage",
+        "optimizer_adaptation": "user-specified per-round AdamW replaces original stateless SGD",
+        "weighting_adaptation": "retained train QA counts, not reference client code len(trainloader) batch counts",
+        "reference": {
+          "paper": "https://ojs.aaai.org/index.php/AAAI/article/view/34172",
+          "paper_sha256": "178c214cd766923017e8ed5e6b678ec4cddcc8276a921c56205500b8dfd595fc",
+          "repository": "https://github.com/ZiruNiu0/FedSPU",
+          "commit": "a84aee82a31e9e0e6d6ee28367ef48e550f8801b",
+          "source_sha256": {
+            "CIFAR10/spues.py": "0e3d35f41f421cfcc91f2a588d40d8e477ae1f163f8c46e71590cf15e98be43d",
+            "CIFAR10/spues_client.py": "07aa02e26c786fe73c13401f7f06f564e91f74fa37fa552083f767be44cb1293",
+            "CIFAR10/util.py": "a4e4a35fa8d9b4d3d08fe0696afedfcf8e5b6f681591f9fbb4f8dc6f1e94f037"
+          }
+        }
+      }
+    },
+    "defaults": {
+      "lr": 2e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_selective_fp32_v2/llava_next/fedspu_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  },
+  "llava_med/spider_vlm": {
+    "contract": {
+      "version": "vlm_mistral_selective_fp32_v2",
+      "method": "spider_vlm",
+      "backbone": "llava_med",
+      "seed": 0,
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 2e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "rebuild_per_client_per_round; discard_at_round_end; cumulative_schedule_retained",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "CE sum / accumulated valid answer tokens",
+        "template_boundary_whitespace_supervised": false,
+        "auxiliary": null
+      },
+      "scope": "original_layers_30_31_plus_full_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "dense FP32 all-candidate upload/download including anchor coordinates; initial base excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "dense_candidate_FedAvg_by_train_QA_including_anchor_reverted_coordinates",
+      "selective": {
+        "candidate_type": "original_parameters_only; full_network_retained",
+        "frozen": "CLIP, token_embedding, final_outside_block_RMSNorm, lm_head, NeXT_image_newline",
+        "LLM_reference_lr": 2e-05,
+        "projector_reference_lr": 2e-05,
+        "local_epochs": 1,
+        "optimizer_boundary_state": "discard moments; retain cumulative schedule",
+        "candidate_precision": "persistent FP32; BF16 autocast compute; FP32 gradients/moments/loss/reductions",
+        "teacher_cost": 0,
+        "selection_teacher": "none"
+      },
+      "spider": {
+        "candidate_blocks": [
+          30,
+          31
+        ],
+        "projector": "same importance and anchor blending as blocks",
+        "anchor": "immutable pretrained FP32 candidates across all rounds",
+        "general_importance": "per-tensor sigmoid(sample_zscore(abs(anchor))); all-zero=0; nonzero-constant=0.5",
+        "specialized_importance": "same rank of signed sum of normalized, jointly clipped answer gradients",
+        "mask": "G>I: G/(G+I), else 0; divide positive mean then clamp(max=1)",
+        "update": "after EVERY AdamW step, w=M*w_updated+(1-M)*pretrained_anchor",
+        "state": "new AdamW and signed gradient sums each client/round; fixed anchor persists",
+        "evaluation": "G=P after dense broadcast; U global",
+        "reference": "https://github.com/WenkeHuang/SPIDER/tree/197c93454560095ed357e1ebb318c7b2022921fc",
+        "source_choice": "released signed sum; paper 0.85 gradient EMA is not used",
+        "optimizer_adaptation": "user 2e-5 both groups, 3% warmup/cosine replaces legacy two LRs/linear"
+      }
+    },
+    "defaults": {
+      "lr": 2e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_selective_fp32_v2/llava_med/spider_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med"
+    }
+  },
+  "llava_next/spider_vlm": {
+    "contract": {
+      "version": "vlm_mistral_selective_fp32_v2",
+      "method": "spider_vlm",
+      "backbone": "llava_next",
+      "seed": 0,
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "activation_checkpointing": true,
+      "precision": {
+        "quantized": false,
+        "autocast": "bf16",
+        "trainable_master": "fp32",
+        "gradients": "fp32",
+        "adam_moments": "fp32",
+        "loss_reductions": "fp32",
+        "tf32": false
+      },
+      "budget": {
+        "rounds": 200,
+        "micro_batch": 2,
+        "accumulation": 64,
+        "effective_batch": 128,
+        "local_epochs": 1,
+        "eval_every": 1,
+        "checkpoint_every": 10,
+        "min_rounds": 50,
+        "patience": 40,
+        "min_delta_stop_only": 0.001,
+        "smoke_samples": 0
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 2e-05,
+        "projector_lr": 2e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "clip_norm": 1.0,
+        "lifecycle": "rebuild_per_client_per_round; discard_at_round_end; cumulative_schedule_retained",
+        "state_device": "model",
+        "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps"
+      },
+      "loss": {
+        "answer_and_eos_only": true,
+        "reduction": "CE sum / accumulated valid answer tokens",
+        "template_boundary_whitespace_supervised": false,
+        "auxiliary": null
+      },
+      "scope": "original_layers_30_31_plus_full_projector",
+      "lora": null,
+      "sequence": {
+        "max_length": 4096,
+        "overflow": "raise_with_sample_id_no_truncation",
+        "reserve_generation_tokens": 64,
+        "template": "official_mistral_instruct",
+        "short_answer_en": "Answer the question using a single word or phrase.",
+        "short_answer_zh": "请用一个词或简短短语回答问题。"
+      },
+      "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+      "communication_accounting": "dense FP32 all-candidate upload/download including anchor coordinates; initial base excluded",
+      "generation": {
+        "do_sample": false,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 64,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "stop": "eos_or_64_new_tokens",
+        "evaluation_context": "one_QA_at_a_time"
+      },
+      "aggregation": "dense_candidate_FedAvg_by_train_QA_including_anchor_reverted_coordinates",
+      "selective": {
+        "candidate_type": "original_parameters_only; full_network_retained",
+        "frozen": "CLIP, token_embedding, final_outside_block_RMSNorm, lm_head, NeXT_image_newline",
+        "LLM_reference_lr": 2e-05,
+        "projector_reference_lr": 2e-05,
+        "local_epochs": 1,
+        "optimizer_boundary_state": "discard moments; retain cumulative schedule",
+        "candidate_precision": "persistent FP32; BF16 autocast compute; FP32 gradients/moments/loss/reductions",
+        "teacher_cost": 0,
+        "selection_teacher": "none"
+      },
+      "spider": {
+        "candidate_blocks": [
+          30,
+          31
+        ],
+        "projector": "same importance and anchor blending as blocks",
+        "anchor": "immutable pretrained FP32 candidates across all rounds",
+        "general_importance": "per-tensor sigmoid(sample_zscore(abs(anchor))); all-zero=0; nonzero-constant=0.5",
+        "specialized_importance": "same rank of signed sum of normalized, jointly clipped answer gradients",
+        "mask": "G>I: G/(G+I), else 0; divide positive mean then clamp(max=1)",
+        "update": "after EVERY AdamW step, w=M*w_updated+(1-M)*pretrained_anchor",
+        "state": "new AdamW and signed gradient sums each client/round; fixed anchor persists",
+        "evaluation": "G=P after dense broadcast; U global",
+        "reference": "https://github.com/WenkeHuang/SPIDER/tree/197c93454560095ed357e1ebb318c7b2022921fc",
+        "source_choice": "released signed sum; paper 0.85 gradient EMA is not used",
+        "optimizer_adaptation": "user 2e-5 both groups, 3% warmup/cosine replaces legacy two LRs/linear"
+      }
+    },
+    "defaults": {
+      "lr": 2e-05,
+      "projector_lr": 2e-05,
+      "optimizer_device": "model",
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "max_length": 4096,
+      "min_train_rounds": 50,
+      "patience": 40,
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_selective_fp32_v2/llava_next/spider_vlm/unseen0_seed0",
+      "model_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b",
+      "source_path": "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA"
+    }
+  }
+}

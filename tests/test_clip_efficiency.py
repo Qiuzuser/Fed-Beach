@@ -6,7 +6,7 @@ import torch
 import torch.nn as nn
 
 from alg.core.comm import communication
-from network.lora import (
+from network.common.lora import (
     LoRALinear,
     LoRALinearFrozenA,
     LoRAQKVLinear,
@@ -14,10 +14,10 @@ from network.lora import (
     inject_lora,
     inject_lora_frozen_a,
 )
-from network.models import _BiomedCLIPDynamicTextClassifier
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.modelsel import _client_weights
-from util.traineval import clip_autocast
+from network.CLIP.models import _BiomedCLIPDynamicTextClassifier
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.model_selection import _client_weights
+from util.clip.training import clip_autocast
 
 
 class _OneParameter(nn.Module):
@@ -41,11 +41,11 @@ class ClientWeightTests(unittest.TestCase):
 
 
     def test_fedclip_uses_configured_lr(self):
-        from alg.fedclip import fedclip
+        from alg.CLIP.fedclip import fedclip
 
         args = SimpleNamespace(n_clients=2, device='cpu', lr=0.0123)
         models = [_OneParameter(), _OneParameter()]
-        with patch('alg.fedclip.modelsel', return_value=(
+        with patch('alg.CLIP.fedclip.modelsel', return_value=(
                 _OneParameter(), models, [0.5, 0.5])):
             algorithm = fedclip(args)
         for optimizer in algorithm.optimizers:
@@ -164,21 +164,11 @@ class EfficiencyTrackerTests(unittest.TestCase):
             (20, 20),
         )
 
-        select_model = nn.Linear(4, 2)
-        mask = {
-            'weight': torch.tensor([
-                [0.0, 0.0, 0.0, 0.0],
-                [1.0, 1.0, 1.0, 1.0],
-            ]),
-            'bias': torch.zeros(2),
-        }
-        select = tracker_for(
-            'fedselect', select_model,
-            client_masks_for_agg=[mask],
-        )
-        # Six shared float32 values plus ten float32 mask values upload;
-        # the download only needs values because the client owns its mask.
-        self.assertEqual(select.communication_bytes(0), (64, 24))
+        selected = tracker_for('fedspu', nn.Linear(4, 2),
+                               clip_efficiency_payload=lambda _: (40, 40),
+                               clip_efficiency_active_parameters=lambda _: 4)
+        self.assertEqual(selected.communication_bytes(0), (40, 40))
+        self.assertEqual(selected.snapshot()['clients'][0]['trainable_params'], 4)
 
     def test_unique_storage_bytes_deduplicates_views(self):
         parameter = nn.Parameter(torch.zeros(8))

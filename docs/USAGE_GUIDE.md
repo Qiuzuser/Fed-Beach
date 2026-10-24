@@ -1,87 +1,68 @@
 # 当前 benchmark 使用指南
 
-在项目根目录执行下列命令。正式实验协议见 [BENCHMARK_PROTOCOL.md](../BENCHMARK_PROTOCOL.md)，入口总览见 [README.md](../README.md)。
+在项目根目录执行。CLIP方法与全部参数见[模型入口说明](CLIP_METHODS.md)，
+SAM与MedSAM见[SAM入口说明](SAM_METHODS.md)，VLM见[VLM方法清单](VLM_METHODS.md)。
 
-## 五个实验入口
+## CLIP两个模型入口
 
-| 实验 | 脚本 | 留出域设置 |
+| 模型 | 脚本 | 默认预算 |
 |---|---|---|
-| ISIC | run_isic_benchmark.sh | 6折 |
-| GDR | run_gdr_benchmark.sh | 6折 |
-| Camelyon17 | run_camelyon17_benchmark.sh | 5折 |
-| COVID-XR | run_covidxr_benchmark.sh | QU/GZ/UMontreal/RSNA，4折 |
-| VLM | run_vlm_benchmark.sh | SLAKE六客户端，VQA-RAD固定泛化域 |
+| BiomedCLIP ViT-B/16＋PubMedBERT | `run_biomedclip_benchmark.sh` | 13方法×6折×3档LR＝234次训练 |
+| OpenAI CLIP ViT-B/16 | `run_openai_clip_benchmark.sh` | 13方法×6折×3档LR＝234次训练 |
 
-最大200轮，默认每轮1个本地epoch（CLIP FedSelect的LocalAlt两遍数据例外见协议）；CLIP batch32，VLM batch16。每5轮评估，patience8、最少50轮。模型非量化、BF16微调，方法保留自己的优化器及结构参数。完整的选模、通信和显存口径以协议为准。
+两脚本固定各自骨干，共用Fed-ISIC2019数据、统一预处理和各范式配置。
+非量化FP32、关闭AMP/TF32；batch32、每客户端每轮通常1个epoch；最多200轮、每轮验证、
+至少50轮、40次验证不改善早停。G/U方法按G_val、P方法按P_val选模，test/U不参与学习率和轮次选择。
 
-## 启动与续训
+```bash
+source tools/clip/activate_clip_unified_env.sh
+# 只查看计划，不创建实验输出、不训练
+CLIP_PLAN_ONLY=1 bash run_biomedclip_benchmark.sh 0,1 all all
+CLIP_PLAN_ONLY=1 bash run_openai_clip_benchmark.sh 2,3 all all
 
-先激活所需Python环境，或设置 CLIP_PYTHON / VLM_PYTHON 指向解释器。CLIP_DATA_ROOT 是数据集父目录；VLM使用 VLM_DATA_ROOT 和 VLM_MODEL。输出目录及种子分别由 CLIP_SAVE_DIR / CLIP_SEED、VLM_SAVE_DIR / VLM_SEED 控制。
+# 正式运行一个范式；重复调用会恢复兼容checkpoint
+bash run_biomedclip_benchmark.sh 0,1 lora all
+bash run_openai_clip_benchmark.sh 2,3 selective all
 
-~~~bash
-# GPU 0、1运行ISIC全部主表方法、全部折
-bash run_isic_benchmark.sh 0,1 all all
+# 单方法单折，仍搜索三档LR
+bash run_biomedclip_benchmark.sh 0 fedavglora 2 --seed 7
 
-# 单方法全部折 / 单折
-bash run_gdr_benchmark.sh 0 fedavglora all
-bash run_camelyon17_benchmark.sh 1 fedselect 2
+# 查看全部选项
+bash run_biomedclip_benchmark.sh --help
+bash run_openai_clip_benchmark.sh --help
+```
 
-# COVID-XR全部13种方法
-bash run_covidxr_benchmark.sh 0,1 all all
+第二参数支持`all`、`lora`、`full_lora`、`prompt`、`adapter`、`selective`或单方法名；
+第三参数为`all`或留出客户端编号0..5。每个三方法范式每骨干为18项折实验/54次训练，
+`full_lora`额外加入全参数基线，共24项/72次训练。`--single_lr`可显式只跑参考LR，须单独报告预算变化。
 
-# VLM各方法串行，每个方法使用所列GPU分配客户端
-bash run_vlm_benchmark.sh 0,1 all
+环境变量`CLIP_UNIFIED_PYTHON`、`CLIP_UNIFIED_DATA_ROOT`、`CLIP_UNIFIED_ASSETS`、
+`CLIP_UNIFIED_SAVE_DIR`分别覆盖Python、当前ISIC目录、固定权重目录和输出根。
+默认解释器为`.venv-clip-unified/bin/python`。额外选项必须放在三个位置参数之后。
+骨干由入口名称确定，`CLIP_BACKBONES`不再改变它；切换骨干请使用另一脚本。
 
-# 查看方法清单
-bash run_isic_benchmark.sh --help
-~~~
+## 结果与队列
 
-CLIP的 all 只运行[当前13种方法](CLIP_METHODS.md)，VLM的 all 只运行[当前13种方法](VLM_METHODS.md)，两者均为FedAvg全参数基线加四类范式各三种方法。重复调用相同命令会恢复兼容checkpoint；旧协议checkpoint不会自动变成当前协议。CLIP同一GPU的任务串行执行。
+默认产物位于`result/CLIP/<骨干>/<方法>/unseenN_seedS/`，每档LR位于其`trials/`子目录，
+完成后`result.json`记录按可见validation选出的配置、G/P/U/O及搜索成本。
+每次启动会保存独立代码快照、`launch_manifest.json`和`queue_status.json`，位于`result/CLIP/_run/`。
+每GPU一个串行队列；默认等待空闲显存达到16000 MiB再开始任务，可用`--min_free_mib`修改。
 
-COVID-XR必须先生成[四源清理和固定划分清单](COVIDXR_SPLIT.md)。所有方法及训练seed复用同一成员划分；原始CT、隔离样本及Pakistani不会被读入。QU仍缺患者映射时，默认入口拒绝启动，不能以图像文件名代替患者ID。默认新结果目录为`CLIP_v3/COVIDXR_four_sources_audited/`。
+```bash
+python tools/clip/summarize_clip_unified.py --root result/CLIP
+tail -f result/CLIP/biomedclip/fedavglora/unseen2_seed0/train.log
+```
 
-ISIC入口将产物写入`CLIP_SAVE_DIR/方法名/`；其他数据集沿用原目录布局。统一汇总工具支持这两种布局，方法子目录存在时优先读取子目录，不混入外层历史结果。ISIC整套后台队列可使用`tools/run_clip_suite.py --gpus 0,2,3,4,5 --save-dir CLIP_new/ISIC --data-root /data/zlh/datasets --detach`，外层每60秒刷新指标、进度及完整配置；已完成且配置一致的折会跳过。不要与普通脚本并发运行同一折。
+不同骨干分目录，兼容性检查保护权重、数据和配方身份。汇总只读取完成的实验结果；
+计划、排队状态或短程测试不能当作正式性能结果。
 
-## 查看结果与进度
+## 其他模型与历史配方
 
-CLIP的结果解析、查看、进度监控均由 tools/aggregate_results.py 提供。它读取文本/CSV，不加载checkpoint模型张量。指定实际计划折数，避免将只完成1折误报成1/1。
+SAM-B使用`run_sam_benchmark.sh`，MedSAM使用`run_medsam_benchmark.sh`，
+接口为`GPU_IDS [all|范式|方法名] [all|0..6]`；`SAM_PLAN_ONLY=1`只查看计划。
+VLM继续使用`run_llava_med_benchmark.sh` / `run_llava_next_benchmark.sh`，具体配置以[VLM说明](VLM_METHODS.md)为准。
 
-~~~bash
-# 只读查看一次
-python tools/aggregate_results.py --save_dir CLIP_v3/ISIC --folds 6 --print
-
-# 每10秒刷新；Ctrl+C停止
-python tools/aggregate_results.py --save_dir CLIP_v3/COVIDXR_four_sources_audited --folds 4 --watch --interval 10
-
-# 生成Markdown和HTML，默认写到所选输出目录内
-python tools/aggregate_results.py --save_dir CLIP_v3/ISIC --folds 6
-
-# 单任务日志
-tail -f CLIP_v3/ISIC/logs/fedavglora_unseen2_seed0.log
-~~~
-
-Complete表示存在可解析且G/P/U/O齐全的最终结果文件；Recorded only表示仅存在CSV记录，可能仍在运行，也可能已中断。没有查询进程状态，不能由CSV存在推断任务正在运行。CSV回退的分数是已记录checkpoint的暂时结果；用于论文的结果以最终输出为准。
-
-VLM结果保留在 VLM_v3/，上述工具的折数和方法表用于CLIP；VLM训练日志和每个方法的结果文件沿用原训练入口输出。
-
-## 绘图
-
-~~~bash
-python tools/plot_curves.py CLIP_v3/ISIC/fedavglora_biomedclip_lora_unseen2_seed0_metrics.csv
-python tools/plot_curves.py --all --save_dir CLIP_v3/ISIC
-python tools/plot_curves.py --alg fedavglora --save_dir CLIP_v3/ISIC
-~~~
-
-单文件模式也兼容仅包含 round、train_loss_mean、val_loss_mean 的旧损失CSV。默认生成独立的 *_curves.png，不覆盖输入CSV。
-
-## 测试和归档
-
-~~~bash
-python -m unittest discover -s tests -t . -q
-# 或在安装pytest的环境中：
-python -m pytest
-~~~
-
-测试使用CPU小模型、模拟数据和模拟启动命令，不下载模型、不运行真实benchmark。VLM的GPU专用依赖在现有CPU测试夹具中替代，不代表验证了GPU优化器执行。
-
-历史入口、检查脚本、报告和参考源码见 [archive/README.md](../archive/README.md)。退出当前清单的算法与模型快照分别见[CLIP归档](../archive/retired_clip_20260924/README.md)和[VLM归档](../archive/retired_vlm_20260925/README.md)。archive不参与默认测试发现或启动器扫描。数据、checkpoint及原始实验结果目录保持原位。
+旧ISIC启动脚本移至`tools/clip/run_isic_legacy_benchmark.sh`，仍调用`main_leave_one_out.py`，
+保留历史优化/评估配方。`tools/clip/run_clip_suite.py`和`tools/clip/aggregate_results.py`用于该旧产物格式，
+当前两个CLIP模型入口使用`tools/clip/run_clip_unified.py`和`tools/clip/summarize_clip_unified.py`。
+旧的五个CLIP范式/单方法shell脚本已合并，当前实验不再从这些旧路径启动。

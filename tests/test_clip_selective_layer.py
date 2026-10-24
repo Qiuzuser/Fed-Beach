@@ -15,14 +15,14 @@ from torch import nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
-from alg.lastkblocks import lastkblocks
+from alg.CLIP.lastkblocks import lastkblocks
 from main_leave_one_out import parse_args, run_single_experiment
-from network.models import BiomedCLIPLastKBlocksClassifier
+from network.CLIP.models import BiomedCLIPLastKBlocksClassifier
 from tests.test_clip_fedclip import tokenize
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.clip_recording import write_run_config, record_algorithm_round
-from util.evalandprint import load_resume, save_last_checkpoint, _metadata_fingerprint, _server_eval_for_client
-from util.layer_selection import choose_layers
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.recording import write_run_config, record_algorithm_round
+from util.clip.evaluation import load_resume, save_last_checkpoint, _metadata_fingerprint, _server_eval_for_client
+from util.common.layer_selection import choose_layers
 
 
 class Block(nn.Module):
@@ -68,8 +68,8 @@ class Backbone(nn.Module):
 
 def model(k=1):
     backbone = Backbone()
-    with patch('network.models.open_clip.create_model_and_transforms', return_value=(backbone, None, None)), \
-            patch('network.models.open_clip.get_tokenizer', return_value=tokenize):
+    with patch('network.CLIP.models.open_clip.create_model_and_transforms', return_value=(backbone, None, None)), \
+            patch('network.CLIP.models.open_clip.get_tokenizer', return_value=tokenize):
         result = BiomedCLIPLastKBlocksClassifier(3, k, ['alpha', 'beta', 'gamma'])
     assert backbone.text_calls == [(False, False)]
     assert all(not p.requires_grad for p in backbone.text.parameters())
@@ -93,7 +93,7 @@ class SelectiveLayerTests(unittest.TestCase):
             setattr(args, key, value)
         server = model(args.last_k)
         clients = [copy.deepcopy(server) for _ in range(3)]
-        with patch('alg.lastkblocks.modelsel', return_value=(server, clients, [.5, .5, 0.])):
+        with patch('alg.CLIP.lastkblocks.modelsel', return_value=(server, clients, [.5, .5, 0.])):
             algorithm = lastkblocks(args)
         loaders = self.loaders()
         algorithm.attach_train_loaders(loaders)
@@ -247,7 +247,7 @@ class SelectiveLayerTests(unittest.TestCase):
         bank = dict(zip(algorithm.server_model.label_names, algorithm.server_model.text_features))
         algorithm.args.client_label_names = [names, names, ['gamma']]
         data = DataLoader(TensorDataset(torch.randn(2, 4), torch.tensor([0, 1])), batch_size=2)
-        with patch('util.modelsel._build_text_features', side_effect=lambda labels, device, **kw: torch.stack([bank[n] for n in labels])):
+        with patch('util.clip.model_selection._build_text_features', side_effect=lambda labels, device, **kw: torch.stack([bank[n] for n in labels])):
             _server_eval_for_client(algorithm.args, algorithm, data, 0)
         for name, value in before.items():
             torch.testing.assert_close(algorithm.server_model.state_dict()[name], value, rtol=0, atol=0)

@@ -1,5 +1,7 @@
 # FedAvg + CLIP-LoRA 实现核对与当前配置
 
+> 当前ISIC双骨干统一配方见[统一全参/LoRA框架](CLIP_UNIFIED_LORA.md)。本文件保留原方法与历史入口的配方依据。
+
 2026-09-23核对。结论：原实现的双塔全层Q/K/V注入和A/B分别聚合方向正确，但SGD、rank、alpha、dropout、缩放、学习率调度及客户端等权聚合不符合此次指定的官方配置，现已校正。
 
 ## 依据
@@ -23,7 +25,7 @@
 | 优化器 | AdamW，lr=2e-4，weight_decay=0.01，betas=(0.9,0.999)，eps=1e-8 |
 | 调度器 | CosineAnnealingLR，eta_min=1e-6，每次本地optimizer.step后更新，无warmup |
 | 训练图像增强 | 官方RandomResizedCrop(224, scale=(0.08,1), BICUBIC)、随机水平翻转0.5、CLIP均值方差归一化 |
-| 文本模板 | `a photo of a {name}.`，沿用benchmark类别标签 |
+| 文本模板 | `This is a dermoscopic image of {class_name}.`，沿用benchmark类别标签 |
 | 参数量 | 221,184，图像塔110,592、文本塔110,592；`0.221M (0.113%)`，分母为完整BiomedCLIP的195,902,721个参数 |
 
 图像ViT原生将Q/K/V存为一个fused linear；实现为三个独立低秩分支。文本BERT原生具有query/key/value三个linear，分别包装。两种存储方式覆盖相同的三个Attention投影。
@@ -51,13 +53,13 @@ B_global = sum_visible(p_i * B_i)
 
 ## 使用与兼容性
 
-四个入口分别为`run_isic_benchmark.sh`、`run_gdr_benchmark.sh`、`run_camelyon17_benchmark.sh`、`run_covidxr_benchmark.sh`，方法名`fedavglora`。示例（需要空闲GPU时自行选择GPU编号）：
+四个入口分别为`tools/clip/run_isic_legacy_benchmark.sh`、`run_gdr_benchmark.sh`、`run_camelyon17_benchmark.sh`、`run_covidxr_benchmark.sh`，方法名`fedavglora`。示例（需要空闲GPU时自行选择GPU编号）：
 
 ```bash
 CLIP_DATA_ROOT=/data/zlh/datasets/ \
 CLIP_SAVE_DIR=/data/zlh/code/Fed-Beach/CLIP_new/ISIC_LoRA/ \
 CLIP_PYTHON=/home/zhuanglinhao/miniconda3/envs/qkyfl/bin/python \
-bash run_isic_benchmark.sh 0 fedavglora all
+bash tools/clip/run_isic_legacy_benchmark.sh 0 fedavglora all
 ```
 
 本轮只校正和验证实现，没有启动新的LoRA六折正式训练。旧SGD/旧缩放/旧聚合权重checkpoint会被配置指纹拒绝；已有旧结果时使用新的输出目录，避免与旧CSV记录混合。当前完整参数和调度器周期会写入每折`*_config.json`，源码保存为`*_source.zip`。

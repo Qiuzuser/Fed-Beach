@@ -6,7 +6,7 @@ from unittest.mock import patch
 import torch
 
 from tests import test_vlm_fullft_integration as fixtures
-from util.train_vlm import train_vlm
+from util.vlm.training import train_vlm
 
 
 @unittest.skipUnless(importlib.util.find_spec('llava'), 'requires llava-med environment')
@@ -66,7 +66,7 @@ class RealPromptFLTests(unittest.TestCase):
                     captured.append(embeds.detach().clone())
                 handle = hf.register_forward_pre_hook(check_prompt, with_kwargs=True)
                 with patch.object(model, '_encode_train', side_effect=self.encoded), \
-                        patch('network.llava_med.process_images', side_effect=lambda ims, *args: torch.stack(ims)), \
+                        patch('network.VLM.llava_med.process_images', side_effect=lambda ims, *args: torch.stack(ims)), \
                         patch.object(hf.model, '_gradient_checkpointing_func',
                                      wraps=hf.model._gradient_checkpointing_func) as checkpoint_calls:
                     first = model.forward_loss(images, ['long', 'short'], ['a', 'b'], 'cpu')
@@ -118,8 +118,8 @@ class RealPromptFLTests(unittest.TestCase):
                 hook = hf.register_forward_pre_hook(lambda module, args, kwargs: seen.append(kwargs),
                                                     with_kwargs=True)
                 with patch.object(model, '_build_prompt', return_value='fixture'), \
-                        patch('network.llava_med.tokenizer_image_token', return_value=ids[0]), \
-                        patch('network.llava_med.process_images', side_effect=lambda ims, *args: torch.stack(ims)):
+                        patch('network.VLM.llava_med.tokenizer_image_token', return_value=ids[0]), \
+                        patch('network.VLM.llava_med.process_images', side_effect=lambda ims, *args: torch.stack(ims)):
                     actual = model.generate_answers(images[:1], ['q'], 'cpu', max_new_tokens=5)
                     self.assertEqual(actual, [model.tokenizer.decode(reference)])
                     self.assertEqual(model.generate_answers(images[:1], ['q'], 'cpu', max_new_tokens=0), [''])

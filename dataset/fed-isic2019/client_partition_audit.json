@@ -1,0 +1,294 @@
+{
+  "audited_at_utc": "2026-10-20T05:47:06.112899+00:00",
+  "dataset_revision": "d1457caea44f57dfe855bcf67e2ec09bb06781e9",
+  "metadata_source": {
+    "url": "https://isic-challenge-data.s3.amazonaws.com/2019/ISIC_2019_Training_Metadata.csv",
+    "local_path": "source_metadata/ISIC_2019_Training_Metadata.csv",
+    "bytes": 1214351,
+    "sha256": "d93994a8ed201d474de9a7af7e17ec30929cbc4a5220659ecbde17cbe83e9316"
+  },
+  "institution_mapping_source": "https://papers.nips.cc/paper_files/paper/2022/file/232eee8ef411a0a316efa298d7be3c2b-Supplemental-Datasets_and_Benchmarks.pdf (Appendix H.1, Table 8)",
+  "center_mapping": {
+    "0": {
+      "institution": "Barcelona",
+      "acquisition": "BCN"
+    },
+    "1": {
+      "institution": "Vienna",
+      "acquisition": "MoleMax HD"
+    },
+    "2": {
+      "institution": "Vienna",
+      "acquisition": "DermLite FOTO"
+    },
+    "3": {
+      "institution": "Rosendahl",
+      "acquisition": "Rosendahl practice"
+    },
+    "4": {
+      "institution": "MSK",
+      "acquisition": "MSK"
+    },
+    "5": {
+      "institution": "Vienna",
+      "acquisition": "Heine Dermaphot"
+    }
+  },
+  "matched_records": 23247,
+  "unique_lesion_ids": 11847,
+  "lesions_with_multiple_images": 5059,
+  "lesions_crossing_original_train_test": 2302,
+  "lesions_crossing_clients": 9,
+  "images_in_cross_client_lesion_groups": 26,
+  "lesions_crossing_institutions": 0,
+  "cross_client_pair_counts": {
+    "1,2": 9
+  },
+  "cross_train_test_by_center": {
+    "0": 1603,
+    "1": 0,
+    "2": 434,
+    "3": 213,
+    "4": 3,
+    "5": 46
+  },
+  "institution_image_counts": {
+    "Barcelona": 12413,
+    "Vienna": 7756,
+    "Rosendahl": 2259,
+    "MSK": 819
+  },
+  "cross_client_lesions": {
+    "HAM_0002534": [
+      {
+        "split": "train",
+        "path": "ISIC_0027620.jpg",
+        "center": "1",
+        "label": "0",
+        "lesion_id": "HAM_0002534",
+        "institution": "Vienna"
+      },
+      {
+        "split": "test",
+        "path": "ISIC_0029538.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0002534",
+        "institution": "Vienna"
+      },
+      {
+        "split": "test",
+        "path": "ISIC_0024898.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0002534",
+        "institution": "Vienna"
+      }
+    ],
+    "HAM_0006453": [
+      {
+        "split": "train",
+        "path": "ISIC_0030192.jpg",
+        "center": "1",
+        "label": "0",
+        "lesion_id": "HAM_0006453",
+        "institution": "Vienna"
+      },
+      {
+        "split": "train",
+        "path": "ISIC_0029081.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0006453",
+        "institution": "Vienna"
+      },
+      {
+        "split": "train",
+        "path": "ISIC_0025744.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0006453",
+        "institution": "Vienna"
+      }
+    ],
+    "HAM_0001726": [
+      {
+        "split": "train",
+        "path": "ISIC_0024700.jpg",
+        "center": "1",
+        "label": "0",
+        "lesion_id": "HAM_0001726",
+        "institution": "Vienna"
+      },
+      {
+        "split": "train",
+        "path": "ISIC_0024367.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0001726",
+        "institution": "Vienna"
+      },
+      {
+        "split": "train",
+        "path": "ISIC_0029281.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0001726",
+        "institution": "Vienna"
+      }
+    ],
+    "HAM_0003194": [
+      {
+        "split": "train",
+        "path": "ISIC_0026954.jpg",
+        "center": "1",
+        "label": "0",
+        "lesion_id": "HAM_0003194",
+        "institution": "Vienna"
+      },
+      {
+        "split": "test",
+        "path": "ISIC_0032019.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0003194",
+        "institution": "Vienna"
+      }
+    ],
+    "HAM_0003558": [
+      {
+        "split": "train",
+        "path": "ISIC_0026989.jpg",
+        "center": "1",
+        "label": "0",
+        "lesion_id": "HAM_0003558",
+        "institution": "Vienna"
+      },
+      {
+        "split": "test",
+        "path": "ISIC_0025303.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0003558",
+        "institution": "Vienna"
+      },
+      {
+        "split": "test",
+        "path": "ISIC_0030129.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0003558",
+        "institution": "Vienna"
+      }
+    ],
+    "HAM_0005481": [
+      {
+        "split": "train",
+        "path": "ISIC_0030356.jpg",
+        "center": "1",
+        "label": "0",
+        "lesion_id": "HAM_0005481",
+        "institution": "Vienna"
+      },
+      {
+        "split": "train",
+        "path": "ISIC_0029000.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0005481",
+        "institution": "Vienna"
+      },
+      {
+        "split": "train",
+        "path": "ISIC_0025955.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0005481",
+        "institution": "Vienna"
+      }
+    ],
+    "HAM_0000492": [
+      {
+        "split": "train",
+        "path": "ISIC_0029859.jpg",
+        "center": "1",
+        "label": "0",
+        "lesion_id": "HAM_0000492",
+        "institution": "Vienna"
+      },
+      {
+        "split": "train",
+        "path": "ISIC_0027076.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0000492",
+        "institution": "Vienna"
+      },
+      {
+        "split": "train",
+        "path": "ISIC_0028445.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0000492",
+        "institution": "Vienna"
+      }
+    ],
+    "HAM_0004979": [
+      {
+        "split": "train",
+        "path": "ISIC_0032245.jpg",
+        "center": "1",
+        "label": "0",
+        "lesion_id": "HAM_0004979",
+        "institution": "Vienna"
+      },
+      {
+        "split": "train",
+        "path": "ISIC_0028056.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0004979",
+        "institution": "Vienna"
+      },
+      {
+        "split": "train",
+        "path": "ISIC_0026596.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0004979",
+        "institution": "Vienna"
+      }
+    ],
+    "HAM_0000871": [
+      {
+        "split": "train",
+        "path": "ISIC_0030623.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0000871",
+        "institution": "Vienna"
+      },
+      {
+        "split": "test",
+        "path": "ISIC_0026506.jpg",
+        "center": "1",
+        "label": "0",
+        "lesion_id": "HAM_0000871",
+        "institution": "Vienna"
+      },
+      {
+        "split": "test",
+        "path": "ISIC_0025964.jpg",
+        "center": "2",
+        "label": "0",
+        "lesion_id": "HAM_0000871",
+        "institution": "Vienna"
+      }
+    ]
+  },
+  "limitations": [
+    "lesion_id is not patient_id; patient-level independence is not established.",
+    "No original image, label, client assignment or train/test split was changed.",
+    "Counts refer to the original downloaded snapshot before cleaning."
+  ]
+}

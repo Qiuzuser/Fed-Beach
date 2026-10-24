@@ -1,0 +1,141 @@
+from contextlib import nullcontext
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+
+def clip_autocast(device):
+    """Use CUDA BF16 autocast while leaving CPU execution in FP32."""
+    resolved_device = torch.device(device)
+    if resolved_device.type == 'cuda' and torch.cuda.is_available():
+        return torch.autocast(device_type='cuda', dtype=torch.bfloat16)
+    return nullcontext()
+
+
+def train(model, data_loader, optimizer, loss_fun, device, scheduler=None):
+    model.train()
+    loss_all = 0
+    total = 0
+    correct = 0
+    for data, target in data_loader:
+        data = data.to(device).float()
+        target = target.to(device).long()
+        with clip_autocast(device):
+            output = model(data)
+            loss = loss_fun(output, target)
+        loss_all += loss.item()
+        total += target.size(0)
+        pred = output.data.max(1)[1]
+        correct += pred.eq(target.view(-1)).sum().item()
+
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        if scheduler is not None:
+            scheduler.step()
+
+    return loss_all / len(data_loader), correct/total
+
+
+def test(model, data_loader, loss_fun, device, client_id=None):
+    model.eval()
+    loss_all = 0
+    all_preds = []
+    all_targets = []
+    with torch.no_grad():
+        for data, target in data_loader:
+            data = data.to(device).float()
+            target = target.to(device).long()
+            with clip_autocast(device):
+                output = (model(data) if client_id is None
+                          else model(data, client_id=client_id)[1])
+                loss = loss_fun(output, target)
+            loss_all += loss.item()
+            pred = output.data.max(1)[1]
+            all_preds.append(pred.cpu())
+            all_targets.append(target.cpu())
+
+    if not all_targets:
+        raise ValueError('BACC requires a non-empty evaluation set')
+    all_preds = torch.cat(all_preds)
+    all_targets = torch.cat(all_targets)
+    classes = all_targets.unique()
+    per_class_recall = []
+    for c in classes:
+        mask = all_targets == c
+        if mask.sum() > 0:
+            per_class_recall.append((all_preds[mask] == c).float().mean().item())
+    bacc = np.mean(per_class_recall)
+    return loss_all / len(data_loader), bacc
+
+
+def train_prox(args, model, server_model, data_loader, optimizer, loss_fun, device):
+    model.train()
+    loss_all = 0
+    total = 0
+    correct = 0
+    for step, (data, target) in enumerate(data_loader):
+        data = data.to(device).float()
+        target = target.to(device).long()
+        with clip_autocast(device):
+            output = model(data)
+            loss = loss_fun(output, target)
+            if step > 0:
+                w_diff = torch.tensor(0., device=device)
+                for w, w_t in zip(server_model.parameters(), model.parameters()):
+                    w_diff += torch.pow(torch.norm(w - w_t), 2)
+
+                w_diff = torch.sqrt(w_diff)
+                loss += args.mu / 2. * w_diff
+
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+        loss_all += loss.item()
+        total += target.size(0)
+        pred = output.data.max(1)[1]
+        correct += pred.eq(target.view(-1)).sum().item()
+
+    return loss_all / len(data_loader), correct/total
+
+
+def trainwithteacher(model, data_loader, optimizer, loss_fun, device, tmodel, lam, args, flag):
+    model.train()
+    if tmodel:
+        tmodel.eval()
+        if not flag:
+            with torch.no_grad():
+                for key in tmodel.state_dict().keys():
+                    if 'num_batches_tracked' in key:
+                        pass
+                    elif args.nosharebn and 'bn' in key:
+                        pass
+                    else:
+                        model.state_dict()[key].data.copy_(
+                            tmodel.state_dict()[key])
+    loss_all = 0
+    total = 0
+    correct = 0
+    for data, target in data_loader:
+        optimizer.zero_grad()
+
+        data = data.to(device).float()
+        target = target.to(device).long()
+        with clip_autocast(device):
+            output = model(data)
+            f1 = model.get_sel_fea(data, args.plan)
+            loss = loss_fun(output, target)
+            if flag and tmodel:
+                f2 = tmodel.get_sel_fea(data, args.plan).detach()
+                loss += (lam*F.mse_loss(f1, f2))
+        loss_all += loss.item()
+        total += target.size(0)
+        pred = output.data.max(1)[1]
+        correct += pred.eq(target.view(-1)).sum().item()
+
+        loss.backward()
+        optimizer.step()
+
+    return loss_all / len(data_loader), correct/total

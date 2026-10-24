@@ -1,3 +1,5 @@
+> 本文保留legacy实现与来源说明；当前双骨干v2配置、优化器和选模规则以[统一框架](VLM_UNIFIED_FULL_LORA.md)为准。
+
 # FedSA-LoRA-LLaVA†：官方 LLM 配方与平均 B 的全局模型
 
 入口为 `--alg fedsalora_vlm`。† 表示本项目的 LLaVA 联邦适配：保留 FedSA 的共享 A、私有 B 机制，扩展至 Mistral 全部层七类线性投影，额外训练并聚合 Projector，用可见客户端 B 的算术平均构造 G/U 模型。原文没有直接提出这一 VLM 组合。
@@ -56,8 +58,8 @@ checkpoint 保存服务器 A/Projector/平均 B、全部客户端 A/Projector/�
 请使用独立目录：
 
 ```bash
-VLM_SAVE_DIR=./VLM_v3/fedsalora_llava_v1 \
-  bash run_vlm_benchmark.sh 0 fedsalora_vlm
+# 当前原生统一配方；仅打印计划。完整用法见VLM_LAUNCHERS.md
+bash run_llava_med_benchmark.sh 0 fedsalora_vlm all --plan_only
 ```
 
 基础冻结权重仍由相同 `model_name` 加载。保存 RNG 不保证多 GPU 并发次序变化时逐位复现。已有 FedAvg+LoRA、FFA-LoRA 的默认优化配方不受本次 FedSA 修正影响。
@@ -76,11 +78,11 @@ VLM_SAVE_DIR=./VLM_v3/fedsalora_llava_v1 \
 自动准备及排队工具：
 
 ```bash
-python tools/run_fedsa_matched.py --mode prepare \
+python tools/vlm/run_fedsa_matched.py --mode prepare \
   --root VLM_new/fedsalora_fedavg_recipe_comparison \
   --baseline VLM_new/fedavglora_vlm \
   --wait-for VLM_new/fedsalora_precision_comparison
-python tools/run_fedsa_matched.py --mode run \
+python tools/vlm/run_fedsa_matched.py --mode run \
   --root VLM_new/fedsalora_fedavg_recipe_comparison
 ```
 
@@ -92,7 +94,7 @@ python tools/run_fedsa_matched.py --mode run \
 
 `--fedsa_update_precision fp32` 使用持久 FP32 主权重执行同一 SGD 更新，再同步到 BF16 计算副本。前向、反向和梯度仍为 BF16；LoRA A/B 与 Projector 的客户端快照、服务器快照和检查点使用 FP32。共享 A/Projector 的加权规则和评估用 B 的算术平均规则不变。实际通信按 FP32 张量大小计费。默认 `bf16` 保持旧配方及检查点指纹；两种精度的正常恢复互不兼容。
 
-`tools/compare_fedsa_precision.py` 提供独立的断点续训对照：先 `--mode prepare --root <新目录> --source <原始_last.pth> --config <原始_config.json>` 冻结源断点和代码，再用同一环境执行 `--mode run --root <新目录>`。先通过真实批次梯度更新校验，再依次运行 FP32/BF16 两组。各续训 5 个完整通信轮，恢复同一源随机状态，记录逐轮数据顺序及 RNG 校验和，在固定终点评估完整验证集和 G/P/U。FP32 源状态转换在此工具中显式完成，不放宽正式恢复校验。
+`tools/vlm/compare_fedsa_precision.py` 提供独立的断点续训对照：先 `--mode prepare --root <新目录> --source <原始_last.pth> --config <原始_config.json>` 冻结源断点和代码，再用同一环境执行 `--mode run --root <新目录>`。先通过真实批次梯度更新校验，再依次运行 FP32/BF16 两组。各续训 5 个完整通信轮，恢复同一源随机状态，记录逐轮数据顺序及 RNG 校验和，在固定终点评估完整验证集和 G/P/U。FP32 源状态转换在此工具中显式完成，不放宽正式恢复校验。
 
 产物包含独立配置、权重、loss 曲线、EM-ACC、增量通信/显存指标和最终差值汇总。这只能回答当前断点附近的精度敏感性，不能替代从初始化开始的完整 FP32 训练结果；准确率提高与否需要等待实际评估。
 

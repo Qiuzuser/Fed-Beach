@@ -1,0 +1,10 @@
+..... [train] round=1 client=C0 GPU=0 started
+ [train] round=1 client=C0 loss=0.000000 elapsed=0.0s
+ [train] round=1 client=C1 GPU=0 started
+ [train] round=1 client=C1 loss=0.000000 elapsed=0.0s
+ [train] round=1 client=C0 GPU=0 started
+......
+----------------------------------------------------------------------
+Ran 11 tests in 1.685s
+
+OK

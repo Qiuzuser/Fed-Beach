@@ -1,0 +1,16 @@
+{
+  "python": "3.10.21",
+  "libraries": {
+    "torch": "2.6.0",
+    "transformers": "4.36.2",
+    "numpy": "1.26.4",
+    "scipy": "1.15.3",
+    "pytest": "8.3.5"
+  },
+  "asset_complete": {
+    "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336/asset_manifest.json": false,
+    "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b/asset_manifest.json": false,
+    "/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b/asset_manifest.json": false
+  },
+  "formal_7B_training_run": false
+}

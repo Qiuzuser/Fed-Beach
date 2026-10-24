@@ -1,3 +1,5 @@
+> 本文保留legacy实现与来源说明；当前双骨干v2配置、优化器和选模规则以[统一框架](VLM_UNIFIED_PROMPT.md)为准。
+
 # FedPGP-LLaVA†：共享与私有输入 Prompt
 
 新增入口 `fedpgp_vlm`。核查前，项目只有分类式CLIP版FedPGP，没有VLM版；本次实现面向LLaVA-Med生成式VQA的适配，†不能省略。原论文没有直接提出本实现的LLM表征定义或SLAKE/VQA-RAD结果。
@@ -94,8 +96,8 @@ checkpoint保存服务器sigma、每客户端sigma/U/V、独立SGD动量、RNG�
 默认文件前缀 `fedpgp_vlm_n16_b4_seed0`：最佳 `.pth`、最新 `_last.pth`、逐轮 `_loss.csv` / 总loss图、`_metrics.csv`、`_result.txt`；新增 `_loss_components.csv` 记录每轮每客户端任务CE、对比损失、加权正则与总损失。验证teacher-forcing loss为CE，不混入训练对比正则。全部配方写入checkpoint、终端和结果文本。
 
 ```bash
-VLM_SAVE_DIR=./VLM_v3/fedpgp_vlm \
-  bash run_vlm_benchmark.sh 0 fedpgp_vlm
+# 当前原生统一配方；仅打印计划。完整用法见VLM_LAUNCHERS.md
+bash run_llava_med_benchmark.sh 0 fedpgp_vlm all --plan_only
 ```
 
 使用LLaVA-Med环境，或设置 `VLM_PYTHON`。模型、数据和seed沿用 `VLM_MODEL`、`VLM_DATA_ROOT`、`VLM_SEED`。本次没有启动正式7B训练。

@@ -8,7 +8,8 @@ transformers==4.36.2
 tokenizers==0.15.2
 accelerate==0.21.0
 peft==0.4.0
-# Source tools/activate_vlm_env.sh to set BNB_CUDA_VERSION=122.
+# Historical environment only: set BNB_CUDA_VERSION=122 when reproducing it.
+# Current experiments use requirements-vlm-unified.txt.
 bitsandbytes==0.41.0
 sentencepiece==0.1.99
 huggingface_hub==0.25.2

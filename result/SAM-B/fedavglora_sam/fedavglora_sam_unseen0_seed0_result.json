@@ -1,0 +1,309 @@
+{
+  "alg": "fedavglora_sam",
+  "dataset": "Nuclei",
+  "seed": 0,
+  "client_names": [
+    "PanNuke2Adrenal_gland",
+    "PanNuke2Esophagus",
+    "PanNuke3Bile-duct",
+    "PanNuke3Uterus",
+    "MoNuSAC2020",
+    "TNBC",
+    "MoNuSAC2018"
+  ],
+  "class_names": [
+    "Nucleus"
+  ],
+  "model": {
+    "backbone": "sam",
+    "architecture": "vit_b",
+    "checkpoint": "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+    "checkpoint_sha256": "ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912",
+    "input_normalization": "sam",
+    "external_prompts": "none"
+  },
+  "training_protocol": {
+    "recipe": "sam_unified_v1",
+    "objective": "G",
+    "selection_policy": "objective",
+    "selection_metric": "G_val",
+    "X_definition": "G_val",
+    "base_loss": "bce_with_logits",
+    "pos_weight": 2.0,
+    "loss_reduction": "mean",
+    "optimizer": {
+      "name": "Adam",
+      "lr": 0.0001,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.0,
+      "lifecycle": "persistent_per_client",
+      "schedule": "none",
+      "warmup": false,
+      "gradient_clipping": false,
+      "state_aggregation": false
+    },
+    "lora_initialization": "kaiming_uniform_a_sqrt5; B=0; paired rank16/groups4x4"
+  },
+  "selection_metric": "G_val",
+  "selection_score": 0.7957160274187723,
+  "balanced_val": 0.7957160274187723,
+  "unseen_client": 0,
+  "unseen_name": "PanNuke2Adrenal_gland",
+  "visible_clients": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "best_round": 97,
+  "stopped_round": 114,
+  "stopped_early": true,
+  "G_val": 0.7957160274187723,
+  "P_val": 0.7957160274187723,
+  "X_val": 0.7957160274187723,
+  "A_G": 0.7794905801614126,
+  "A_P": 0.7794905801614126,
+  "A_U": 0.8028824329376221,
+  "O_bar": 0.7872878644201492,
+  "details_at_best": {
+    "G_val": {
+      "1": {
+        "nucleus_dice": 0.8375332951545715,
+        "dice": 0.8375332951545715,
+        "n": 13
+      },
+      "2": {
+        "nucleus_dice": 0.8247687816619873,
+        "dice": 0.8247687816619873,
+        "n": 16
+      },
+      "3": {
+        "nucleus_dice": 0.8367128968238831,
+        "dice": 0.8367128968238831,
+        "n": 16
+      },
+      "4": {
+        "nucleus_dice": 0.7053840160369873,
+        "dice": 0.7053840160369873,
+        "n": 21
+      },
+      "5": {
+        "nucleus_dice": 0.8179478645324707,
+        "dice": 0.8179478645324707,
+        "n": 5
+      },
+      "6": {
+        "nucleus_dice": 0.7519493103027344,
+        "dice": 0.7519493103027344,
+        "n": 3
+      }
+    },
+    "P_val": {
+      "1": {
+        "nucleus_dice": 0.8375332951545715,
+        "dice": 0.8375332951545715,
+        "n": 13
+      },
+      "2": {
+        "nucleus_dice": 0.8247687816619873,
+        "dice": 0.8247687816619873,
+        "n": 16
+      },
+      "3": {
+        "nucleus_dice": 0.8367128968238831,
+        "dice": 0.8367128968238831,
+        "n": 16
+      },
+      "4": {
+        "nucleus_dice": 0.7053840160369873,
+        "dice": 0.7053840160369873,
+        "n": 21
+      },
+      "5": {
+        "nucleus_dice": 0.8179478645324707,
+        "dice": 0.8179478645324707,
+        "n": 5
+      },
+      "6": {
+        "nucleus_dice": 0.7519493103027344,
+        "dice": 0.7519493103027344,
+        "n": 3
+      }
+    },
+    "G_test": {
+      "1": {
+        "nucleus_dice": 0.855918288230896,
+        "dice": 0.855918288230896,
+        "n": 25
+      },
+      "2": {
+        "nucleus_dice": 0.7163081765174866,
+        "dice": 0.7163081765174866,
+        "n": 31
+      },
+      "3": {
+        "nucleus_dice": 0.8340852856636047,
+        "dice": 0.8340852856636047,
+        "n": 33
+      },
+      "4": {
+        "nucleus_dice": 0.7442301511764526,
+        "dice": 0.7442301511764526,
+        "n": 41
+      },
+      "5": {
+        "nucleus_dice": 0.7921016812324524,
+        "dice": 0.7921016812324524,
+        "n": 10
+      },
+      "6": {
+        "nucleus_dice": 0.734299898147583,
+        "dice": 0.734299898147583,
+        "n": 6
+      }
+    },
+    "P_test": {
+      "1": {
+        "nucleus_dice": 0.855918288230896,
+        "dice": 0.855918288230896,
+        "n": 25
+      },
+      "2": {
+        "nucleus_dice": 0.7163081765174866,
+        "dice": 0.7163081765174866,
+        "n": 31
+      },
+      "3": {
+        "nucleus_dice": 0.8340852856636047,
+        "dice": 0.8340852856636047,
+        "n": 33
+      },
+      "4": {
+        "nucleus_dice": 0.7442301511764526,
+        "dice": 0.7442301511764526,
+        "n": 41
+      },
+      "5": {
+        "nucleus_dice": 0.7921016812324524,
+        "dice": 0.7921016812324524,
+        "n": 10
+      },
+      "6": {
+        "nucleus_dice": 0.734299898147583,
+        "dice": 0.734299898147583,
+        "n": 6
+      }
+    },
+    "U": {
+      "nucleus_dice": 0.8028824329376221,
+      "dice": 0.8028824329376221,
+      "n": 148
+    }
+  },
+  "efficiency_at_best": {
+    "completed_rounds": 97,
+    "trainable_params": 684037,
+    "total_params": 94419509,
+    "reference_params": 93735472,
+    "params": "0.7M(0.73%)",
+    "upload_bytes": 1592438136,
+    "download_bytes": 1592438136,
+    "comm_bytes": 3184876272,
+    "evaluation_upload_bytes": 0,
+    "evaluation_download_bytes": 0,
+    "client_peak_cuda_bytes": {
+      "1": 31369128172,
+      "2": 31351040236,
+      "3": 31351040236,
+      "4": 31351040236,
+      "5": 31351040236,
+      "6": 31351040236
+    },
+    "peak_cuda_bytes": 31369128172
+  },
+  "efficiency_at_stop": {
+    "completed_rounds": 114,
+    "trainable_params": 684037,
+    "total_params": 94419509,
+    "reference_params": 93735472,
+    "params": "0.7M(0.73%)",
+    "upload_bytes": 1871525232,
+    "download_bytes": 1871525232,
+    "comm_bytes": 3743050464,
+    "evaluation_upload_bytes": 0,
+    "evaluation_download_bytes": 0,
+    "client_peak_cuda_bytes": {
+      "1": 31369128172,
+      "2": 31351040236,
+      "3": 31351040236,
+      "4": 31351040236,
+      "5": 31351040236,
+      "6": 31351040236
+    },
+    "peak_cuda_bytes": 31369128172
+  },
+  "config": {
+    "alg": "fedavglora_sam",
+    "iters": 200,
+    "batch": 4,
+    "lr": 0.0001,
+    "weight_decay": 0.0,
+    "eval_every": 1,
+    "patience": 40,
+    "min_train_rounds": 50,
+    "min_delta": 0.001,
+    "seed": 0,
+    "smoke": false,
+    "num_classes": 1,
+    "lora_r": 16,
+    "lora_alpha": 16.0,
+    "lora_dropout": 0.0,
+    "warmup_ratio": 0.0,
+    "max_grad_norm": 0.0,
+    "recipe": "unified",
+    "selection_policy": "objective",
+    "seg_pos_weight": 2.0,
+    "eval_batch": 8,
+    "checkpoint_every": 10
+  },
+  "precision": "fp32 (no AMP, TF32 disabled)",
+  "protocol": {
+    "version": 3,
+    "sam": "sam_nuclei_loo_v1",
+    "split": "nuclei_mixed_group_70_10_20_v2",
+    "labels": "nuclei_binary_semantic_v1"
+  },
+  "data_split": {
+    "protocol": "nuclei_mixed_group_70_10_20_v2",
+    "assignments_sha256": "2a849d50b35fab5ed66cf0934f38330ea339d389f3889436437d3ca3c463fba7",
+    "manifest": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/dataset/SAM-Nuclei/splits/mixed_group_70_10_20_seed0_v2/manifest.json",
+    "seed": 0,
+    "level": "mixed_patient_slide_and_image",
+    "patient_disjoint": false,
+    "patient_disjoint_clients": [
+      "MoNuSAC2020",
+      "TNBC",
+      "MoNuSAC2018"
+    ],
+    "limitations": [
+      "PanNuke patient/WSI identity is unavailable; its four clients use image groups, not patient groups.",
+      "Exact image and known participant/slide overlap is checked; unknown crops/near duplicates cannot be ruled out.",
+      "Seven clients represent tissue or dataset domains, not seven hospitals.",
+      "Binary masks support semantic nuclei segmentation, not instance segmentation."
+    ],
+    "labels": {
+      "protocol": "nuclei_binary_semantic_v1",
+      "classes": [
+        "Nucleus"
+      ],
+      "definition": "one binary foreground channel: all annotated nuclei",
+      "empty_policy": "keep empty masks; Dice both empty=1, one empty=0"
+    }
+  }
+}

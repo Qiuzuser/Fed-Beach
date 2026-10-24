@@ -1,0 +1,25 @@
+{
+  "python": "3.10.21",
+  "pytorch": "2.6.0+cu124",
+  "transformers": "4.36.2",
+  "cuda_build": "12.4",
+  "cuda_probe_physical_gpu": 2,
+  "formal_model_assets": {
+    "clip-vit-large-patch14-336": {
+      "manifest_sha256": "388ac2978dbceac93f9203572bc989559cd0aad1dec9123d3f52fbbd85ed342b",
+      "complete": false,
+      "local_weight_shards": []
+    },
+    "llava-med-v1.5-mistral-7b": {
+      "manifest_sha256": "7d9be7916ff6e8ea170fff8e932b31b01756a5223ccfae4b57ded743a70ae4f9",
+      "complete": false,
+      "local_weight_shards": []
+    },
+    "llava-v1.6-mistral-7b": {
+      "manifest_sha256": "ede585a314ad1d7f7c23d74422a4155265849bce8267a8d9374a48be765e0c1e",
+      "complete": false,
+      "local_weight_shards": []
+    }
+  },
+  "formal_training_performed": false
+}

@@ -1,0 +1,6 @@
+# Tested with Python 3.13.9; reuse torch/torchvision using --system-site-packages.
+open_clip_torch==2.32.0
+ftfy==6.3.1
+scipy>=1.9  # Selective Layer FT exact MILP solver; validated with 1.16.3
+# Recorded runtime: torch 2.10.0+cu128, transformers 4.57.6, torchvision/timm
+# and other installed scientific packages are fingerprinted in each model identity.

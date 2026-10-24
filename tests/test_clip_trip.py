@@ -11,14 +11,14 @@ from torch import nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
-from alg.tripclip import tripclip, trip_communication, trip_objective
+from alg.CLIP.tripclip import tripclip, trip_communication, trip_objective
 from main_leave_one_out import parse_args
-from network.trip import BiomedCLIPTRIPClassifier, capacity_assignment, cluster_tokens, match_experts, TEACHER_TEMPLATES
+from network.CLIP.trip import BiomedCLIPTRIPClassifier, capacity_assignment, cluster_tokens, match_experts
 from tests.test_clip_efficiency import _FakePooler
 from tests.test_clip_promptfl import TinyText, TinyTokenizer
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.evalandprint import _experiment_fingerprint, _server_eval_for_client, load_resume, save_last_checkpoint
-from util.modelsel import _set_label_space
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.evaluation import _experiment_fingerprint, _server_eval_for_client, load_resume, save_last_checkpoint
+from util.clip.model_selection import _set_label_space
 
 
 class TinyTrunk(nn.Module):
@@ -62,8 +62,8 @@ def make_model(labels=('alpha', 'beta', 'gamma')):
     clip.text.proj = nn.Linear(4, 4)
     clip.text.config = SimpleNamespace(pad_token_id=0)
     clip.logit_scale = nn.Parameter(torch.tensor(.7))
-    with patch('network.models.open_clip.create_model_and_transforms', return_value=(clip, None, None)), \
-            patch('network.models.open_clip.get_tokenizer', return_value=TinyTokenizer()):
+    with patch('network.CLIP.models.open_clip.create_model_and_transforms', return_value=(clip, None, None)), \
+            patch('network.CLIP.models.open_clip.get_tokenizer', return_value=TinyTokenizer()):
         return BiomedCLIPTRIPClassifier(len(labels), labels, n_ctx=2, experts=2,
                                         seed=7, cluster_iters=5, text_chunk=2)
 
@@ -79,7 +79,7 @@ class TRIPTests(unittest.TestCase):
         clients = [copy.deepcopy(server) for _ in range(3)]
         for model, labels in zip(clients, args.client_label_names):
             _set_label_space(model, labels, 'cpu')
-        with patch('alg.tripclip.modelsel', return_value=(server, clients, [.5, .5, 0.])):
+        with patch('alg.CLIP.tripclip.modelsel', return_value=(server, clients, [.5, .5, 0.])):
             algorithm = tripclip(args)
         loaders = [DataLoader(TensorDataset(torch.randn(n, 4, 4), torch.arange(n) % classes), batch_size=2)
                    for n, classes in ((2, 2), (6, 3))] + [None]
@@ -135,6 +135,25 @@ class TRIPTests(unittest.TestCase):
         loss.backward()
         self.assertIsNone(teacher.grad)
         self.assertGreater(logits.grad.count_nonzero().item(), 0)
+
+    def test_teacher_uses_single_dermoscopy_text_and_native_encoder(self):
+        model = make_model()
+        texts = ['This is a dermoscopic image of alpha.',
+                 'This is a dermoscopic image of beta.',
+                 'This is a dermoscopic image of gamma.']
+        model._teacher_cache.clear()
+        with patch.object(model, '_prompt_tokenizer', wraps=TinyTokenizer()) as tokenizer:
+            model._refresh_teacher()
+            model._refresh_teacher()
+        tokenizer.assert_called_once_with(texts)
+        ids = TinyTokenizer()(texts)
+        mask = (ids != model.text_pad_id).long()
+        with torch.no_grad():
+            embeds = model.text_transformer.embeddings.word_embeddings(ids)
+            encoded = model.text_transformer(inputs_embeds=embeds, attention_mask=mask)
+            expected = F.normalize(model.text_proj(model.text_pooler(encoded, mask)), dim=-1)
+        torch.testing.assert_close(model.teacher_features, expected)
+        self.assertFalse(model.teacher_features.requires_grad)
 
     def test_only_independent_input_experts_receive_gradients(self):
         model = make_model()
@@ -258,7 +277,6 @@ class TRIPTests(unittest.TestCase):
         fingerprint = _experiment_fingerprint(args)
         args.trip_gamma = .9
         self.assertNotEqual(_experiment_fingerprint(args), fingerprint)
-        self.assertEqual(len(TEACHER_TEMPLATES), 60)
 
     def test_preprocessing_and_incomplete_round_guards(self):
         from PIL import Image

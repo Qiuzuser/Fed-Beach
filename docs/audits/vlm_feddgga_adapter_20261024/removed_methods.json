@@ -1,0 +1,74 @@
+{
+  "removed_adapter_methods": [
+    "feddat_vlm",
+    "c2a_vlm",
+    "fedsdaf_vlm"
+  ],
+  "retained_adapter_methods": [
+    "fedavgadapter_vlm",
+    "ditto_vlm",
+    "feddgga_vlm"
+  ],
+  "files": [
+    {
+      "path": "alg/VLM/feddat_vlm.py",
+      "sha256": "dc3d4555ad00eb2254e846cb262b75b24f7f84506111ad6173b98aa1738c0db7"
+    },
+    {
+      "path": "network/VLM/feddat_vlm.py",
+      "sha256": "dda4abb02d544385845cf92312096380ddaee624e10101b1dd1096c616513b69"
+    },
+    {
+      "path": "tests/test_vlm_feddat.py",
+      "sha256": "cf8259f1669c1f48ca5aa65703fc2de37dd108e866f6bc5b8f5b3dcc1212087a"
+    },
+    {
+      "path": "tests/test_vlm_feddat_integration.py",
+      "sha256": "7a4be9c9c76c24abdbefce6378a6cd3cb777a7f96d317930f8d9c7b50ef27c65"
+    },
+    {
+      "path": "docs/VLM_FedDAT.md",
+      "sha256": "8aee6d39f425013304b676f0e8aba5ea49248e0e47968ded9d5f99fd3762069a"
+    },
+    {
+      "path": "alg/VLM/c2a_vlm.py",
+      "sha256": "b71be999ea43e7fd1f9954cd081d1265530a8f9013bb31a98b50ceb671c82fa6"
+    },
+    {
+      "path": "network/VLM/c2a_vlm.py",
+      "sha256": "a10dee7535b6a4874887f721bb913757cee234971f5e256ec8f0fafd1eb3f7ca"
+    },
+    {
+      "path": "tests/test_vlm_c2a.py",
+      "sha256": "8b0d4cd7aeea742afa0d983747fd4207f29480ab63e352d34f9b17af28c5367e"
+    },
+    {
+      "path": "tests/test_vlm_c2a_integration.py",
+      "sha256": "483051255b312ebbbb2941eb27a155b22eb4a3e4f9f7e5edde46533bbdc240e1"
+    },
+    {
+      "path": "docs/VLM_C2A.md",
+      "sha256": "f54ed99c2acc78c406e81fed2c782bccbe01ba98c813afe413e0e11c305ee665"
+    },
+    {
+      "path": "alg/VLM/fedsdaf_vlm.py",
+      "sha256": "658f7949ff07856702c1b1ebf8e191483be25e3af68f129e0aa8845589bb3a68"
+    },
+    {
+      "path": "network/VLM/fedsdaf_vlm.py",
+      "sha256": "e8d713775f24db37a91d2cdb3a432d947516e5a3479e47adbc359f879e4be44a"
+    },
+    {
+      "path": "tests/test_vlm_fedsdaf.py",
+      "sha256": "3b33568b387b9981adf15a0ef8a28f99290900da63385f92a9d7c53c60aa6e99"
+    },
+    {
+      "path": "tests/test_vlm_fedsdaf_integration.py",
+      "sha256": "e27d56359bfc4a6c062122154cfdee7ae0d726b35cfd92769da5c83bb8b1ac2e"
+    },
+    {
+      "path": "docs/VLM_FedSDAF.md",
+      "sha256": "1def2d3e7c3676b49c036702bcdc3e225469a16a25d875bd941310067543eeb9"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "layer_ft": {
+    "commit": "66f07d374cce65e3ba29bbd460e6b570efe2199f",
+    "source": "https://raw.githubusercontent.com/hiyuchang/fed_sel_tune/66f07d374cce65e3ba29bbd460e6b570efe2199f/src/helpers/util.py",
+    "sha256": "5d8c6d782b13feec3284ea83fac2b389e402c6851c00979065b3b3f4d329e612",
+    "verified": "released binary disagreement objective and budget completion"
+  },
+  "spider": {
+    "commit": "197c93454560095ed357e1ebb318c7b2022921fc",
+    "source": "https://raw.githubusercontent.com/WenkeHuang/SPIDER/197c93454560095ed357e1ebb318c7b2022921fc/Code/train/SPIDER.py",
+    "sha256": "0d5dd222f76ef67b8e91ae9e99423c41ade53ccdf8d0bf0c253ebb24093163ac",
+    "verified": "signed gradient sum, strict importance comparison, positive-mean mask normalization, pretrained anchor at every step"
+  }
+}

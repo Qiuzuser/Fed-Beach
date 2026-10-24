@@ -1,3 +1,5 @@
+> 本文保留legacy实现与来源说明；当前双骨干v2配置、优化器和选模规则以[统一框架](VLM_UNIFIED_PROMPT.md)为准。
+
 # TRIP-LLaVA†：冻结基座上的输入 Prompt 专家
 
 入口 `trip_vlm`。核查前项目只有 `tripclip`（CLIP 分类版），没有 VLM TRIP；本次新增生成式 VQA 适配。† 表示原论文并未提出这一 LLaVA 组合，尤其下述生成式教师、KL 方向和参数预算属于本项目设计。
@@ -89,11 +91,10 @@ checkpoint保存专家、固定keys、已完成轮次/各客户端轮次、优�
 默认65,536个训练参数，传输FP32专家bank：每客户端每轮上传256KiB、下发256KiB，合计512KiB。训练通信不包含静态keys的一次初始化分发（实际vision维度1024时为16KiB/客户端）、冻结基座初始化、验证/生成消息或checkpoint写盘。keys不计入可训练Params；CPU路由缓存不计入显存。Memory为客户端训练阶段最大PyTorch peak allocated，包含该阶段的教师前向与学生反向；不等于nvidia-smi全部显存占用。
 
 ```bash
-VLM_PYTHON=/home/zhuanglinhao/miniconda3/envs/llava-med/bin/python \
-VLM_SAVE_DIR=./VLM_v3/TRIP \
-  bash run_vlm_benchmark.sh 0 trip_vlm
+# 当前原生统一配方；仅打印计划。完整用法见VLM_LAUNCHERS.md
+bash run_llava_med_benchmark.sh 0 trip_vlm all --plan_only
 ```
 
-要设置图片的4×8预算，可直接调用 `main_vlm.py --alg trip_vlm --n_prompt 32 --trip_experts 4`，为该配置指定独立`--save_path`。这时应同步把对照PromptFL设置为32，才能声称两者参数预算相同。
+上述32-token设置属于历史参考。当前`main_vlm.py --alg trip_vlm`使用统一框架规定的每样本16个有效提示token，参数与运行方式见[VLM统一Prompt](VLM_UNIFIED_PROMPT.md)。
 
 本次只执行功能与回归测试，未运行完整7B数据集训练、未报告或保证泛化提升。测试位于 `tests/test_vlm_trip.py` 与 `tests/test_vlm_trip_integration.py`，覆盖官方聚类函数对照、固定路由、预算/专家独立性、反向KL及梯度、逐专家聚合、每轮AdamW重置、恢复、真实LLaVA FP32/BF16冻结范围、答案位置对齐和缓存生成一致性。

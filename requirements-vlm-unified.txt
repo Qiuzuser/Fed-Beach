@@ -1,0 +1,14 @@
+# Python 3.10. Official llava sources are imported from pinned local checkouts.
+# Quantization libraries (bitsandbytes/QLoRA) are deliberately not required.
+torch==2.6.0
+torchvision==0.21.0
+transformers==4.36.2
+huggingface_hub==0.34.4
+tokenizers==0.15.2
+sentencepiece==0.1.99
+safetensors==0.6.2
+numpy==1.26.4
+scipy==1.15.3
+Pillow==10.4.0
+requests==2.32.4
+pytest==8.3.5

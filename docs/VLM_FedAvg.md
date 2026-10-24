@@ -74,8 +74,6 @@ Params、Comm 和 checkpoint 自动包含视觉参数。Full-FT 的客户端／�
 不下载权重、不占用 GPU；这些检查不替代正式 7B 训练的显存和性能验证。
 
 ```bash
-# 仅示例；本次修正不会自动启动正式实验。
-VLM_PYTHON=/home/zhuanglinhao/miniconda3/envs/llava-med/bin/python \
-VLM_SAVE_DIR=./VLM_v3/FedAvg_full_vision/ \
-bash run_vlm_benchmark.sh 0 fedavg_vlm
+# 当前原生统一配方；仅打印计划。完整用法见VLM_LAUNCHERS.md
+bash run_llava_med_benchmark.sh 0 fedavg_vlm all --plan_only
 ```

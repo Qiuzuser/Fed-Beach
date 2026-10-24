@@ -12,15 +12,15 @@ from torch import nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
-from alg.fedclip import fedclip, fedclip_contrastive_loss
+from alg.CLIP.fedclip import fedclip, fedclip_contrastive_loss
 from main_leave_one_out import parse_args
-from network.models import BiomedCLIPFedCLIPClassifier
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.evalandprint import (
+from network.CLIP.models import BiomedCLIPFedCLIPClassifier
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.evaluation import (
     _metadata_fingerprint, _server_eval_for_client,
     load_resume, save_last_checkpoint,
 )
-from util.modelsel import _set_label_space
+from util.clip.model_selection import _set_label_space
 
 
 def tokenize(texts):
@@ -44,9 +44,9 @@ class TinyCLIP(nn.Module):
 
 def make_model():
     backbone = TinyCLIP()
-    with patch('network.models.open_clip.create_model_and_transforms', return_value=(backbone, None, None)), \
-            patch('network.models.open_clip.get_tokenizer', return_value=tokenize), \
-            patch('network.models.BIOMEDCLIP_FEAT_DIM', 4):
+    with patch('network.CLIP.models.open_clip.create_model_and_transforms', return_value=(backbone, None, None)), \
+            patch('network.CLIP.models.open_clip.get_tokenizer', return_value=tokenize), \
+            patch('network.CLIP.models.BIOMEDCLIP_FEAT_DIM', 4):
         model = BiomedCLIPFedCLIPClassifier(3, ['alpha', 'beta', 'gamma'])
     return model, backbone
 
@@ -61,7 +61,7 @@ class FedCLIPTests(unittest.TestCase):
         args.label_names = ['alpha', 'beta', 'gamma']
         server, _ = make_model()
         clients = [copy.deepcopy(server) for _ in range(3)]
-        with patch('alg.fedclip.modelsel', return_value=(server, clients, [.5, .5, 0.])):
+        with patch('alg.CLIP.fedclip.modelsel', return_value=(server, clients, [.5, .5, 0.])):
             return fedclip(args)
 
     @staticmethod
@@ -120,7 +120,9 @@ class FedCLIPTests(unittest.TestCase):
         self.assertTrue(all(not p.requires_grad for p in backbone.parameters()))
         with torch.no_grad():
             expected = F.normalize(backbone.encode_text(tokenize(
-                ['a photo of a alpha.', 'a photo of a beta.', 'a photo of a gamma.'])), dim=-1)
+                ['This is a dermoscopic image of alpha.',
+                 'This is a dermoscopic image of beta.',
+                 'This is a dermoscopic image of gamma.'])), dim=-1)
         torch.testing.assert_close(model.text_features, expected, rtol=0, atol=0)
         for mode in (True, False, True):
             self.assertIs(model.train(mode), model)
@@ -189,14 +191,14 @@ class FedCLIPTests(unittest.TestCase):
         algorithm = self.algorithm()
         original = algorithm.server_model.text_features.clone()
         local_texts = original[[2, 0]]
-        with patch('util.modelsel._build_text_features', return_value=local_texts):
+        with patch('util.clip.model_selection._build_text_features', return_value=local_texts):
             _set_label_space(algorithm.client_model[0], ['gamma', 'alpha'], 'cpu')
         images = torch.randn(3, 4)
         torch.testing.assert_close(algorithm.client_model[0](images), algorithm.server_model(images)[:, [2, 0]])
         algorithm.client_train(0, [(images, torch.tensor([0, 1, 0]))], 0)
         algorithm.args.client_label_names = [['gamma', 'alpha'], None, None]
         adapter = algorithm.server_model.img_adap[0].weight
-        with patch('util.modelsel._build_text_features', return_value=local_texts):
+        with patch('util.clip.model_selection._build_text_features', return_value=local_texts):
             _server_eval_for_client(algorithm.args, algorithm,
                                    [(images, torch.tensor([0, 1, 0]))], 0)
         self.assertIs(algorithm.server_model.img_adap[0].weight, adapter)

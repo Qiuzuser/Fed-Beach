@@ -1,0 +1,63 @@
+{
+  "existing_four_fold_audit": "docs/audits/vlm_feddgga_adapter_20261024/data_folds.json",
+  "manifest_sha256": "ca708aa0b2d7d2f0e44a6a4d6cffa1783cb354ea9cd7546e36f37f1646f07966",
+  "current_manifest_matches": true,
+  "folds": [
+    {
+      "fold": 0,
+      "train_QA": {
+        "1": 1572,
+        "2": 10705,
+        "3": 22815
+      },
+      "validation_QA": {
+        "1": 225,
+        "2": 1529,
+        "3": 3261
+      },
+      "unseen_QA": 7033
+    },
+    {
+      "fold": 1,
+      "train_QA": {
+        "0": 4923,
+        "2": 10595,
+        "3": 22815
+      },
+      "validation_QA": {
+        "0": 704,
+        "2": 1513,
+        "3": 3261
+      },
+      "unseen_QA": 2248
+    },
+    {
+      "fold": 2,
+      "train_QA": {
+        "0": 4923,
+        "1": 1358,
+        "3": 22815
+      },
+      "validation_QA": {
+        "0": 704,
+        "1": 195,
+        "3": 3261
+      },
+      "unseen_QA": 15292
+    },
+    {
+      "fold": 3,
+      "train_QA": {
+        "0": 4923,
+        "1": 1572,
+        "2": 10705
+      },
+      "validation_QA": {
+        "0": 704,
+        "1": 225,
+        "2": 1529
+      },
+      "unseen_QA": 32600
+    }
+  ]
+}

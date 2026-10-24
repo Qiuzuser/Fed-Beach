@@ -10,14 +10,14 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from alg.fedpego import fedpego
+from alg.CLIP.fedpego import fedpego
 from main_leave_one_out import parse_args
-from network.lora import LoRALinear
-from network.pego import PEGOLinear, PEGOQKVLinear, inject_pego, pego_penalties
+from network.common.lora import LoRALinear
+from network.common.pego import PEGOLinear, PEGOQKVLinear, inject_pego, pego_penalties
 from tests.test_clip_efficiency import _FakeVisual, _FakeTextTransformer
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.clip_recording import record_training, refresh_curves
-from util.evalandprint import _experiment_fingerprint, load_resume, save_last_checkpoint
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.recording import record_training, refresh_curves
+from util.clip.evaluation import _experiment_fingerprint, load_resume, save_last_checkpoint
 
 
 class TinyPEGO(nn.Module):
@@ -35,7 +35,7 @@ class CLIPPEGOTests(unittest.TestCase):
         args = parse_args(['--alg', 'fedpego', '--device', 'cpu', '--lora_r', '2'])
         args.n_clients, args.num_classes, args.unseen_client = 3, 3, 2
         server = TinyPEGO()
-        with patch('alg.fedpego.modelsel', return_value=(
+        with patch('alg.CLIP.fedpego.modelsel', return_value=(
                 server, [copy.deepcopy(server) for _ in range(3)], [.5, .5, 0.])):
             algorithm = fedpego(args)
         loaders = [DataLoader(TensorDataset(torch.randn(n, 3), torch.arange(n) % 3),

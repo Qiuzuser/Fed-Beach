@@ -1,0 +1,341 @@
+{
+  "protocol": "vlm_original_qa_no_binary_conflicts_fold_exclusion_70_10_20_minimal_v2",
+  "seed": 0,
+  "ratios": {
+    "train": 0.7,
+    "validation": 0.1,
+    "test": 0.2
+  },
+  "ratio_unit": "annotated image files; exact largest-remainder quotas per dataset, indivisible image/case groups",
+  "path_base": "this bundle directory",
+  "source_bundle": "../70_10_20_seed0",
+  "source_manifest_sha256": "56eaa4b40bb9483dd1533316aa3bc6b2ed2dfafcef824de90cb0715efdc74d23",
+  "source_assignment_fingerprint": "8562132ba818977bfec92672c0988938d9e2ce3e638b978edb4cce744f4d3ee3",
+  "assignment_fingerprint": "655f560fa9cf5f6096c74f7a462d5f104e12f3b5dc42129ec6e9acb539b6550e",
+  "generator_sha256": "f07e05c9bec66f1ba8c7308cf7dfe8498835b7d6f922af8c051e0760b2d46404",
+  "dataset_files": {
+    "SLAKE-EN": {
+      "train": "../70_10_20_seed0/SLAKE-EN/train.json",
+      "validation": "../70_10_20_seed0/SLAKE-EN/validation.json",
+      "test": "../70_10_20_seed0/SLAKE-EN/test.json"
+    },
+    "VQA-RAD": {
+      "train": "../70_10_20_seed0/VQA-RAD/train.json",
+      "validation": "../70_10_20_seed0/VQA-RAD/validation.json",
+      "test": "../70_10_20_seed0/VQA-RAD/test.json"
+    },
+    "VQA-Med-2019": {
+      "train": "../70_10_20_seed0/VQA-Med-2019/train.json",
+      "validation": "../70_10_20_seed0/VQA-Med-2019/validation.json",
+      "test": "../70_10_20_seed0/VQA-Med-2019/test.json"
+    },
+    "PathVQA": {
+      "train": "PathVQA/train.json",
+      "validation": "PathVQA/validation.json",
+      "test": "PathVQA/test.json"
+    }
+  },
+  "datasets": {
+    "SLAKE-EN": {
+      "train": {
+        "images": 450,
+        "qa_records": 4923,
+        "groups": 450,
+        "unique_pixel_hashes": 450,
+        "answer_type_counts": {
+          "OPEN": 2978,
+          "CLOSED": 1945
+        }
+      },
+      "validation": {
+        "images": 64,
+        "qa_records": 704,
+        "groups": 64,
+        "unique_pixel_hashes": 64,
+        "answer_type_counts": {
+          "OPEN": 424,
+          "CLOSED": 280
+        }
+      },
+      "test": {
+        "images": 128,
+        "qa_records": 1406,
+        "groups": 128,
+        "unique_pixel_hashes": 128,
+        "answer_type_counts": {
+          "OPEN": 850,
+          "CLOSED": 556
+        }
+      }
+    },
+    "VQA-RAD": {
+      "train": {
+        "images": 220,
+        "qa_records": 1572,
+        "groups": 219,
+        "unique_pixel_hashes": 220,
+        "answer_type_counts": {
+          "CLOSED": 911,
+          "OPEN": 661
+        }
+      },
+      "validation": {
+        "images": 31,
+        "qa_records": 225,
+        "groups": 31,
+        "unique_pixel_hashes": 31,
+        "answer_type_counts": {
+          "CLOSED": 130,
+          "OPEN": 95
+        }
+      },
+      "test": {
+        "images": 63,
+        "qa_records": 451,
+        "groups": 63,
+        "unique_pixel_hashes": 63,
+        "answer_type_counts": {
+          "CLOSED": 258,
+          "OPEN": 193
+        }
+      }
+    },
+    "VQA-Med-2019": {
+      "train": {
+        "images": 2940,
+        "qa_records": 10705,
+        "groups": 2940,
+        "unique_pixel_hashes": 2940,
+        "answer_type_counts": {
+          "OPEN": 9613,
+          "CLOSED": 1092
+        }
+      },
+      "validation": {
+        "images": 420,
+        "qa_records": 1529,
+        "groups": 420,
+        "unique_pixel_hashes": 420,
+        "answer_type_counts": {
+          "CLOSED": 156,
+          "OPEN": 1373
+        }
+      },
+      "test": {
+        "images": 840,
+        "qa_records": 3058,
+        "groups": 840,
+        "unique_pixel_hashes": 840,
+        "answer_type_counts": {
+          "OPEN": 2746,
+          "CLOSED": 312
+        }
+      }
+    },
+    "PathVQA": {
+      "train": {
+        "images": 3002,
+        "qa_records": 22815,
+        "groups": 3002,
+        "unique_pixel_hashes": 3002,
+        "answer_type_counts": {
+          "OPEN": 11476,
+          "CLOSED": 11339
+        }
+      },
+      "validation": {
+        "images": 429,
+        "qa_records": 3261,
+        "groups": 429,
+        "unique_pixel_hashes": 429,
+        "answer_type_counts": {
+          "OPEN": 1639,
+          "CLOSED": 1622
+        }
+      },
+      "test": {
+        "images": 857,
+        "qa_records": 6524,
+        "groups": 857,
+        "unique_pixel_hashes": 857,
+        "answer_type_counts": {
+          "CLOSED": 3245,
+          "OPEN": 3279
+        }
+      }
+    }
+  },
+  "qa_records_original": 57205,
+  "qa_records_total": 57173,
+  "qa_by_dataset": {
+    "SLAKE-EN": 7033,
+    "VQA-RAD": 2248,
+    "VQA-Med-2019": 15292,
+    "PathVQA": 32600
+  },
+  "qa_records_deleted_globally": 0,
+  "answers_rewritten": false,
+  "qa_records_quarantined_from_experiment": 32,
+  "source_data_modified": false,
+  "split_assignments_changed": false,
+  "multi_answer_policy": "Quarantine only same-image/question yes/no contradictions; preserve other multi-answer records.",
+  "binary_conflict_quarantine": {
+    "enabled": true,
+    "groups": 16,
+    "qa_records": 32,
+    "qa_by_dataset": {
+      "PathVQA": 32
+    },
+    "qa_by_split": {
+      "train": 28,
+      "validation": 2,
+      "test": 2
+    },
+    "key": "dataset + decoded RGB SHA256 + lowercase/whitespace-normalized question",
+    "answers": "Require both literal yes and no after lowercase/whitespace normalization.",
+    "audit": "audit/binary_yes_no_conflicts.json",
+    "clinical_adjudication": false
+  },
+  "duplicate_policy": "Preserve source multiplicity, including identical QA rows.",
+  "cross_dataset_policy": "Only filter source-side overlap with the held-out dataset in that fold.",
+  "cross_split_overlap": {
+    "train/validation": {
+      "image": 0,
+      "group_id": 0,
+      "image_sha256": 0,
+      "pixel_sha256": 0,
+      "case_id": 0,
+      "medpix_image_id": 0
+    },
+    "train/test": {
+      "image": 0,
+      "group_id": 0,
+      "image_sha256": 0,
+      "pixel_sha256": 0,
+      "case_id": 0,
+      "medpix_image_id": 0
+    },
+    "validation/test": {
+      "image": 0,
+      "group_id": 0,
+      "image_sha256": 0,
+      "pixel_sha256": 0,
+      "case_id": 0,
+      "medpix_image_id": 0
+    }
+  },
+  "annotation_review": "../70_10_20_seed0/annotation_conflicts.json",
+  "cross_dataset_review": "../70_10_20_seed0/cross_dataset_groups.json",
+  "referenced_file_hashes": {
+    "../70_10_20_seed0/SLAKE-EN/train.json": "3f73ab32e3e6d3939d594e88b7d28a55d8e6cedf9b8ce4ae130b5020978c7cf6",
+    "../70_10_20_seed0/SLAKE-EN/validation.json": "06af7e0165d6a09adc1fa051ba49dc0cc1f12b7071adca1d15b4b8211c700250",
+    "../70_10_20_seed0/SLAKE-EN/test.json": "b816e234394c8af7bf1df960e08b2a03b4106b11f914194ca301359aa9afd68c",
+    "../70_10_20_seed0/VQA-RAD/train.json": "2c070150099e2ce7eaab35a50331457ae0a6bc470c73d7e02b50692185883373",
+    "../70_10_20_seed0/VQA-RAD/validation.json": "a4beb029ebf7434f785a9944c90c93173c43e16427ddbf1ccd6d10a84dcd5c70",
+    "../70_10_20_seed0/VQA-RAD/test.json": "8769f9767ebbf01c1ca8ec8414f9f83f9914a046f95851b5b9b2a2c53f5281d3",
+    "../70_10_20_seed0/VQA-Med-2019/train.json": "2b9ba4d79cf807a3068b1b38cfb107272463b39e7b2266f7b11a01aabff751bc",
+    "../70_10_20_seed0/VQA-Med-2019/validation.json": "bbc1e5c791487ff02ee88d4e51d4a5beb74aa70de8d6803c9ac8ce47aa38942a",
+    "../70_10_20_seed0/VQA-Med-2019/test.json": "b44e742b66f0bdb40783bd6b3adb25433885ca3b1adbe5c171514b94ddbbed53",
+    "../70_10_20_seed0/PathVQA/train.json": "ca4a9914271c28ab6264feecd3e6c45f4fe5d2504be25d13219fe22c8eb1af36",
+    "../70_10_20_seed0/PathVQA/validation.json": "126675512bc9c886a8ad7268494fbc676065816c33cdf16346fd7d47a61072d6",
+    "../70_10_20_seed0/PathVQA/test.json": "5f61c081cf98b77de61d283225ae9e1d4cd3423a08dce0dc2f61108ac6897c2b"
+  },
+  "limitations": [
+    "Source-source duplicates remain in folds where neither overlapping dataset is held out.",
+    "Fold-local source exclusions may slightly change the base 70/10/20 proportions.",
+    "Known image/hash/MedPix/case identities are checked; complete patient independence is not established.",
+    "PathVQA is the pinned 32632-record mirror; this does not recover the author original archive.",
+    "This is a standalone data manifest; no training loader or running experiment is switched."
+  ],
+  "folds": [
+    {
+      "path": "leave_one_dataset_out/fold_0_SLAKE-EN.json",
+      "held_out_dataset": "SLAKE-EN",
+      "source_qa_excluded": 0,
+      "source_exclusions": {},
+      "source_target_overlap": {
+        "image": 0,
+        "group_id": 0,
+        "image_sha256": 0,
+        "pixel_sha256": 0,
+        "case_id": 0,
+        "medpix_image_id": 0
+      }
+    },
+    {
+      "path": "leave_one_dataset_out/fold_1_VQA-RAD.json",
+      "held_out_dataset": "VQA-RAD",
+      "source_qa_excluded": 156,
+      "source_exclusions": {
+        "VQA-Med-2019": {
+          "train": 110,
+          "validation": 16,
+          "test": 30
+        }
+      },
+      "source_target_overlap": {
+        "image": 0,
+        "group_id": 0,
+        "image_sha256": 0,
+        "pixel_sha256": 0,
+        "case_id": 0,
+        "medpix_image_id": 0
+      }
+    },
+    {
+      "path": "leave_one_dataset_out/fold_2_VQA-Med-2019.json",
+      "held_out_dataset": "VQA-Med-2019",
+      "source_qa_excluded": 314,
+      "source_exclusions": {
+        "VQA-RAD": {
+          "train": 214,
+          "validation": 30,
+          "test": 70
+        }
+      },
+      "source_target_overlap": {
+        "image": 0,
+        "group_id": 0,
+        "image_sha256": 0,
+        "pixel_sha256": 0,
+        "case_id": 0,
+        "medpix_image_id": 0
+      }
+    },
+    {
+      "path": "leave_one_dataset_out/fold_3_PathVQA.json",
+      "held_out_dataset": "PathVQA",
+      "source_qa_excluded": 0,
+      "source_exclusions": {},
+      "source_target_overlap": {
+        "image": 0,
+        "group_id": 0,
+        "image_sha256": 0,
+        "pixel_sha256": 0,
+        "case_id": 0,
+        "medpix_image_id": 0
+      }
+    }
+  ],
+  "output_file_hashes": {
+    "PathVQA/test.json": "d21d86f3eae71beffc9f216aa5850452a5584a898d209150a747c42dabea2db4",
+    "PathVQA/train.json": "df76c98b0988df53f71775bba006d7a71f6ef775f675e57b3d56626873d8bab4",
+    "PathVQA/validation.json": "9ec3fd4cebedf52c37da03b4fd749adad9ed413efb959a2444bf8aaefbfc52c0",
+    "README.md": "0ea619fad6e95e117d487d05b5b3d8e9d604b321ef0ed9048c5380d16f501a71",
+    "audit/binary_yes_no_conflicts.json": "53548daf414ad5f06ffde4c9b536eda5508fc5817b92c9977851456be8d85f90",
+    "audit/fold_0_SLAKE-EN_exclusions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "audit/fold_1_VQA-RAD_exclusions.json": "d436512fabb91d967a794e80b097bb738efaf1458593a0b6472e617b0fe3585c",
+    "audit/fold_2_VQA-Med-2019_exclusions.json": "05bc661d2d64dad9a389c5a8977bd1e3d993f93cb733a8cef9f989b709d128b6",
+    "audit/fold_3_PathVQA_exclusions.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "fold_sources/held_out_VQA-Med-2019/VQA-RAD/test.json": "142e505626d329bd03bf87a81a47e2d8ae7193e83875d3972976c65dd78ff9e0",
+    "fold_sources/held_out_VQA-Med-2019/VQA-RAD/train.json": "d96302a9cd1793244d65f65724bb7db371b54062962cfb448ee5d3e431eae640",
+    "fold_sources/held_out_VQA-Med-2019/VQA-RAD/validation.json": "112d7e912f9fe26183d98bfd9623224314df6df78ac42f4b1c63a10b5216e1f7",
+    "fold_sources/held_out_VQA-RAD/VQA-Med-2019/test.json": "33b2ae1887d250adf74960404d0269b3b548d40db563a85d9f21023210377f4c",
+    "fold_sources/held_out_VQA-RAD/VQA-Med-2019/train.json": "0f9467e308c8a51e51239aa4924e9c5c49e671a19cfc5b020196020b1350dcc0",
+    "fold_sources/held_out_VQA-RAD/VQA-Med-2019/validation.json": "6026c1ca591b240caea579064009401151cd94675b0935590dd1f44ffb76bcdf",
+    "leave_one_dataset_out/fold_0_SLAKE-EN.json": "058aa8c3ceaff5c80970a1efc253d0def839b58cd773065589f7d3ae8ac9f2cf",
+    "leave_one_dataset_out/fold_1_VQA-RAD.json": "5b6f6b9a4ee9a5099bdf5daa8c1b6f84b71493f53bdea24d5d39343117cdb243",
+    "leave_one_dataset_out/fold_2_VQA-Med-2019.json": "dabb911e685541105661106beb25ad702aa2b95f72172c53ac79d6d0a3275ef1",
+    "leave_one_dataset_out/fold_3_PathVQA.json": "10445267221b10f9a4a22c0a9daaf1b108d597ab15156096ee8276ee1637e57e"
+  }
+}

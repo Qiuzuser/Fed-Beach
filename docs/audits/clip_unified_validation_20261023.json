@@ -1,0 +1,1257 @@
+{
+  "version": "clip_isic_dual_unified_v1",
+  "recorded_at": "2026-10-23T04:36:46.134782+00:00",
+  "scope": "CLIP Full FT and three LoRA methods on BiomedCLIP and OpenAI CLIP ViT-B/16",
+  "formal_experiments_launched": false,
+  "current_runtime_source": {
+    "files_sha256": {
+      "main_clip.py": "104b818e6151d1be6290b6973e52c36daed7c281677ef50d308ee3fd502ae6de",
+      "alg/CLIP/unified.py": "108a9cfeac4b012112c0018f455abee08efe4a3d6c4667a30aa4c42f73238922",
+      "network/CLIP/unified.py": "2d32a0be3eea6392c72c9c8f4d3f72f76e94aaf93910ca2777a5723e07f7c955",
+      "network/CLIP/unified_lora.py": "dd23a59ed4422bc73b3f75f9e795ce6ee444e5f58ac38a90c07bb226af10671c",
+      "network/common/pego.py": "0c77d499bff70fa9e7e50771af9846d2513afbd7e52596bcee840e34e231cf9a",
+      "datautil/clip_unified.py": "41329041ccbecd8bfd06c3abdc962f774b88d8c2ac8f027fe2c46b15bd495f8d",
+      "datautil/isic_split.py": "bd3c942bdddc750a9d4676f7940b338a063c9a8f61cc022557e3afdebc98767c",
+      "util/clip_unified_protocol.py": "796adbfc5594d39864c4550aa7a8468a9d7d0978a45da6fe1cf4d47bc7d86ab8",
+      "util/clip_unified_metrics.py": "e4e6dd7421db5a44effaf1679063d8c2fe4b18f343a46d5821f0046f61fa7d24",
+      "util/federated_efficiency.py": "b6fdb2f2bc40b866d193543b6f07d8c44b1cf0126eb853fd201cf8f979e82407",
+      "util/benchmark_protocol.py": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb"
+    },
+    "sha256": "535db4ca674223624e99095cb646fb22d5a6348683092a043a200ec05f90baf6"
+  },
+  "tests": {
+    "unified_and_launcher": {
+      "run": 23,
+      "passed": 23,
+      "skipped": 0
+    },
+    "existing_clip_regression": {
+      "run": 142,
+      "passed": 135,
+      "skipped": 7,
+      "skip_scope": "optional archived official repositories / opt-in CLIP-AST GPU smoke"
+    },
+    "total_run": 165,
+    "total_passed": 158,
+    "total_skipped": 7
+  },
+  "native_gpu_cases": {
+    "cases": [
+      {
+        "backbone": "biomedclip",
+        "method": "fedavg",
+        "rounds": 2,
+        "configured_batch": 32,
+        "actual_max_batch": 2,
+        "trainable_parameters": 195902721,
+        "shared_parameters": 195902721,
+        "private_parameters_per_client": 0,
+        "optimizer_state_dtype": "torch.float32",
+        "client_optimizer_steps_at_stop": 2,
+        "cosine_next_lr_at_stop": 1e-06,
+        "complete_best_checkpoint": true,
+        "selection_metric": "G_val",
+        "best_round": 1,
+        "source_clients": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "heldout_client": 5,
+        "G_equals_P": true,
+        "communication_exact_bytes_checked": true,
+        "code_sha256_at_execution": "e8959bbc7b10c5be9a571ff50ce90e53f5f592b4d0b56f2d4c6f0207bea0263d",
+        "subsequently_changed_files": [
+          "main_clip.py"
+        ],
+        "current_training_core_unchanged": true,
+        "log": "/tmp/clip_unified_gpu_v1/biomedclip_fedavg.log",
+        "output": "/tmp/clip_unified_gpu_v1/biomedclip/fedavg",
+        "returncode": 0
+      },
+      {
+        "backbone": "biomedclip",
+        "method": "fedavglora",
+        "rounds": 2,
+        "configured_batch": 32,
+        "actual_max_batch": 2,
+        "trainable_parameters": 1769472,
+        "shared_parameters": 1769472,
+        "private_parameters_per_client": 0,
+        "optimizer_state_dtype": "torch.float32",
+        "client_optimizer_steps_at_stop": 2,
+        "cosine_next_lr_at_stop": 1e-06,
+        "complete_best_checkpoint": true,
+        "selection_metric": "G_val",
+        "best_round": 1,
+        "source_clients": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "heldout_client": 5,
+        "G_equals_P": true,
+        "communication_exact_bytes_checked": true,
+        "code_sha256_at_execution": "e8959bbc7b10c5be9a571ff50ce90e53f5f592b4d0b56f2d4c6f0207bea0263d",
+        "subsequently_changed_files": [
+          "main_clip.py"
+        ],
+        "current_training_core_unchanged": true,
+        "log": "/tmp/clip_unified_gpu_v1/biomedclip_fedavglora.log",
+        "output": "/tmp/clip_unified_gpu_v1/biomedclip/fedavglora",
+        "returncode": 0
+      },
+      {
+        "backbone": "biomedclip",
+        "method": "fedsalora",
+        "rounds": 2,
+        "configured_batch": 32,
+        "actual_max_batch": 2,
+        "trainable_parameters": 1769472,
+        "shared_parameters": 884736,
+        "private_parameters_per_client": 884736,
+        "optimizer_state_dtype": "torch.float32",
+        "client_optimizer_steps_at_stop": 2,
+        "cosine_next_lr_at_stop": 1e-06,
+        "complete_best_checkpoint": true,
+        "selection_metric": "P_val",
+        "best_round": 1,
+        "source_clients": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "heldout_client": 5,
+        "G_equals_P": false,
+        "communication_exact_bytes_checked": true,
+        "code_sha256_at_execution": "e8959bbc7b10c5be9a571ff50ce90e53f5f592b4d0b56f2d4c6f0207bea0263d",
+        "subsequently_changed_files": [
+          "main_clip.py"
+        ],
+        "current_training_core_unchanged": true,
+        "log": "/tmp/clip_unified_gpu_v1/biomedclip_fedsalora.log",
+        "output": "/tmp/clip_unified_gpu_v1/biomedclip/fedsalora",
+        "returncode": 0
+      },
+      {
+        "backbone": "biomedclip",
+        "method": "fedpego",
+        "rounds": 2,
+        "configured_batch": 32,
+        "actual_max_batch": 2,
+        "trainable_parameters": 1769472,
+        "shared_parameters": 1769472,
+        "private_parameters_per_client": 0,
+        "optimizer_state_dtype": "torch.float32",
+        "client_optimizer_steps_at_stop": 2,
+        "cosine_next_lr_at_stop": 1e-06,
+        "complete_best_checkpoint": true,
+        "selection_metric": "G_val",
+        "best_round": 1,
+        "source_clients": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "heldout_client": 5,
+        "G_equals_P": true,
+        "communication_exact_bytes_checked": true,
+        "code_sha256_at_execution": "e8959bbc7b10c5be9a571ff50ce90e53f5f592b4d0b56f2d4c6f0207bea0263d",
+        "subsequently_changed_files": [
+          "main_clip.py"
+        ],
+        "current_training_core_unchanged": true,
+        "log": "/tmp/clip_unified_gpu_v1/biomedclip_fedpego.log",
+        "output": "/tmp/clip_unified_gpu_v1/biomedclip/fedpego",
+        "returncode": 0
+      },
+      {
+        "backbone": "openai_clip",
+        "method": "fedavg",
+        "rounds": 2,
+        "configured_batch": 32,
+        "actual_max_batch": 2,
+        "trainable_parameters": 149620737,
+        "shared_parameters": 149620737,
+        "private_parameters_per_client": 0,
+        "optimizer_state_dtype": "torch.float32",
+        "client_optimizer_steps_at_stop": 2,
+        "cosine_next_lr_at_stop": 1e-06,
+        "complete_best_checkpoint": true,
+        "selection_metric": "G_val",
+        "best_round": 1,
+        "source_clients": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "heldout_client": 5,
+        "G_equals_P": true,
+        "communication_exact_bytes_checked": true,
+        "code_sha256_at_execution": "e8959bbc7b10c5be9a571ff50ce90e53f5f592b4d0b56f2d4c6f0207bea0263d",
+        "subsequently_changed_files": [
+          "main_clip.py"
+        ],
+        "current_training_core_unchanged": true,
+        "log": "/tmp/clip_unified_gpu_v1/openai_clip_fedavg.log",
+        "output": "/tmp/clip_unified_gpu_v1/openai_clip/fedavg",
+        "returncode": 0
+      },
+      {
+        "backbone": "openai_clip",
+        "method": "fedavglora",
+        "rounds": 2,
+        "configured_batch": 32,
+        "actual_max_batch": 2,
+        "trainable_parameters": 1474560,
+        "shared_parameters": 1474560,
+        "private_parameters_per_client": 0,
+        "optimizer_state_dtype": "torch.float32",
+        "client_optimizer_steps_at_stop": 2,
+        "cosine_next_lr_at_stop": 1e-06,
+        "complete_best_checkpoint": true,
+        "selection_metric": "G_val",
+        "best_round": 1,
+        "source_clients": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "heldout_client": 5,
+        "G_equals_P": true,
+        "communication_exact_bytes_checked": true,
+        "code_sha256_at_execution": "e8959bbc7b10c5be9a571ff50ce90e53f5f592b4d0b56f2d4c6f0207bea0263d",
+        "subsequently_changed_files": [
+          "main_clip.py"
+        ],
+        "current_training_core_unchanged": true,
+        "log": "/tmp/clip_unified_gpu_v1/openai_clip_fedavglora.log",
+        "output": "/tmp/clip_unified_gpu_v1/openai_clip/fedavglora",
+        "returncode": 0
+      },
+      {
+        "backbone": "openai_clip",
+        "method": "fedsalora",
+        "rounds": 2,
+        "configured_batch": 32,
+        "actual_max_batch": 2,
+        "trainable_parameters": 1474560,
+        "shared_parameters": 737280,
+        "private_parameters_per_client": 737280,
+        "optimizer_state_dtype": "torch.float32",
+        "client_optimizer_steps_at_stop": 2,
+        "cosine_next_lr_at_stop": 1e-06,
+        "complete_best_checkpoint": true,
+        "selection_metric": "P_val",
+        "best_round": 1,
+        "source_clients": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "heldout_client": 5,
+        "G_equals_P": false,
+        "communication_exact_bytes_checked": true,
+        "code_sha256_at_execution": "e8959bbc7b10c5be9a571ff50ce90e53f5f592b4d0b56f2d4c6f0207bea0263d",
+        "subsequently_changed_files": [
+          "main_clip.py"
+        ],
+        "current_training_core_unchanged": true,
+        "log": "/tmp/clip_unified_gpu_v1/openai_clip_fedsalora.log",
+        "output": "/tmp/clip_unified_gpu_v1/openai_clip/fedsalora",
+        "returncode": 0
+      },
+      {
+        "backbone": "openai_clip",
+        "method": "fedpego",
+        "rounds": 2,
+        "configured_batch": 32,
+        "actual_max_batch": 2,
+        "trainable_parameters": 1474560,
+        "shared_parameters": 1474560,
+        "private_parameters_per_client": 0,
+        "optimizer_state_dtype": "torch.float32",
+        "client_optimizer_steps_at_stop": 2,
+        "cosine_next_lr_at_stop": 1e-06,
+        "complete_best_checkpoint": true,
+        "selection_metric": "G_val",
+        "best_round": 1,
+        "source_clients": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "heldout_client": 5,
+        "G_equals_P": true,
+        "communication_exact_bytes_checked": true,
+        "code_sha256_at_execution": "e8959bbc7b10c5be9a571ff50ce90e53f5f592b4d0b56f2d4c6f0207bea0263d",
+        "subsequently_changed_files": [
+          "main_clip.py"
+        ],
+        "current_training_core_unchanged": true,
+        "log": "/tmp/clip_unified_gpu_v1/openai_clip_fedpego.log",
+        "output": "/tmp/clip_unified_gpu_v1/openai_clip/fedpego",
+        "returncode": 0
+      }
+    ],
+    "passed": 8
+  },
+  "native_search_and_summary_checks": {
+    "real_search": {
+      "backbone": "openai_clip",
+      "method": "fedsalora",
+      "trials": 3,
+      "total_rounds": 6,
+      "actual_max_batch": 2,
+      "configured_batch": 32,
+      "selection_metric": "P_val",
+      "test_evaluations": 1,
+      "selected_multiplier": 3.0,
+      "resume_did_not_repeat_testing": true,
+      "loser_checkpoints_removed_after_final_result": true,
+      "code_sha256": "535db4ca674223624e99095cb646fb22d5a6348683092a043a200ec05f90baf6"
+    },
+    "summary_rejects_different_reference_lr": true,
+    "formal_experiments_launched": false
+  },
+  "standalone_snapshot": {
+    "snapshot": "/tmp/clip_snapshot_validation_69z4lhjw/code",
+    "code_files_sha256": {
+      "alg/CLIP/unified.py": "108a9cfeac4b012112c0018f455abee08efe4a3d6c4667a30aa4c42f73238922",
+      "datautil/clip_unified.py": "41329041ccbecd8bfd06c3abdc962f774b88d8c2ac8f027fe2c46b15bd495f8d",
+      "datautil/isic_split.py": "bd3c942bdddc750a9d4676f7940b338a063c9a8f61cc022557e3afdebc98767c",
+      "main_clip.py": "104b818e6151d1be6290b6973e52c36daed7c281677ef50d308ee3fd502ae6de",
+      "network/CLIP/__init__.py": "0241b6ca5685c0d372ff621c8b3e78e242e1f9e6c6959379bf510d1c0e553427",
+      "network/CLIP/unified.py": "2d32a0be3eea6392c72c9c8f4d3f72f76e94aaf93910ca2777a5723e07f7c955",
+      "network/CLIP/unified_lora.py": "dd23a59ed4422bc73b3f75f9e795ce6ee444e5f58ac38a90c07bb226af10671c",
+      "network/__init__.py": "dd12a4004811d28646c51c42b5ceadc4e9731399dbe86d0eb876e0d17de66206",
+      "network/common/__init__.py": "6d2d31f3a3ea9a102dd65af6ee15f422ee9910031ebeadfe47e0c6572494243e",
+      "network/common/pego.py": "0c77d499bff70fa9e7e50771af9846d2513afbd7e52596bcee840e34e231cf9a",
+      "run_clip_lora_benchmark.sh": "2e78c1e1ca8ad149660e1cf762e45d1dd09c23ac658b84e6ba391b3781cffc85",
+      "tools/run_clip_unified.py": "8992959e82f7e6209230a6ecf52bb18ed59b98584790b0ceb8f19e5b4fdfbddd",
+      "tools/summarize_clip_unified.py": "219b1a98b842fd4f54a5ee918dfa33468717811db0ccdfe0cc73e605e5f6ad25",
+      "util/benchmark_protocol.py": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb",
+      "util/clip_unified_metrics.py": "e4e6dd7421db5a44effaf1679063d8c2fe4b18f343a46d5821f0046f61fa7d24",
+      "util/clip_unified_protocol.py": "796adbfc5594d39864c4550aa7a8468a9d7d0978a45da6fe1cf4d47bc7d86ab8",
+      "util/federated_efficiency.py": "b6fdb2f2bc40b866d193543b6f07d8c44b1cf0126eb853fd201cf8f979e82407"
+    },
+    "folds": 48,
+    "training_trials": 144,
+    "preflight": [
+      {
+        "backbone": "biomedclip",
+        "returncode": 0,
+        "counts": {
+          "1": {
+            "train": 2762,
+            "validation": 394,
+            "test": 789
+          },
+          "2": {
+            "train": 2342,
+            "validation": 335,
+            "test": 669
+          },
+          "3": {
+            "train": 1581,
+            "validation": 226,
+            "test": 452
+          },
+          "4": {
+            "train": 573,
+            "validation": 82,
+            "test": 164
+          },
+          "5": {
+            "train": 306,
+            "validation": 44,
+            "test": 87
+          }
+        },
+        "unseen": {
+          "client": 0,
+          "images": 12364
+        }
+      },
+      {
+        "backbone": "openai_clip",
+        "returncode": 0,
+        "counts": {
+          "1": {
+            "train": 2762,
+            "validation": 394,
+            "test": 789
+          },
+          "2": {
+            "train": 2342,
+            "validation": 335,
+            "test": 669
+          },
+          "3": {
+            "train": 1581,
+            "validation": 226,
+            "test": 452
+          },
+          "4": {
+            "train": 573,
+            "validation": 82,
+            "test": 164
+          },
+          "5": {
+            "train": 306,
+            "validation": 44,
+            "test": 87
+          }
+        },
+        "unseen": {
+          "client": 0,
+          "images": 12364
+        }
+      }
+    ]
+  },
+  "dataset": {
+    "protocol": "isic2019_lesion_content_70_10_20_v2",
+    "assignments_sha256": "30bf73e006a0d7302f1023d3c19e873d09357630cd58ea07748cb0245606d9e1",
+    "manifest": "/public/xingyuezhao/research/icml/综述code/dataset/fed-isic2019/splits/lesion_70_10_20_seed0_v2/manifest.json",
+    "manifest_sha256": "697238f479122e8cd47527599a8a78cf00db034d1595ecced4ae21532ceeeb9e",
+    "clients": [
+      "BCN",
+      "HAM_vidir_molemax",
+      "HAM_vidir_modern",
+      "HAM_rosendahl",
+      "MSK",
+      "HAM_vienna_dias"
+    ],
+    "classes": [
+      "MEL",
+      "NV",
+      "BCC",
+      "AK",
+      "BKL",
+      "DF",
+      "VASC",
+      "SCC"
+    ],
+    "counts": {
+      "0": {
+        "total": 12364,
+        "lesions": 3573,
+        "groups": 3572,
+        "splits": {
+          "train": {
+            "images": 8655,
+            "fraction": 0.7000161759948237,
+            "groups": 2500,
+            "group_fraction": 0.6998880179171333,
+            "mean_images_per_group": 3.462,
+            "singleton_group_fraction": 0.1372,
+            "group_size_counts": {
+              "1": 343,
+              "2": 750,
+              "3": 570,
+              "4": 302,
+              "5": 169,
+              "6": 134,
+              "7": 77,
+              "8": 42,
+              "9": 37,
+              "10": 16,
+              "11": 12,
+              "12": 14,
+              "13": 8,
+              "14": 5,
+              "15": 2,
+              "16": 2,
+              "17": 3,
+              "18": 2,
+              "19": 4,
+              "20": 4,
+              "21": 1,
+              "24": 1,
+              "26": 1,
+              "27": 1
+            },
+            "class_counts": {
+              "MEL": 1993,
+              "NV": 2937,
+              "BCC": 1961,
+              "AK": 510,
+              "BKL": 787,
+              "DF": 87,
+              "VASC": 78,
+              "SCC": 302
+            },
+            "class_group_counts": {
+              "MEL": 366,
+              "NV": 895,
+              "BCC": 688,
+              "AK": 165,
+              "BKL": 246,
+              "DF": 28,
+              "VASC": 26,
+              "SCC": 86
+            }
+          },
+          "validation": {
+            "images": 1236,
+            "fraction": 0.09996764801035264,
+            "groups": 357,
+            "group_fraction": 0.09994400895856663,
+            "mean_images_per_group": 3.46218487394958,
+            "singleton_group_fraction": 0.13445378151260504,
+            "group_size_counts": {
+              "1": 48,
+              "2": 105,
+              "3": 84,
+              "4": 45,
+              "5": 24,
+              "6": 19,
+              "7": 10,
+              "8": 7,
+              "9": 6,
+              "10": 2,
+              "11": 2,
+              "12": 1,
+              "13": 1,
+              "14": 1,
+              "20": 1,
+              "31": 1
+            },
+            "class_counts": {
+              "MEL": 285,
+              "NV": 420,
+              "BCC": 280,
+              "AK": 73,
+              "BKL": 112,
+              "DF": 12,
+              "VASC": 11,
+              "SCC": 43
+            },
+            "class_group_counts": {
+              "MEL": 52,
+              "NV": 128,
+              "BCC": 98,
+              "AK": 24,
+              "BKL": 35,
+              "DF": 4,
+              "VASC": 4,
+              "SCC": 12
+            }
+          },
+          "test": {
+            "images": 2473,
+            "fraction": 0.2000161759948237,
+            "groups": 715,
+            "group_fraction": 0.20016797312430012,
+            "mean_images_per_group": 3.458741258741259,
+            "singleton_group_fraction": 0.13706293706293707,
+            "group_size_counts": {
+              "1": 98,
+              "2": 212,
+              "3": 162,
+              "4": 86,
+              "5": 50,
+              "6": 39,
+              "7": 25,
+              "8": 11,
+              "9": 11,
+              "10": 5,
+              "11": 4,
+              "12": 4,
+              "13": 1,
+              "14": 1,
+              "15": 1,
+              "17": 2,
+              "18": 1,
+              "19": 1,
+              "20": 1
+            },
+            "class_counts": {
+              "MEL": 569,
+              "NV": 839,
+              "BCC": 561,
+              "AK": 146,
+              "BKL": 225,
+              "DF": 25,
+              "VASC": 22,
+              "SCC": 86
+            },
+            "class_group_counts": {
+              "MEL": 105,
+              "NV": 256,
+              "BCC": 197,
+              "AK": 47,
+              "BKL": 71,
+              "DF": 8,
+              "VASC": 7,
+              "SCC": 24
+            }
+          }
+        }
+      },
+      "1": {
+        "total": 3945,
+        "lesions": 3945,
+        "groups": 3945,
+        "splits": {
+          "train": {
+            "images": 2762,
+            "fraction": 0.700126742712294,
+            "groups": 2762,
+            "group_fraction": 0.700126742712294,
+            "mean_images_per_group": 1.0,
+            "singleton_group_fraction": 1.0,
+            "group_size_counts": {
+              "1": 2762
+            },
+            "class_counts": {
+              "MEL": 10,
+              "NV": 2605,
+              "BCC": 1,
+              "AK": 0,
+              "BKL": 87,
+              "DF": 21,
+              "VASC": 38,
+              "SCC": 0
+            },
+            "class_group_counts": {
+              "MEL": 10,
+              "NV": 2605,
+              "BCC": 1,
+              "AK": 0,
+              "BKL": 87,
+              "DF": 21,
+              "VASC": 38,
+              "SCC": 0
+            }
+          },
+          "validation": {
+            "images": 394,
+            "fraction": 0.09987325728770596,
+            "groups": 394,
+            "group_fraction": 0.09987325728770596,
+            "mean_images_per_group": 1.0,
+            "singleton_group_fraction": 1.0,
+            "group_size_counts": {
+              "1": 394
+            },
+            "class_counts": {
+              "MEL": 2,
+              "NV": 372,
+              "BCC": 0,
+              "AK": 0,
+              "BKL": 12,
+              "DF": 3,
+              "VASC": 5,
+              "SCC": 0
+            },
+            "class_group_counts": {
+              "MEL": 2,
+              "NV": 372,
+              "BCC": 0,
+              "AK": 0,
+              "BKL": 12,
+              "DF": 3,
+              "VASC": 5,
+              "SCC": 0
+            }
+          },
+          "test": {
+            "images": 789,
+            "fraction": 0.2,
+            "groups": 789,
+            "group_fraction": 0.2,
+            "mean_images_per_group": 1.0,
+            "singleton_group_fraction": 1.0,
+            "group_size_counts": {
+              "1": 789
+            },
+            "class_counts": {
+              "MEL": 3,
+              "NV": 743,
+              "BCC": 1,
+              "AK": 0,
+              "BKL": 25,
+              "DF": 6,
+              "VASC": 11,
+              "SCC": 0
+            },
+            "class_group_counts": {
+              "MEL": 3,
+              "NV": 743,
+              "BCC": 1,
+              "AK": 0,
+              "BKL": 25,
+              "DF": 6,
+              "VASC": 11,
+              "SCC": 0
+            }
+          }
+        }
+      },
+      "2": {
+        "total": 3346,
+        "lesions": 1686,
+        "groups": 1686,
+        "splits": {
+          "train": {
+            "images": 2342,
+            "fraction": 0.6999402271368799,
+            "groups": 1180,
+            "group_fraction": 0.6998813760379596,
+            "mean_images_per_group": 1.9847457627118643,
+            "singleton_group_fraction": 0.25677966101694916,
+            "group_size_counts": {
+              "1": 303,
+              "2": 617,
+              "3": 243,
+              "4": 12,
+              "5": 2,
+              "6": 3
+            },
+            "class_counts": {
+              "MEL": 464,
+              "NV": 1282,
+              "BCC": 148,
+              "AK": 15,
+              "BKL": 332,
+              "DF": 36,
+              "VASC": 57,
+              "SCC": 8
+            },
+            "class_group_counts": {
+              "MEL": 225,
+              "NV": 650,
+              "BCC": 77,
+              "AK": 8,
+              "BKL": 172,
+              "DF": 18,
+              "VASC": 27,
+              "SCC": 3
+            }
+          },
+          "validation": {
+            "images": 335,
+            "fraction": 0.10011954572624028,
+            "groups": 169,
+            "group_fraction": 0.10023724792408066,
+            "mean_images_per_group": 1.982248520710059,
+            "singleton_group_fraction": 0.25443786982248523,
+            "group_size_counts": {
+              "1": 43,
+              "2": 89,
+              "3": 34,
+              "4": 3
+            },
+            "class_counts": {
+              "MEL": 66,
+              "NV": 184,
+              "BCC": 21,
+              "AK": 2,
+              "BKL": 48,
+              "DF": 5,
+              "VASC": 8,
+              "SCC": 1
+            },
+            "class_group_counts": {
+              "MEL": 32,
+              "NV": 93,
+              "BCC": 11,
+              "AK": 1,
+              "BKL": 25,
+              "DF": 2,
+              "VASC": 4,
+              "SCC": 1
+            }
+          },
+          "test": {
+            "images": 669,
+            "fraction": 0.19994022713687987,
+            "groups": 337,
+            "group_fraction": 0.19988137603795966,
+            "mean_images_per_group": 1.9851632047477745,
+            "singleton_group_fraction": 0.258160237388724,
+            "group_size_counts": {
+              "1": 87,
+              "2": 177,
+              "3": 68,
+              "4": 2,
+              "5": 2,
+              "6": 1
+            },
+            "class_counts": {
+              "MEL": 133,
+              "NV": 366,
+              "BCC": 42,
+              "AK": 4,
+              "BKL": 95,
+              "DF": 10,
+              "VASC": 17,
+              "SCC": 2
+            },
+            "class_group_counts": {
+              "MEL": 64,
+              "NV": 185,
+              "BCC": 22,
+              "AK": 3,
+              "BKL": 49,
+              "DF": 5,
+              "VASC": 8,
+              "SCC": 1
+            }
+          }
+        }
+      },
+      "3": {
+        "total": 2259,
+        "lesions": 1552,
+        "groups": 1552,
+        "splits": {
+          "train": {
+            "images": 1581,
+            "fraction": 0.699867197875166,
+            "groups": 1086,
+            "group_fraction": 0.6997422680412371,
+            "mean_images_per_group": 1.4558011049723756,
+            "singleton_group_fraction": 0.6325966850828729,
+            "group_size_counts": {
+              "1": 687,
+              "2": 316,
+              "3": 71,
+              "4": 11,
+              "5": 1
+            },
+            "class_counts": {
+              "MEL": 240,
+              "NV": 562,
+              "BCC": 207,
+              "AK": 76,
+              "BKL": 343,
+              "DF": 21,
+              "VASC": 2,
+              "SCC": 130
+            },
+            "class_group_counts": {
+              "MEL": 158,
+              "NV": 376,
+              "BCC": 148,
+              "AK": 53,
+              "BKL": 244,
+              "DF": 11,
+              "VASC": 1,
+              "SCC": 95
+            }
+          },
+          "validation": {
+            "images": 226,
+            "fraction": 0.10004426737494466,
+            "groups": 155,
+            "group_fraction": 0.09987113402061856,
+            "mean_images_per_group": 1.4580645161290322,
+            "singleton_group_fraction": 0.6193548387096774,
+            "group_size_counts": {
+              "1": 96,
+              "2": 49,
+              "3": 8,
+              "4": 2
+            },
+            "class_counts": {
+              "MEL": 34,
+              "NV": 80,
+              "BCC": 30,
+              "AK": 11,
+              "BKL": 49,
+              "DF": 3,
+              "VASC": 0,
+              "SCC": 19
+            },
+            "class_group_counts": {
+              "MEL": 22,
+              "NV": 54,
+              "BCC": 21,
+              "AK": 8,
+              "BKL": 35,
+              "DF": 2,
+              "VASC": 0,
+              "SCC": 13
+            }
+          },
+          "test": {
+            "images": 452,
+            "fraction": 0.20008853474988933,
+            "groups": 311,
+            "group_fraction": 0.20038659793814434,
+            "mean_images_per_group": 1.4533762057877813,
+            "singleton_group_fraction": 0.6334405144694534,
+            "group_size_counts": {
+              "1": 197,
+              "2": 89,
+              "3": 23,
+              "4": 2
+            },
+            "class_counts": {
+              "MEL": 68,
+              "NV": 161,
+              "BCC": 59,
+              "AK": 22,
+              "BKL": 98,
+              "DF": 6,
+              "VASC": 1,
+              "SCC": 37
+            },
+            "class_group_counts": {
+              "MEL": 45,
+              "NV": 108,
+              "BCC": 42,
+              "AK": 15,
+              "BKL": 70,
+              "DF": 3,
+              "VASC": 1,
+              "SCC": 27
+            }
+          }
+        }
+      },
+      "4": {
+        "total": 819,
+        "lesions": 801,
+        "groups": 801,
+        "splits": {
+          "train": {
+            "images": 573,
+            "fraction": 0.6996336996336996,
+            "groups": 561,
+            "group_fraction": 0.700374531835206,
+            "mean_images_per_group": 1.0213903743315509,
+            "singleton_group_fraction": 0.983957219251337,
+            "group_size_counts": {
+              "1": 552,
+              "2": 7,
+              "3": 1,
+              "4": 1
+            },
+            "class_counts": {
+              "MEL": 151,
+              "NV": 290,
+              "BCC": 0,
+              "AK": 0,
+              "BKL": 132,
+              "DF": 0,
+              "VASC": 0,
+              "SCC": 0
+            },
+            "class_group_counts": {
+              "MEL": 141,
+              "NV": 288,
+              "BCC": 0,
+              "AK": 0,
+              "BKL": 132,
+              "DF": 0,
+              "VASC": 0,
+              "SCC": 0
+            }
+          },
+          "validation": {
+            "images": 82,
+            "fraction": 0.10012210012210013,
+            "groups": 80,
+            "group_fraction": 0.09987515605493133,
+            "mean_images_per_group": 1.025,
+            "singleton_group_fraction": 0.975,
+            "group_size_counts": {
+              "1": 78,
+              "2": 2
+            },
+            "class_counts": {
+              "MEL": 21,
+              "NV": 42,
+              "BCC": 0,
+              "AK": 0,
+              "BKL": 19,
+              "DF": 0,
+              "VASC": 0,
+              "SCC": 0
+            },
+            "class_group_counts": {
+              "MEL": 20,
+              "NV": 41,
+              "BCC": 0,
+              "AK": 0,
+              "BKL": 19,
+              "DF": 0,
+              "VASC": 0,
+              "SCC": 0
+            }
+          },
+          "test": {
+            "images": 164,
+            "fraction": 0.20024420024420025,
+            "groups": 160,
+            "group_fraction": 0.19975031210986266,
+            "mean_images_per_group": 1.025,
+            "singleton_group_fraction": 0.975,
+            "group_size_counts": {
+              "1": 156,
+              "2": 4
+            },
+            "class_counts": {
+              "MEL": 43,
+              "NV": 83,
+              "BCC": 0,
+              "AK": 0,
+              "BKL": 38,
+              "DF": 0,
+              "VASC": 0,
+              "SCC": 0
+            },
+            "class_group_counts": {
+              "MEL": 40,
+              "NV": 82,
+              "BCC": 0,
+              "AK": 0,
+              "BKL": 38,
+              "DF": 0,
+              "VASC": 0,
+              "SCC": 0
+            }
+          }
+        }
+      },
+      "5": {
+        "total": 437,
+        "lesions": 278,
+        "groups": 278,
+        "splits": {
+          "train": {
+            "images": 306,
+            "fraction": 0.700228832951945,
+            "groups": 194,
+            "group_fraction": 0.697841726618705,
+            "mean_images_per_group": 1.577319587628866,
+            "singleton_group_fraction": 0.5618556701030928,
+            "group_size_counts": {
+              "1": 109,
+              "2": 60,
+              "3": 23,
+              "4": 2
+            },
+            "class_counts": {
+              "MEL": 47,
+              "NV": 246,
+              "BCC": 3,
+              "AK": 0,
+              "BKL": 7,
+              "DF": 2,
+              "VASC": 1,
+              "SCC": 0
+            },
+            "class_group_counts": {
+              "MEL": 31,
+              "NV": 153,
+              "BCC": 2,
+              "AK": 0,
+              "BKL": 6,
+              "DF": 1,
+              "VASC": 1,
+              "SCC": 0
+            }
+          },
+          "validation": {
+            "images": 44,
+            "fraction": 0.10068649885583524,
+            "groups": 28,
+            "group_fraction": 0.10071942446043165,
+            "mean_images_per_group": 1.5714285714285714,
+            "singleton_group_fraction": 0.5714285714285714,
+            "group_size_counts": {
+              "1": 16,
+              "2": 8,
+              "3": 4
+            },
+            "class_counts": {
+              "MEL": 7,
+              "NV": 34,
+              "BCC": 1,
+              "AK": 0,
+              "BKL": 1,
+              "DF": 0,
+              "VASC": 1,
+              "SCC": 0
+            },
+            "class_group_counts": {
+              "MEL": 4,
+              "NV": 21,
+              "BCC": 1,
+              "AK": 0,
+              "BKL": 1,
+              "DF": 0,
+              "VASC": 1,
+              "SCC": 0
+            }
+          },
+          "test": {
+            "images": 87,
+            "fraction": 0.19908466819221968,
+            "groups": 56,
+            "group_fraction": 0.2014388489208633,
+            "mean_images_per_group": 1.5535714285714286,
+            "singleton_group_fraction": 0.5535714285714286,
+            "group_size_counts": {
+              "1": 31,
+              "2": 19,
+              "3": 6
+            },
+            "class_counts": {
+              "MEL": 13,
+              "NV": 68,
+              "BCC": 1,
+              "AK": 0,
+              "BKL": 2,
+              "DF": 2,
+              "VASC": 1,
+              "SCC": 0
+            },
+            "class_group_counts": {
+              "MEL": 9,
+              "NV": 43,
+              "BCC": 1,
+              "AK": 0,
+              "BKL": 1,
+              "DF": 1,
+              "VASC": 1,
+              "SCC": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "model_asset_manifests": {
+    "biomedclip": {
+      "backbone": "biomedclip",
+      "repository": "microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",
+      "revision": "9f341de24bfb00180f1b847274256e9b65a3a32e",
+      "text_config_repository": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract",
+      "text_config_revision": "d673b8835373c6fa116d6d8006b33d48734e305d",
+      "created_at": "2026-10-23T03:10:31.396825+00:00",
+      "files": [
+        {
+          "path": "open_clip_config.json",
+          "bytes": 707,
+          "sha256": "9a41f334a8c444678772c0ebb9ab854c97ab350bced3a17b803e258d39c23dc0",
+          "url": "https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224/resolve/9f341de24bfb00180f1b847274256e9b65a3a32e/open_clip_config.json"
+        },
+        {
+          "path": "open_clip_pytorch_model.bin",
+          "bytes": 783705670,
+          "sha256": "52cc993c5c5ff962bd0c60931874bc001e7e9b41666a385530f4a036294576be",
+          "url": "https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224/resolve/9f341de24bfb00180f1b847274256e9b65a3a32e/open_clip_pytorch_model.bin"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 394,
+          "sha256": "e1790949631401af1bfb6c9c7aeec7fcf612e274d73579d99f704faea40c8ba7",
+          "url": "https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224/resolve/9f341de24bfb00180f1b847274256e9b65a3a32e/tokenizer_config.json"
+        },
+        {
+          "path": "tokenizer.json",
+          "bytes": 679168,
+          "sha256": "defc1f91456606e7847af3a2fb4a8abb96441423aa5407a52498395ea68327ff",
+          "url": "https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224/resolve/9f341de24bfb00180f1b847274256e9b65a3a32e/tokenizer.json"
+        },
+        {
+          "path": "special_tokens_map.json",
+          "bytes": 125,
+          "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+          "url": "https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224/resolve/9f341de24bfb00180f1b847274256e9b65a3a32e/special_tokens_map.json"
+        },
+        {
+          "path": "vocab.txt",
+          "bytes": 225062,
+          "sha256": "7b36651908a88bc38bda41b728b2a598191e0d3b553cbacf7b1e5f026d5b5b9f",
+          "url": "https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224/resolve/9f341de24bfb00180f1b847274256e9b65a3a32e/vocab.txt"
+        },
+        {
+          "path": "config.json",
+          "bytes": 385,
+          "sha256": "56bab767c02bc792897638feb8addc06d483d9c73769a5f554bbabea1f5507a1",
+          "url": "https://huggingface.co/microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract/resolve/d673b8835373c6fa116d6d8006b33d48734e305d/config.json"
+        }
+      ]
+    },
+    "openai_clip": {
+      "backbone": "openai_clip",
+      "repository": "openai/CLIP",
+      "weight_identity": "5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f",
+      "created_at": "2026-10-23T03:16:09.359253+00:00",
+      "files": [
+        {
+          "path": "ViT-B-16.pt",
+          "bytes": 350837078,
+          "sha256": "5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f",
+          "url": "https://openaipublic.azureedge.net/clip/models/5806e77cd80f8b59890b7e101eabd078d9fb84e6937f9e85e4ecb61988df416f/ViT-B-16.pt"
+        }
+      ]
+    }
+  },
+  "full_ft_default": {
+    "optimizer": "AdamW",
+    "reference_lr": 1e-05,
+    "weight_decay": 0.05,
+    "source": "explicit project preset; not claimed to reproduce the original FLYP contrastive objective or its optimum"
+  },
+  "limitations": [
+    "Native GPU correctness runs use two images per client/split and two rounds; configured train batch 32, actual maximum batch 2. These do not provide formal accuracy, convergence or batch-32 memory results.",
+    "The eight model/method runs preceded final main_clip.py resume/search-identity guard changes. Training core hashes are unchanged; those final guards are covered by the 23-test rerun and the native three-LR FedSA search.",
+    "Formal full data six-fold experiments have not been launched."
+  ],
+  "logs": {
+    "/tmp/clip_unified_final_tests.log": {
+      "sha256": "1f2f45b23b6c5b09b4cf3c7c368a8e01cb0d6d84535abbafdc5522e30d8abc10"
+    },
+    "/tmp/clip_unified_legacy_tests.log": {
+      "sha256": "c2160c8eccabc5d42f127e1324a448b8f6066f5ebef88b1b9ffa0fa5df82e049"
+    },
+    "/tmp/clip_unified_gpu_validation.log": {
+      "sha256": "aa3cc5b8d7d2089dedeaa9b8eb9e1e198ca273e49eddcabf53a482243f98de7c"
+    },
+    "/tmp/clip_unified_snapshot_validation.log": {
+      "sha256": "96a7c70d3d616ff27951a35698bb59a5eacab3f99c8bc4a74d3835fd6b29a820"
+    },
+    "/tmp/clip_unified_checkpoint_audit.log": {
+      "sha256": "eeaea305e965dda44b47f78ad04fb54e11cdde2b6cfdf4cf030f6a8ba72698f0"
+    },
+    "/tmp/clip_unified_native_search.log": {
+      "sha256": "d7a5880d768c5054e3b1724155619eef21acc914111c12aa03e859830cefb81c"
+    },
+    "/tmp/clip_unified_final_integration.log": {
+      "sha256": "40bc65f670f7f6e79c3463c3116f9b0823dffe7d5e234d33c176de637ff3721f"
+    }
+  },
+  "temporary_checkpoint_cleanup": {
+    "roots": [
+      "/tmp/clip_unified_gpu_v1",
+      "/tmp/clip_unified_native_search_v1"
+    ],
+    "regular_checkpoint_files": 18,
+    "bytes_reclaimed": 31493597812,
+    "preserved": "all JSON identities, per-round metrics, native execution logs, and the standalone source snapshot; no project result or model-weight files removed"
+  }
+}

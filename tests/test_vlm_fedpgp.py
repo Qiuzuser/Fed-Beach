@@ -12,11 +12,11 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from alg.fedpgp_vlm import fedpgp_vlm, SHARED_KEY, PRIVATE_KEYS, fedpgp_config
-from network.fedpgp_vlm import contrastive_loss, insert_after_image
+from alg.VLM.fedpgp_vlm import fedpgp_vlm, SHARED_KEY, PRIVATE_KEYS, fedpgp_config
+from network.VLM.fedpgp_vlm import contrastive_loss, insert_after_image
 from tests.test_vlm_fedavglora import llava_med, DummyHFModel
 from tests.test_vlm_fedsalora import cli_args
-from util.evalandprint_vlm import _fingerprint, _last_ckpt, save_vlm_checkpoint, load_vlm_resume
+from util.vlm.evaluation import _fingerprint, _last_ckpt, save_vlm_checkpoint, load_vlm_resume
 
 
 class TinyPGP(llava_med.LLaVAMedModel):
@@ -162,7 +162,7 @@ class FedPGPTests(unittest.TestCase):
             self.assertTrue(model._fedpgp_global)
             self.assertTrue(torch.isfinite(model.fedpgp_prompt(True)).all())
             return 0., .5
-        with patch('alg.fedpgp_vlm.eval_vlm', side_effect=evaluate):
+        with patch('alg.VLM.fedpgp_vlm.eval_vlm', side_effect=evaluate):
             self.assertEqual(alg.server_eval([]), (0., .5))
         self.assertFalse(model._fedpgp_global)
         alg._load_client_to_gpu(1, 0)
@@ -170,7 +170,7 @@ class FedPGPTests(unittest.TestCase):
         for cid, state in enumerate(alg.client_adapters):
             for key in state:
                 torch.testing.assert_close(state[key], original[cid][key], rtol=0, atol=0)
-        with patch('alg.fedpgp_vlm.eval_vlm', side_effect=RuntimeError('test')):
+        with patch('alg.VLM.fedpgp_vlm.eval_vlm', side_effect=RuntimeError('test')):
             with self.assertRaises(RuntimeError):
                 alg.server_eval([])
         self.assertFalse(model._fedpgp_global)

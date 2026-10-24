@@ -11,9 +11,9 @@ from unittest.mock import patch
 
 import torch
 
-import main_vlm
+from util.vlm import legacy as main_vlm
 from tests.test_vlm_metrics import FakeAlgorithm
-from util.evalandprint_vlm import _fingerprint, load_vlm_resume
+from util.vlm.evaluation import _fingerprint, load_vlm_resume
 
 
 class VLMCheckpointTests(unittest.TestCase):
@@ -70,11 +70,11 @@ class VLMCheckpointTests(unittest.TestCase):
                 with patch.object(main_vlm, 'parse_args', return_value=args), \
                         patch.object(main_vlm, 'N_VLM_CLIENTS', 2), \
                         patch.object(main_vlm, 'CLIENT_NAMES', ['A', 'B']), \
-                        patch.object(main_vlm, 'fed_slake_vlm', side_effect=data), \
+                        patch.object(main_vlm, 'fed_vqa_vlm', side_effect=data), \
                         patch.object(main_vlm, 'get_vlm_algorithm', return_value=lambda _: alg), \
                         patch.object(main_vlm, '_parallel_train_round', side_effect=train), \
                         patch.object(main_vlm, '_plot_loss_curve'), \
-                        patch('util.evalandprint_vlm.torch.save', side_effect=save):
+                        patch('util.vlm.evaluation.torch.save', side_effect=save):
                     main_vlm.main()
 
                 latest = [state for name, state in saved if name.endswith('_last.pth')]

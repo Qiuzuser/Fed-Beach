@@ -1,0 +1,51 @@
+{
+  "protocol": "vlm_mistral_dual_fp32_master_v1",
+  "recorded_utc": "2026-10-23T15:16:44.250873+00:00",
+  "framework_cpu_tests": "22 passed",
+  "native_cuda_tests": "2 passed; GPU 2, NVIDIA A800; small random models",
+  "vlm_regression": "142 passed, 35 skipped before the additional boundary/summary tests; skips are optional legacy integration/reference tests",
+  "launcher_and_resume": "37 passed",
+  "data_folds": "all four approved folds checked; see data_folds.json",
+  "queue_validation": "96 planned trials (2 backbones x 4 methods x 4 folds x 3 LR candidates); none launched",
+  "full_7b_weights_tested": false,
+  "formal_training_started": false,
+  "assets": "Pinned native source, official tokenizers/configs/processors prepared; full pretrained tensor shards not downloaded",
+  "selection_assumption": "VLM-specific balanced validation X=(G_val+P_val)/2; objective policy is available explicitly",
+  "implementation_files": {
+    "main_vlm_unified.py": "ce5827e020f67f26ef835e2be04dcaf4dcc706a17b18fc52ce4b7c4cfbde109d",
+    "util/vlm_unified_protocol.py": "a9dcea341a6c813622990ce5c027138b46a43c78d526cac7cf7da806e33e32b0",
+    "util/vlm_unified_metrics.py": "db14378d6ba7ed629bbde9b38bd1a77ae164d48db059345cbb117eabb96b2755",
+    "network/VLM/unified.py": "37bd02225f726931386a89ea6ea26925cc12bd9816b74cfe14bc118a71100951",
+    "network/VLM/unified_lora.py": "aa631ae60421ae471dcff08c87e72140a1bff62eaaa789bd1ba8750e4a78ab3e",
+    "network/VLM/pego_vlm.py": "7896d6459ed7e2dcb505a2b5e8157bc4e41476eb46869ebbec2aaa33bf2ba83f",
+    "alg/VLM/unified.py": "d30e5773dfe43149b13ba4d54fd90ddba626a8e3de36bc00a7ee75930f1e939b",
+    "datautil/vlm_unified.py": "776e9621970c37ac5fee48ff545c5ed8dc0d705112d652b4517a7e8cdea67689",
+    "datautil/vlm_split.py": "763567371c5223f81e779c8fa3dbe706a92a8036b5fdab0b75c3bce8f2296fa7",
+    "network/common/pego.py": "0c77d499bff70fa9e7e50771af9846d2513afbd7e52596bcee840e34e231cf9a",
+    "util/train_vlm.py": "66c9b75d79f1381aa2e29f622570cc2c15d206192cd4356434231849604fa640",
+    "util/benchmark_protocol.py": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb",
+    "tools/prepare_vlm_unified_assets.py": "3b3edee5fc1d5d2e412e69a7159d233db9eed693958ad76e0a3b9c7eda0f526a",
+    "tools/run_vlm_unified.py": "e8d6f32c530dc7c02f0b76f01a846c274ff28681afe8dae23e9b22225b800460",
+    "tools/summarize_vlm_unified.py": "a412f108bb40c7e5f05193656b3fe7d7d866b9be970ee5f4b64dc8173355c9ee",
+    "run_vlm_benchmark.sh": "e8979337660dbddbbb42bcc5d4205714b7262bf910e1ba3363cee8bdf53ada69",
+    "run_vlm_full_lora_benchmark.sh": "9d03ab159d5178ca9ce360080c13b11187712dff620fa8d0071345db2be2e21c",
+    "requirements-vlm-unified.txt": "ef22c802694bd8fa64d2968027107ed75790114f8773c80fc415321b57e615e0",
+    "tests/test_vlm_unified.py": "9db6ec577da3d3e24802005917cede6fdb595a913cdf1d66e3da47104d2680e9",
+    "tests/test_vlm_unified_native.py": "988da26f3bbf40b840972e838e77f6ca774e426c24160c0b0b8423eae7f74867"
+  },
+  "native_revisions": {
+    "llava_med": "30697ca50b5c29a8e955c99330b259776aef27b9",
+    "llava_next": "c121f0432da27facab705978f83c4ada465e46fd"
+  },
+  "packages": {
+    "torch": "2.6.0",
+    "torchvision": "0.21.0",
+    "transformers": "4.36.2",
+    "tokenizers": "0.15.2",
+    "sentencepiece": "0.1.99",
+    "safetensors": "0.6.2",
+    "numpy": "1.26.4",
+    "Pillow": "10.4.0",
+    "huggingface_hub": "0.34.4"
+  }
+}

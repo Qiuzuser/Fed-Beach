@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import torch
 
-from alg.spider_vlm import spider_vlm
-from network.spider_vlm import SpiderAdamW, train_spider
-from network.selective_vlm import block_index, is_projector
+from alg.VLM.spider_vlm import spider_vlm
+from network.VLM.spider_vlm import SpiderAdamW, train_spider
+from network.VLM.selective_vlm import block_index, is_projector
 from tests import test_vlm_fullft_integration as fixtures
 
 
@@ -46,7 +46,7 @@ class RealSpiderTests(unittest.TestCase):
                 initial = {n: p.detach().clone() for n, p in model.hf_model.named_parameters()}
                 expected = {n for n in initial if block_index(n) is not None or is_projector(n)}
                 batch = (images, ['long', 'short'], ['a', 'b'])
-                with patch('network.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
+                with patch('network.VLM.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
                     results = []
                     for m in (model, reference):
                         observed = set()
@@ -70,7 +70,7 @@ class RealSpiderTests(unittest.TestCase):
                 self.assertTrue(all(p.dtype == dtype for p in model.hf_model.parameters()))
 
     def test_real_federated_broadcast_and_generation_without_test_time_mask(self):
-        from network import llava_med
+        from network.VLM import llava_med
         for dtype in (torch.float32, torch.bfloat16):
             with self.subTest(dtype=dtype):
                 model, images = self.make_model(dtype)
@@ -87,7 +87,7 @@ class RealSpiderTests(unittest.TestCase):
                     dataset = range(2)
                 data = [Loader([(images, ['long', 'short'], ['a', 'b'])]) for _ in range(2)]
                 anchor = copy.deepcopy(alg.pretrained_anchor)
-                with patch('network.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
+                with patch('network.VLM.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
                     for r in range(2):
                         alg.prepare_round(r, data)
                         for cid in range(2):
@@ -110,7 +110,7 @@ class RealSpiderTests(unittest.TestCase):
                             embeddings = torch.cat((embeddings, model.hf_model.model.embed_tokens(token[:, None])), dim=1)
                             mask = torch.cat((mask, torch.ones(1, 1, dtype=mask.dtype)), dim=1)
                         with patch.object(model, '_build_prompt', return_value='fixture'), \
-                                patch('network.llava_med.tokenizer_image_token', return_value=ids[0]):
+                                patch('network.VLM.llava_med.tokenizer_image_token', return_value=ids[0]):
                             generated = model.generate_answers(images[:1], ['q'], 'cpu', max_new_tokens=4)
                         self.assertEqual(generated, model.tokenizer.batch_decode(torch.tensor([tokens])))
                 for name, value in anchor.items():

@@ -7,12 +7,12 @@ from unittest.mock import patch
 
 import torch
 
-from alg.fedavglora_vlm import fedavglora_vlm, fedlora_config
-from alg.fedsalora_vlm import fedsalora_vlm, fedsa_config
+from alg.VLM.fedavglora_vlm import fedavglora_vlm, fedlora_config
+from alg.VLM.fedsalora_vlm import fedsalora_vlm, fedsa_config
 from tests.test_vlm_fedsalora import cli_args, make_algorithm
 from tests.test_vlm_fedavglora import llava_med, DummyHFModel
-from util.evalandprint_vlm import _fingerprint, _last_ckpt, load_vlm_resume, save_vlm_checkpoint
-from util.train_vlm import train_vlm
+from util.vlm.evaluation import _fingerprint, _last_ckpt, load_vlm_resume, save_vlm_checkpoint
+from util.vlm.training import train_vlm
 
 
 def matched_algorithm():
@@ -73,7 +73,7 @@ class MatchedFedSATests(unittest.TestCase):
             args = cli_args(['--alg', name, *extra])
             args.n_clients, args.train_sample_counts = 2, [1, 2]
             torch.manual_seed(0)
-            with patch('torch.cuda.device_count', return_value=1), patch.dict('sys.modules', {'network.llava_med': llava_med}):
+            with patch('torch.cuda.device_count', return_value=1), patch.dict('sys.modules', {'network.VLM.llava_med': llava_med}):
                 with patch.object(llava_med, 'build_llava_med', side_effect=build):
                     return cls(args)
         matched = construct(fedsalora_vlm, 'fedsalora_vlm', ['--fedsa_recipe', 'fedavg_lora'])

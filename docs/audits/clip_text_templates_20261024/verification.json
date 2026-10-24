@@ -1,0 +1,135 @@
+{
+  "date": "2026-10-24",
+  "scope": [
+    "network",
+    "util"
+  ],
+  "fixed_template_source": "util/clip/protocol.py:TEMPLATE",
+  "fixed_template": "This is a dermoscopic image of {class_name}.",
+  "changed_files": [
+    {
+      "path": "network/CLIP/models.py",
+      "before_sha256": "6a8d30a9b02102b36faeee563689d3e5fa4d90288f77773f1c23457a6fd183e6",
+      "after_sha256": "72c3cfd6d1c2d144c7df32bfd905c4a9ffbb50d855a9063cff1e1a202fd4ab8c"
+    },
+    {
+      "path": "network/CLIP/clip_ast.py",
+      "before_sha256": "17d3b1733acfc71ea39d78e209291d2bc8661d9c7363363881a746755175fa27",
+      "after_sha256": "394cd4d237894032b96ab8b01516ba83aeb369c70e9c5ed778b71c79eec96ffd"
+    },
+    {
+      "path": "network/CLIP/trip.py",
+      "before_sha256": "ea859bf219347b32051c544985718cef5624793e1355ab01e017c62d6f8fee1b",
+      "after_sha256": "cfa69e176930755f1be9040914ab627a350abb80dba49705dfd6ddead656556a"
+    },
+    {
+      "path": "util/clip/model_selection.py",
+      "before_sha256": "ec44555bf5ef7e813fa87ada956ad26b3298118dbe8d57e624b8304095fc4325",
+      "after_sha256": "3710655b4308bc867c3174269a0f9337e8b351a9a483cf75c33a6e00d3850724"
+    },
+    {
+      "path": "util/clip/evaluation.py",
+      "before_sha256": "c997d0f02b0f7ce0d29bfbe8c5bda8b9a448c1ec03746358b9d3aafbf6d2d490",
+      "after_sha256": "948ebb19d99179d3049cbf0afae4408b008f6a7d12ff0cef224d492c71f96509"
+    },
+    {
+      "path": "util/clip/recording.py",
+      "before_sha256": "6683acae370c12e666d62b69764993cf3ef89323ff4179ba22198079281bda4c",
+      "after_sha256": "cc766f196b205330c80e134804bc030b82092190a803435c5c230af6d747f745"
+    },
+    {
+      "path": "network/README.md",
+      "before_sha256": "232e6a22d65512f54296f44205f6415a23119ec9112c356a4828c542ed72bd98",
+      "after_sha256": "47f5d299d9be04cd632fc204a3b5f143c63a5e2413f3c69ede6f331a87460b0c"
+    },
+    {
+      "path": "util/README.md",
+      "before_sha256": "7d46a9c5edd0d60bf55426ba04c8a15b2a235e5b0d717cb6b413d63911e4ea3c",
+      "after_sha256": "a75f2b548b9e1056838b288c3bed18090175762838b8d96ec0b0750f73460501"
+    },
+    {
+      "path": "tests/test_clip_trip.py",
+      "before_sha256": "7c7371b349d9e1537afff4bc783879d9f23f860aebfaf32627370762fdab8a9e",
+      "after_sha256": "6a7b3d45f106176d8594335bb6d7c5f7e51f57e792292da943c4535b3f45b858"
+    },
+    {
+      "path": "tests/test_clip_fedpgp.py",
+      "before_sha256": "e877f6e81681dc349fa76716eb9c47bf72cc879fcc69f609e80ef19d4267185b",
+      "after_sha256": "b1b6772c59c8837beca943c8a43712ff7c75b85d818ee2f43dc63947438c39bc"
+    },
+    {
+      "path": "tests/test_clip_fedmedclip.py",
+      "before_sha256": "6aeb62bcab9836ed1fbd32c876a60b20c5c30bcc70a470babdf232578d4513e8",
+      "after_sha256": "140f60557a51ca2038deca210e935c969dc74dae91d1ae91772abc589c3f7f84"
+    },
+    {
+      "path": "tests/test_clip_fedclip.py",
+      "before_sha256": "3aec8c07cc5681b9cefaad76c40d807800ab6f6e7ff941c949d118f4d5ddbc3b",
+      "after_sha256": "2bfa776afb8e0abd0f58a7bb207b42b77dc59369c2aaf8e8f559c74361a72b81"
+    },
+    {
+      "path": "tests/test_clip_ast.py",
+      "before_sha256": "9c567fa223e533d863f050961065d3152ae558c7f0eedd5af2c1a6a000677332",
+      "after_sha256": "11b52fdb39ea13906faa09e753b3187eea9e189117c0c2809beef8076523ed65"
+    },
+    {
+      "path": "tests/test_clip_metrics.py",
+      "before_sha256": "dd8832af625075e9593f99ea1fe28c37eab7be7c7389cf4e02d8bcb2a4cf0c78",
+      "after_sha256": "edabadc81872f67b87af85aea529683e51fb25e549c8f19cf53ce34bd138fd61"
+    },
+    {
+      "path": "docs/CLIP_FedMedCLIP.md",
+      "before_sha256": "ccdf35a0241be5cdfdee12ce121d66f56423017d6315a00e617c52211faaa8be",
+      "after_sha256": "81d0894876a1b08f9d4c24eee928c2d672934330fc6818e36679b6f2d8cf2b3c"
+    },
+    {
+      "path": "docs/CLIP_Selective_Layer_FT.md",
+      "before_sha256": "610cb0ae9c1f4c12e46347f8e96987ff0f756db8c33b8697bcb9f28d62012a54",
+      "after_sha256": "30bc75a47f241c5feaf4051d5ccc96f83ee8b5d689147661c5de09599841c4e7"
+    },
+    {
+      "path": "docs/CLIP_FedSA_LoRA.md",
+      "before_sha256": "80464cd31c6a4311257fadd61c183829150f25a0a25c5081adaa0dfdaacee40f",
+      "after_sha256": "09fb6798022b3442a3c7f15595601c591ca3cca904e1f7e41d4d9f120e6ed0dc"
+    },
+    {
+      "path": "docs/CLIP_FedAvg_AST.md",
+      "before_sha256": "4ae648d65ff069f8a72da555adac2a49cd93efacf7b4aa0c5b4ff5fdf1c27aeb",
+      "after_sha256": "115c643d373030aaa442cf91f292bc21d1d81187eceb8749e463f0cd0c464fe8"
+    },
+    {
+      "path": "docs/CLIP_FedAvg_LoRA.md",
+      "before_sha256": "dabbddbcb069af32781d1a4929116f83ce6dc9e7d9eccb5b90cc22dd9814ede1",
+      "after_sha256": "7938dee570a235ffa458154a21c42644e84eb0dbdd3949fd38edb9226a379036"
+    },
+    {
+      "path": "docs/CLIP_TRIP.md",
+      "before_sha256": "9579d074946b69828bfa61af2d65bf6d7b092b3dedd7fee209ebc01d0504607e",
+      "after_sha256": "ccc585f970d4729dbd619665bacb41bb55dccf5f42f4759461162955c5d1c797"
+    },
+    {
+      "path": "BENCHMARK_PROTOCOL.md",
+      "before_sha256": "33e439c8c865c02b7ab5d5dfa5b06053b6fb9caff1a2f86d16f7fcce8c7e3dd5",
+      "after_sha256": "79b57b305edb96d6d0d80ba2bd55e6627bbb64a96cfb2fd3349ffb32b24ee13b"
+    }
+  ],
+  "validation": {
+    "command": "OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv-clip-unified/bin/python -m unittest discover -s tests -p 'test_clip*.py' -q",
+    "total": 181,
+    "passed": 178,
+    "skipped": 3,
+    "failed": 0,
+    "seconds": 95.046,
+    "skip_reason": "3 opt-in cached BiomedCLIP CUDA smoke tests; CLIP_AST_REAL_SMOKE not enabled",
+    "syntax_parsed_python_files": 90,
+    "obsolete_template_matches_in_network_util": 0
+  },
+  "resume": "Historical CLIP metadata now binds fixed_class_text_template; missing or different templates are rejected before restoring model/optimizer state.",
+  "formal_training_started": false,
+  "preserved": [
+    "Learned prompt context/expert construction and routing",
+    "Existing experiment artifacts and archived source snapshots",
+    "VLM legacy prompt used by historical precision-comparison tools",
+    "SAM segmentation prompts"
+  ]
+}

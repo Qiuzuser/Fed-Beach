@@ -10,18 +10,20 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from alg.fedpgp import _fedpgp_communication, fedpgp
-from datautil.prepare_data import COVIDXR_CLIENT_LABELS, COVIDXR_GLOBAL_LABELS
+from alg.CLIP.fedpgp import _fedpgp_communication, fedpgp
+# Synthetic label spaces exercise model heterogeneity independently of removed datasets.
+COVIDXR_GLOBAL_LABELS = ['Normal', 'Pneumonia', 'COVID-19']
+COVIDXR_CLIENT_LABELS = [COVIDXR_GLOBAL_LABELS, ['Normal', 'COVID-19'], ['Normal', 'Pneumonia'], COVIDXR_GLOBAL_LABELS]
 from main_leave_one_out import parse_args
-from network.models import BiomedCLIPFedPGPClassifier
+from network.CLIP.models import BiomedCLIPFedPGPClassifier
 from tests.test_clip_efficiency import _FakePooler
 from tests.test_clip_promptfl import TinyText, TinyTokenizer
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.evalandprint import (
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.evaluation import (
     _experiment_metadata, _metadata_fingerprint, _server_eval_for_client,
     load_resume, save_last_checkpoint,
 )
-from util.modelsel import _set_label_space, modelsel
+from util.clip.model_selection import _set_label_space, modelsel
 
 
 def make_model(labels=('alpha', 'beta', 'gamma')):
@@ -33,8 +35,8 @@ def make_model(labels=('alpha', 'beta', 'gamma')):
     clip.text.proj = nn.Sequential(nn.Linear(4, 4), nn.Dropout(.9))
     clip.text.config = SimpleNamespace(pad_token_id=0)
     clip.logit_scale = nn.Parameter(torch.tensor(.7))
-    with patch('network.models.open_clip.create_model_and_transforms', return_value=(clip, None, None)), \
-            patch('network.models.open_clip.get_tokenizer', return_value=TinyTokenizer()):
+    with patch('network.CLIP.models.open_clip.create_model_and_transforms', return_value=(clip, None, None)), \
+            patch('network.CLIP.models.open_clip.get_tokenizer', return_value=TinyTokenizer()):
         return BiomedCLIPFedPGPClassifier(len(labels), n_ctx=2, bottleneck=2, label_names=labels)
 
 
@@ -49,7 +51,7 @@ class CLIPFedPGPTests(unittest.TestCase):
         clients = [copy.deepcopy(server) for _ in range(3)]
         for model, labels in zip(clients, args.client_label_names):
             _set_label_space(model, labels, 'cpu')
-        with patch('alg.fedpgp.modelsel', return_value=(server, clients, [.5, .5, 0.])):
+        with patch('alg.CLIP.fedpgp.modelsel', return_value=(server, clients, [.5, .5, 0.])):
             algorithm = fedpgp(args)
         loaders = [DataLoader(TensorDataset(torch.randn(n, 4), torch.arange(n) % classes), batch_size=2)
                    for n, classes in ((4, 2), (12, 3))] + [None]
@@ -89,20 +91,42 @@ class CLIPFedPGPTests(unittest.TestCase):
         args = SimpleNamespace(n_clients=len(COVIDXR_CLIENT_LABELS), unseen_client=3, dataset='fed_covidxr',
                                model='biomedclip_fedpgp', num_classes=len(COVIDXR_GLOBAL_LABELS),
                                label_names=COVIDXR_GLOBAL_LABELS, client_label_names=COVIDXR_CLIENT_LABELS)
-        with patch('util.modelsel.BiomedCLIPFedPGPClassifier', side_effect=lambda **kw: make_model(kw['label_names'])), \
-                patch('util.modelsel._build_text_features', side_effect=AssertionError('must rebuild learned prompts')):
+        with patch('util.clip.model_selection.BiomedCLIPFedPGPClassifier', side_effect=lambda **kw: make_model(kw['label_names'])), \
+                patch('util.clip.model_selection._build_text_features', side_effect=AssertionError('must rebuild learned prompts')):
             server, clients, _ = modelsel(args, 'cpu')
         self.assertEqual(server.num_classes, len(COVIDXR_GLOBAL_LABELS))
         for model, labels in zip(clients, COVIDXR_CLIENT_LABELS):
             model.eval()
             self.assertEqual(model.label_names, tuple(labels))
             self.assertEqual(model(torch.randn(1, 4)).shape, (1, len(labels)))
-            for name in ('token_prefix', 'token_suffix', 'embedding', 'tokenized_prompts'):
+            for name in ('token_prefix', 'token_suffix', 'reference_embedding',
+                         'reference_tokens', 'tokenized_prompts'):
                 self.assertEqual(getattr(model, name).shape[0], len(labels))
         self.assertEqual(clients[1].num_classes, 2)
         old_logits = clients[1](torch.ones(1, 4))
         clients[1].set_class_labels(list(reversed(COVIDXR_CLIENT_LABELS[1])))
         torch.testing.assert_close(clients[1](torch.ones(1, 4)), old_logits.flip(1))
+
+    def test_frozen_reference_has_its_own_text_and_attention_mask(self):
+        model = make_model()
+        texts = ['This is a dermoscopic image of alpha.',
+                 'This is a dermoscopic image of beta.',
+                 'This is a dermoscopic image of gamma.']
+        ids = TinyTokenizer()(texts)
+        mask = (ids != 0).long()
+        torch.testing.assert_close(model.reference_tokens, ids)
+        self.assertFalse(torch.equal(mask, (model.tokenized_prompts != 0).long()))
+        with torch.no_grad():
+            embeds = model.text_transformer.embeddings.word_embeddings(ids)
+            encoded = model.text_transformer(inputs_embeds=embeds, attention_mask=mask)
+            expected = nn.functional.normalize(model.text_proj(model.text_pooler(encoded, mask)), dim=-1)
+        reference = model(torch.ones(1, 4))[0]
+        torch.testing.assert_close(reference, expected)
+        self.assertFalse(reference.requires_grad)
+        with torch.no_grad():
+            model.sigma.add_(1.)
+            model.U.add_(1.)
+        torch.testing.assert_close(model(torch.ones(1, 4))[0], reference, rtol=0, atol=0)
 
     def test_server_label_swap_restores_buffers_and_preserves_prompt_parameters(self):
         model = make_model()

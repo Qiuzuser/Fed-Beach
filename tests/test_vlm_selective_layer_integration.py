@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 import torch
 
-from alg.selectivelayer_vlm import probe_layers, train_selected
-from network.selective_vlm import select_blocks, block_index, is_projector, candidate_state, load_candidate_state
+from alg.VLM.selectivelayer_vlm import probe_layers, train_selected
+from network.VLM.selective_vlm import select_blocks, block_index, is_projector, candidate_state, load_candidate_state
 from tests import test_vlm_fullft_integration as fixtures
 
 
@@ -46,7 +46,7 @@ class RealSelectiveLayerTests(unittest.TestCase):
                     names_before = set(initial)
                     batch = (images, ['long', 'short'], ['a', 'b'])
                     with patch.object(model, '_encode_train', side_effect=self.encoded), \
-                            patch('network.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
+                            patch('network.VLM.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
                         scores, stats = probe_layers(model, [batch, batch])
                         self.assertEqual((stats['batches'], stats['samples']), (2, 4))
                         self.assertTrue(all(score > 0 for score in scores))
@@ -92,7 +92,7 @@ class RealSelectiveLayerTests(unittest.TestCase):
                     select_blocks(m, [0])
                     opt = torch.optim.SGD([p for p in m.parameters() if p.requires_grad], lr=.01)
                     with patch.object(m, '_encode_train', side_effect=self.encoded), \
-                            patch('network.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
+                            patch('network.VLM.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
                         batch = (images, ['long', 'short'], ['a', 'b'])
                         results.append(train_selected(m, [batch, batch], [0], opt))
                 self.assertEqual(results[0], results[1])
@@ -128,8 +128,8 @@ class RealSelectiveLayerTests(unittest.TestCase):
                     embeddings = torch.cat((embeddings, model.hf_model.model.embed_tokens(token[:, None])), dim=1)
                     mask = torch.cat((mask, torch.ones(1, 1, dtype=mask.dtype)), dim=1)
                 with patch.object(model, '_build_prompt', return_value='fixture'), \
-                        patch('network.llava_med.tokenizer_image_token', return_value=ids[0]), \
-                        patch('network.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
+                        patch('network.VLM.llava_med.tokenizer_image_token', return_value=ids[0]), \
+                        patch('network.VLM.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
                     generated = model.generate_answers(images[:1], ['q'], 'cpu', max_new_tokens=4)
                 self.assertEqual(generated, model.tokenizer.batch_decode(torch.tensor([tokens])))
 

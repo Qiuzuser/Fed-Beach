@@ -1,0 +1,364 @@
+{
+  "created_at": "2026-10-21T00:19:46.057214+08:00",
+  "root": "/public/xingyuezhao/research/icml/综述code/dataset/VLM",
+  "status": "complete: all four datasets have images and QA annotations",
+  "datasets": {
+    "SLAKE-English": {
+      "splits": {
+        "train": {
+          "qa_records": 4919,
+          "referenced_images": 450
+        },
+        "validation": {
+          "qa_records": 1053,
+          "referenced_images": 96
+        },
+        "test": {
+          "qa_records": 1061,
+          "referenced_images": 96
+        }
+      },
+      "qa_records": 7033,
+      "image_files": 642,
+      "referenced_image_files": 642,
+      "missing_images": 0,
+      "decode_errors": 0,
+      "original_split_image_id_overlap": {
+        "train/validation": 0,
+        "train/test": 0,
+        "validation/test": 0
+      }
+    },
+    "VQA-RAD": {
+      "splits": {
+        "train": {
+          "qa_records": 1797,
+          "referenced_images": 313
+        },
+        "test": {
+          "qa_records": 451,
+          "referenced_images": 203
+        }
+      },
+      "qa_records": 2248,
+      "image_files": 315,
+      "referenced_image_files": 314,
+      "missing_images": 0,
+      "decode_errors": 0,
+      "original_split_image_id_overlap": {
+        "train/test": 202
+      },
+      "images_matching_official_sha256": 315
+    },
+    "VQA-Med-2019": {
+      "splits": {
+        "train": {
+          "qa_records": 12792,
+          "referenced_images": 3200
+        },
+        "validation": {
+          "qa_records": 2000,
+          "referenced_images": 500
+        },
+        "test": {
+          "qa_records": 500,
+          "referenced_images": 500
+        }
+      },
+      "qa_records": 15292,
+      "image_files": 4200,
+      "referenced_image_files": 4200,
+      "missing_images": 0,
+      "decode_errors": 0,
+      "original_split_image_id_overlap": {
+        "train/validation": 0,
+        "train/test": 0,
+        "validation/test": 0
+      },
+      "test_qa_matches_official_after_line_ending_normalization": true
+    }
+  },
+  "scope": "Raw/source downloads and an English-only SLAKE view; source splits retained. No cross-dataset deduplication, new 70/10/20 split, training-loader changes, or training launches.",
+  "sources": {
+    "SLAKE": {
+      "repository": "https://huggingface.co/datasets/BoKelvin/SLAKE",
+      "revision": "a9083ce6c34ac3ffb17671a605962924d8a8f9e9",
+      "english_annotations": "SLAKE/english",
+      "bilingual_source_preserved": true
+    },
+    "VQA-RAD": {
+      "official": "https://osf.io/89kps/",
+      "annotations": "official OSF JSON, XLSX and README",
+      "images_mirror": "https://www.kaggle.com/datasets/kaidegast/vqarad",
+      "mirror_version": 7,
+      "official_image_sha256_matches": 315
+    },
+    "VQA-Med-2019": {
+      "official": "https://zenodo.org/records/10499039",
+      "official_repository": "https://github.com/abachaa/VQA-Med-2019",
+      "mirror": "https://huggingface.co/datasets/dineshcr7/MED-VQA-2019",
+      "mirror_revision": "2ad3a7b3f96f9795c640bd59791f18e7751c8aeb",
+      "reason_for_mirror": "Official Zenodo returned a network unusual-traffic restriction",
+      "official_test_qa_matches": true
+    }
+  },
+  "downloaded_files": [
+    {
+      "dataset": "VQA-Med-2019",
+      "path": "VQA-Med-2019/source/VQA-Med-2019.zip",
+      "url": "https://huggingface.co/datasets/dineshcr7/MED-VQA-2019/resolve/2ad3a7b3f96f9795c640bd59791f18e7751c8aeb/VQA-Med-2019.zip?download=true",
+      "revision": "2ad3a7b3f96f9795c640bd59791f18e7751c8aeb",
+      "source_role": "public_mirror; official Zenodo blocked this server network",
+      "official_source": "https://zenodo.org/records/10499039",
+      "expected": {
+        "size_bytes": 362849529,
+        "sha256": "c38c6b930221e6e7bd6eb8fdca81e3d5a96020d5a6c73d55f3df55aea17799ce"
+      },
+      "downloaded_from": "https://huggingface.co/datasets/dineshcr7/MED-VQA-2019/resolve/2ad3a7b3f96f9795c640bd59791f18e7751c8aeb/VQA-Med-2019.zip?download=true",
+      "sha256": "c38c6b930221e6e7bd6eb8fdca81e3d5a96020d5a6c73d55f3df55aea17799ce",
+      "md5": "575e02ce500bc3a308a0f5a6fa3d5cb2",
+      "size_bytes": 362849529,
+      "git_blob_sha1": "5c332f39a3f460b8fd61f4ca820928d3d42cae0d",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "SLAKE",
+      "path": "SLAKE/source/mask.txt",
+      "url": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/mask.txt?download=true",
+      "revision": "a9083ce6c34ac3ffb17671a605962924d8a8f9e9",
+      "expected": {
+        "size_bytes": 617,
+        "git_blob_sha1": "623aa8dd49a0d788a89f1aa3c7b13b9761d7f553"
+      },
+      "downloaded_from": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/mask.txt?download=true",
+      "sha256": "d9e4150c7c06d80817bcf1954b120fdc3f28ee6d2165403c57f58055fae5d187",
+      "md5": "27a3e13e662b16e6bcd20dd0f29a1999",
+      "size_bytes": 617,
+      "git_blob_sha1": "623aa8dd49a0d788a89f1aa3c7b13b9761d7f553",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "SLAKE",
+      "path": "SLAKE/source/README.md",
+      "url": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/README.md?download=true",
+      "revision": "a9083ce6c34ac3ffb17671a605962924d8a8f9e9",
+      "expected": {
+        "size_bytes": 568,
+        "git_blob_sha1": "e34d9e1c4be268f2f8c4c092ac19616f305b3d2d"
+      },
+      "downloaded_from": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/README.md?download=true",
+      "sha256": "9e55939536c0d457f0cde9242eaba4d192d555c0c886545532b109173ccf76a2",
+      "md5": "9677432a15325dcbdb9a4a8dd8b3b83a",
+      "size_bytes": 568,
+      "git_blob_sha1": "e34d9e1c4be268f2f8c4c092ac19616f305b3d2d",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "SLAKE",
+      "path": "SLAKE/source/KG.zip",
+      "url": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/KG.zip?download=true",
+      "revision": "a9083ce6c34ac3ffb17671a605962924d8a8f9e9",
+      "expected": {
+        "size_bytes": 81671,
+        "sha256": "c7637f47772ce8ce028737aa3068496adc5fe774afb290719c5affd7c074af32"
+      },
+      "downloaded_from": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/KG.zip?download=true",
+      "sha256": "c7637f47772ce8ce028737aa3068496adc5fe774afb290719c5affd7c074af32",
+      "md5": "c6eca13dffea250307a9910821e1ccf8",
+      "size_bytes": 81671,
+      "git_blob_sha1": "f09439f575752eb37c72de892edcb4f019f8f99d",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "SLAKE",
+      "path": "SLAKE/source/validation.json",
+      "url": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/validation.json?download=true",
+      "revision": "a9083ce6c34ac3ffb17671a605962924d8a8f9e9",
+      "expected": {
+        "size_bytes": 639139,
+        "git_blob_sha1": "42bd974d0fdf5af0161f119eb016f45fa34f646c"
+      },
+      "downloaded_from": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/validation.json?download=true",
+      "sha256": "32b016440b0c3be11056a78a18eeab46333268407fbb6e6b32f9f4c2debc50f6",
+      "md5": "1445336a1413f3d741cfebbb6fdc9157",
+      "size_bytes": 639139,
+      "git_blob_sha1": "42bd974d0fdf5af0161f119eb016f45fa34f646c",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "SLAKE",
+      "path": "SLAKE/source/test.json",
+      "url": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/test.json?download=true",
+      "revision": "a9083ce6c34ac3ffb17671a605962924d8a8f9e9",
+      "expected": {
+        "size_bytes": 635829,
+        "git_blob_sha1": "a6d8ca96e30bfd5a27d1dadc2fa30da2ba791041"
+      },
+      "downloaded_from": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/test.json?download=true",
+      "sha256": "6be8f7b4c5a46cdbc713a5210a25b6ed5aa1fd1574c83cefb4f998131f17c2c3",
+      "md5": "b3603fc2ba45a9511714f8991b2711d9",
+      "size_bytes": 635829,
+      "git_blob_sha1": "a6d8ca96e30bfd5a27d1dadc2fa30da2ba791041",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "SLAKE",
+      "path": "SLAKE/source/train.json",
+      "url": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/train.json?download=true",
+      "revision": "a9083ce6c34ac3ffb17671a605962924d8a8f9e9",
+      "expected": {
+        "size_bytes": 2964571,
+        "git_blob_sha1": "afb9b3d634173aaccdb974f6b3d2754fb105c203"
+      },
+      "downloaded_from": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/train.json?download=true",
+      "sha256": "7a9fb81f9d7bb145c3d7e9bc8d3b9016ba18b6539ea5031a53bae8fd3cd991c3",
+      "md5": "245d07f0584b9df52c5cc37d9eb55511",
+      "size_bytes": 2964571,
+      "git_blob_sha1": "afb9b3d634173aaccdb974f6b3d2754fb105c203",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "SLAKE",
+      "path": "SLAKE/source/imgs.zip",
+      "url": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/imgs.zip?download=true",
+      "revision": "a9083ce6c34ac3ffb17671a605962924d8a8f9e9",
+      "expected": {
+        "size_bytes": 212343373,
+        "sha256": "44eb7d9214e1ac5b7946e237b669401866df9114fd9a3618c5a84fbffcded0b0"
+      },
+      "downloaded_from": "https://huggingface.co/datasets/BoKelvin/SLAKE/resolve/a9083ce6c34ac3ffb17671a605962924d8a8f9e9/imgs.zip?download=true",
+      "sha256": "44eb7d9214e1ac5b7946e237b669401866df9114fd9a3618c5a84fbffcded0b0",
+      "md5": "b11bdf46767f37bf649d09044a69bcc0",
+      "size_bytes": 212343373,
+      "git_blob_sha1": "abb85bf6a4d58d3e5caa414f8f1b5d425db8de58",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "VQA-RAD",
+      "path": "VQA-RAD/source/vqarad-kaggle-v7.zip",
+      "url": "https://www.kaggle.com/api/v1/datasets/download/kaidegast/vqarad?datasetVersionNumber=7",
+      "revision": "Kaggle version 7",
+      "source_role": "image mirror; verify against official OSF file hashes",
+      "official_source": "https://osf.io/89kps/",
+      "downloaded_from": "https://www.kaggle.com/api/v1/datasets/download/kaidegast/vqarad?datasetVersionNumber=7",
+      "sha256": "1a08384c4359d665648c16b27e4d1701b73167cfec11799954926a8598c6c16b",
+      "md5": "a5337a2da40f65350e8469c51a60d72d",
+      "size_bytes": 15740021,
+      "git_blob_sha1": "5b7d7a60efd4fa0cb23cabb31b07293d815f88eb",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "VQA-RAD",
+      "path": "VQA-RAD/source/VQA_RAD Dataset Public.xlsx",
+      "url": "https://files.osf.io/v1/resources/89kps/providers/osfstorage/5b213a9786d8510010c26ab4?action=download",
+      "upstream_version": 1,
+      "expected": {
+        "size_bytes": 277140,
+        "sha256": "7d06ff843d448e0bff4bd06e28bd3dfe761dd1da3c81300d64fd4bcd257abaf4"
+      },
+      "downloaded_from": "https://files.osf.io/v1/resources/89kps/providers/osfstorage/5b213a9786d8510010c26ab4?action=download",
+      "sha256": "7d06ff843d448e0bff4bd06e28bd3dfe761dd1da3c81300d64fd4bcd257abaf4",
+      "md5": "b297c1e82e1c692c5a53c229f9913a7e",
+      "size_bytes": 277140,
+      "git_blob_sha1": "35dc0629eecd03265c8775e4c9c5fb23f1db7704",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "VQA-RAD",
+      "path": "VQA-RAD/source/VQA_RAD Dataset Public.json",
+      "url": "https://files.osf.io/v1/resources/89kps/providers/osfstorage/5b213a9886d8510012c26c09?action=download",
+      "upstream_version": 1,
+      "expected": {
+        "size_bytes": 1419295,
+        "sha256": "948b7156059b864cf72344fb10669233526b175c243e5a046d20d4201d297a95"
+      },
+      "downloaded_from": "https://files.osf.io/v1/resources/89kps/providers/osfstorage/5b213a9886d8510012c26c09?action=download",
+      "sha256": "948b7156059b864cf72344fb10669233526b175c243e5a046d20d4201d297a95",
+      "md5": "8724681f029e7ad568845ae4d59c8865",
+      "size_bytes": 1419295,
+      "git_blob_sha1": "e15e706286de4b6627a56e9d645db9f25bc03687",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "VQA-Med-2019",
+      "path": "VQA-Med-2019/source/official/README.md",
+      "url": "https://raw.githubusercontent.com/abachaa/VQA-Med-2019/e673406ebc64cf499397e8abc0b63771b2db4bb9/README.md",
+      "revision": "e673406ebc64cf499397e8abc0b63771b2db4bb9",
+      "downloaded_from": "https://raw.githubusercontent.com/abachaa/VQA-Med-2019/e673406ebc64cf499397e8abc0b63771b2db4bb9/README.md",
+      "sha256": "42b5cf4344aacb90b8b3199c13ea0f7403c555154042c3010bdb9009fc146b23",
+      "md5": "051ca74b299cdc277f32e5105f84bf35",
+      "size_bytes": 3212,
+      "git_blob_sha1": "0faa2936d1e2239ab68b0d9c8380a3370f5c32ef",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "VQA-Med-2019",
+      "path": "VQA-Med-2019/source/official/README-VQA-Med-2019-Data.txt",
+      "url": "https://raw.githubusercontent.com/abachaa/VQA-Med-2019/e673406ebc64cf499397e8abc0b63771b2db4bb9/README-VQA-Med-2019-Data.txt",
+      "revision": "e673406ebc64cf499397e8abc0b63771b2db4bb9",
+      "downloaded_from": "https://raw.githubusercontent.com/abachaa/VQA-Med-2019/e673406ebc64cf499397e8abc0b63771b2db4bb9/README-VQA-Med-2019-Data.txt",
+      "sha256": "171c98b1f891dc4c81eb4ddaff04a0ef13580eb21388aafb60a734b67f16c2ef",
+      "md5": "a84c75262b26befa97baf2da9ea601c3",
+      "size_bytes": 3418,
+      "git_blob_sha1": "05e0881d03256fddb4e246ab9f56b6e63c1fc2eb",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "VQA-Med-2019",
+      "path": "VQA-Med-2019/source/official/VQAMed2019Test/VQAMed2019_Test_Questions_w_Ref_Answers.txt",
+      "url": "https://raw.githubusercontent.com/abachaa/VQA-Med-2019/e673406ebc64cf499397e8abc0b63771b2db4bb9/VQAMed2019Test/VQAMed2019_Test_Questions_w_Ref_Answers.txt",
+      "revision": "e673406ebc64cf499397e8abc0b63771b2db4bb9",
+      "downloaded_from": "https://raw.githubusercontent.com/abachaa/VQA-Med-2019/e673406ebc64cf499397e8abc0b63771b2db4bb9/VQAMed2019Test/VQAMed2019_Test_Questions_w_Ref_Answers.txt",
+      "sha256": "25235509ccb72f4e8cb1240a92f97a7690119541472a68f24b010cd031254f2b",
+      "md5": "c9ccad1674f8e77d33facc0ce36c7fda",
+      "size_bytes": 36698,
+      "git_blob_sha1": "5d6a4b9b0d4801b34db83853ae56c83502b200d4",
+      "status": "downloaded"
+    },
+    {
+      "dataset": "VQA-RAD",
+      "path": "VQA-RAD/source/Readme.docx",
+      "url": "https://files.osf.io/v1/resources/89kps/providers/osfstorage/5b352188e8a148000f4c7127?action=download",
+      "upstream_version": 1,
+      "expected": {
+        "size_bytes": 790698,
+        "sha256": "3cd0c8b97517214d5094464f572fb53053b046e905c58f358cb7e02e21aed0d1"
+      },
+      "downloaded_from": "https://files.osf.io/v1/resources/89kps/providers/osfstorage/5b352188e8a148000f4c7127?action=download",
+      "sha256": "3cd0c8b97517214d5094464f572fb53053b046e905c58f358cb7e02e21aed0d1",
+      "md5": "7f81ce88d429ed95c8f193f87e14f324",
+      "size_bytes": 790698,
+      "git_blob_sha1": "a259fb9a4cb7afbcd267d76894846d14f6038505",
+      "status": "downloaded"
+    }
+  ],
+  "optional_download_failures": [
+    {
+      "dataset": "VQA-RAD",
+      "path": "VQA-RAD/source/VQA_RAD_Image_Folder.zip",
+      "url": "https://files.osf.io/v1/resources/89kps/providers/osfstorage/5b21453986d8510011c277bc/?zip=",
+      "source_role": "official OSF folder ZIP",
+      "status": "failed",
+      "error": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>"
+    },
+    {
+      "dataset": "VQA-RAD",
+      "path": "VQA-RAD/source/VQA_RAD Dataset Public.xml",
+      "url": "https://files.osf.io/v1/resources/89kps/providers/osfstorage/5b213a9744572c000f883829?action=download",
+      "upstream_version": 1,
+      "expected": {
+        "size_bytes": 1794764,
+        "sha256": "1508e07db71c195b95b73dec7d93c997899e3ef3df02ead743a6b6c44d0cb51b"
+      },
+      "status": "failed",
+      "error": "RemoteDisconnected: Remote end closed connection without response"
+    }
+  ],
+  "failure_resolution": {
+    "VQA-RAD/source/VQA_RAD_Image_Folder.zip": "Replaced by a public image mirror; all 315 image SHA256 values equal official OSF metadata",
+    "VQA-RAD/source/VQA_RAD Dataset Public.xml": "Redundant annotation format unavailable; complete official JSON and XLSX are present"
+  },
+  "validation_report": "validation_report.json",
+  "image_inventory": "image_inventory.csv",
+  "preparation_report": "preparation_report.json"
+}

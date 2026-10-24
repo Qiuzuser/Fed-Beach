@@ -13,11 +13,10 @@ from unittest.mock import patch
 import torch
 import torch.nn as nn
 
-from alg.base_vlm import FedVLMBase
-from alg.feddat_vlm import feddat_vlm
-from alg.fedsalora_vlm import fedsalora_vlm
-from main_vlm import _write_result
-from util.evalandprint_vlm import evalandprint_vlm, load_vlm_resume, _fingerprint
+from alg.VLM.base_vlm import FedVLMBase
+from alg.VLM.fedsalora_vlm import fedsalora_vlm
+from util.vlm.legacy import _write_result
+from util.vlm.evaluation import evalandprint_vlm, load_vlm_resume, _fingerprint
 
 
 class FakeAlgorithm:
@@ -310,10 +309,10 @@ class VLMEfficiencyTests(unittest.TestCase):
         alg._efficiency_lock = threading.Lock()
         alg._client_peak_memory_bytes = [0, 0]
 
-        with patch('alg.base_vlm.torch.cuda.device_count', return_value=3), \
-                patch('alg.base_vlm.torch.cuda.synchronize') as synchronize, \
-                patch('alg.base_vlm.torch.cuda.reset_peak_memory_stats') as reset, \
-                patch('alg.base_vlm.torch.cuda.max_memory_allocated',
+        with patch('alg.VLM.base_vlm.torch.cuda.device_count', return_value=3), \
+                patch('alg.VLM.base_vlm.torch.cuda.synchronize') as synchronize, \
+                patch('alg.VLM.base_vlm.torch.cuda.reset_peak_memory_stats') as reset, \
+                patch('alg.VLM.base_vlm.torch.cuda.max_memory_allocated',
                       side_effect=lambda device: [100, 300, 200][device]):
             devices = alg._start_memory_tracking(0)
             alg._finish_memory_tracking(1, devices)
@@ -338,41 +337,6 @@ class VLMEfficiencyTests(unittest.TestCase):
         self.assertEqual(salora.communication_upload_bytes(0), 24)
         self.assertEqual(salora.communication_download_bytes(0), 24)
 
-        dat = self.bare(feddat_vlm)
-        dat.client_adapters = [{
-            'layer.adapter_s.down.weight': torch.zeros(2, dtype=torch.float32),
-            'layer.adapter_c.down.weight': torch.zeros(3, dtype=torch.float32),
-            'model.mm_projector.weight': torch.zeros(4, dtype=torch.float16),
-        }]
-        dat.server_adapter = copy.deepcopy(dat.client_adapters[0])
-        self.assertEqual(dat.global_private_parameter_counts(), (6, 3))
-        self.assertEqual(dat.communication_upload_bytes(0), 16)
-        self.assertEqual(dat.communication_download_bytes(0), 16)
-
-    def test_feddat_restores_global_mode_after_eval_failure(self):
-        class Model:
-            def load_trainable_state_dict(self, state):
-                self.state = state
-
-            def load_feddat_frozen_state_dict(self, state):
-                self.frozen = state
-
-            def _set_feddat_mode(self, mode):
-                self.mode = mode
-
-        dat = self.bare(feddat_vlm)
-        dat.n_gpus = 1
-        dat.gpu_locks = {0: threading.Lock()}
-        dat.gpu_models = {0: Model()}
-        dat.client_adapters = [{'weight': torch.tensor([1.0])}]
-        dat.client_frozen_adapters = [{'hat': torch.tensor([2.0])}]
-
-        with patch('alg.feddat_vlm.eval_vlm', side_effect=RuntimeError('fail')):
-            with self.assertRaisesRegex(RuntimeError, 'fail'):
-                dat.client_eval(0, object())
-        self.assertEqual(dat.gpu_models[0]._feddat_infer_mode, 'global')
-        self.assertEqual(dat.gpu_models[0].mode, 'global')
-        torch.testing.assert_close(dat.gpu_models[0].frozen['hat'], torch.tensor([2.0]))
 
     def test_result_text_contains_best_round_and_efficiency(self):
         args = SimpleNamespace(

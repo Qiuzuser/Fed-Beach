@@ -1,5 +1,7 @@
 # FedMedCLIP：完整算法与复现口径
 
+> 当前ISIC双骨干FP32版本见[统一Adapter框架](CLIP_UNIFIED_ADAPTER.md)：持久AdamW、公共图像/文本预处理，保留masked FAM、私有MLP/BN、等权聚合与通信编码。本文件保留旧入口的优化配方和原方法差异依据。
+
 主方法 `fedmedclip` 实现完整 masked FAM + 私有 masked MLP，是当前唯一FedMedCLIP入口；旧兼容别名与FAM-only消融入口已归档。旧项目以普通分类 CE 训练、无可学习 FAM 掩码的简化版，不等于当前主方法。历史结果保持原样，不能更名后作为修正版结果。
 
 ## 来源
@@ -15,7 +17,7 @@
 
 ## 模型与训练目标
 
-完整 BiomedCLIP 双塔、投影和 logit scale 均冻结，骨干始终保持 eval。固定类别文本在 eval + no_grad 下计算，缓存后不保留文本塔的训练图。模板沿用官方 `a picture of a {name}`。可训练模块为：
+完整 BiomedCLIP 双塔、投影和 logit scale 均冻结，骨干始终保持 eval。固定类别文本在 eval + no_grad 下计算，缓存后不保留文本塔的训练图。固定模板统一为 `This is a dermoscopic image of {class_name}.`。可训练模块为：
 
 1. 共享 FAM：`MaskedLinear(D,D) → InstanceNorm → ReLU → MaskedLinear(D,D) → Softmax`；门控权重逐元素乘到视觉输出上，再 L2 归一化。InstanceNorm 显式使用 `(B,1,D)`，与官方逐图特征归一化等价。
 2. 私有 MLP：三层 `MaskedLinear(D,D) → BatchNorm → ReLU`，接 `MaskedLinear(D,C_i)`。输出依客户端类别数及顺序确定；全部权重、偏置、阈值和 BN 状态保留在客户端。
@@ -79,7 +81,7 @@ L_class_KL = [CRKD(S_class, MLP_logits, T=2)
 
 ```sh
 CLIP_SAVE_DIR=/data/zlh/code/Fed-Beach/CLIP_new/FedMedCLIP_v2/ISIC \
-  bash run_isic_benchmark.sh 0 fedmedclip all
+  bash tools/clip/run_isic_legacy_benchmark.sh 0 fedmedclip all
 ```
 
 示例仅作说明，本次修复没有启动正式实验。其他数据集使用对应已有入口；四个CLIP脚本的`all`均包含完整的`fedmedclip`。

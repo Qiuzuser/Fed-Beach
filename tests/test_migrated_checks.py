@@ -15,10 +15,10 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from alg.algs import get_algorithm_class
-from datautil.prepare_data import fed_isic2019, get_data
-from network.models import BiomedCLIPLastKBlocksClassifier
-from tools.aggregate_results import METHOD_ORDER
+from alg.CLIP.algs import get_algorithm_class
+from datautil.clip.prepare_data import fed_isic2019, get_data
+from network.CLIP.models import BiomedCLIPLastKBlocksClassifier
+from tools.clip.aggregate_results import METHOD_ORDER
 
 
 class TinyBlock(nn.Module):
@@ -57,18 +57,18 @@ class TinyCLIP(nn.Module):
 
 class MigratedMethodTests(unittest.TestCase):
     def model(self, cls, **kwargs):
-        with patch('network.models.open_clip.create_model_and_transforms',
+        with patch('network.CLIP.models.open_clip.create_model_and_transforms',
                    return_value=(TinyCLIP(), None, None)), \
-                patch('network.models.open_clip.get_tokenizer',
+                patch('network.CLIP.models.open_clip.get_tokenizer',
                       return_value=lambda prompts: torch.arange(len(prompts))), \
-                patch('network.models.BIOMEDCLIP_FEAT_DIM', 4):
+                patch('network.CLIP.models.BIOMEDCLIP_FEAT_DIM', 4):
             return cls(num_classes=3, label_names=['a', 'b', 'c'], **kwargs)
 
     def test_all_current_clip_methods_and_datasets_are_registered(self):
         for alg, _, _, _, _ in METHOD_ORDER:
             with self.subTest(algorithm=alg):
                 self.assertTrue(issubclass(get_algorithm_class(alg), nn.Module))
-        for dataset in ('fed_isic2019', 'fed_gdr', 'fed_camelyon17', 'fed_covidxr'):
+        for dataset in ('fed_isic2019',):
             self.assertTrue(callable(get_data(dataset)))
 
 
@@ -88,46 +88,46 @@ class MigratedMethodTests(unittest.TestCase):
 
 class MigratedDataTests(unittest.TestCase):
     def setUp(self):
-        self.train = pd.DataFrame([
-            {'client': cid, 'id': cid * 100 + i, 'label': i % 8, 'image': None}
-            for cid in range(6) for i in range(80)])
-        self.test = pd.DataFrame([
-            {'client': cid, 'id': cid * 100 + i, 'label': i % 8, 'image': None}
-            for cid in range(6) for i in range(80, 100)])
+        self.frame = pd.DataFrame([
+            {'client': cid, 'id': cid * 100 + i, 'label': i % 8, 'image': None,
+             'split': 'train' if i < 70 else 'validation' if i < 80 else 'test'}
+            for cid in range(6) for i in range(100)])
+
+    def assignments(self, args):
+        args.n_clients = 6
+        args.num_classes = 8
+        args.dataset_split_protocol = 'isic2019_lesion_content_70_10_20_v2'
+        return self.frame
 
     def load(self, unseen):
         args = SimpleNamespace(root_dir='/unused/', batch=32, seed=7, unseen_client=unseen)
-        with patch('datautil.prepare_data._load_isic_parquet',
-                   return_value=(self.train, self.test)), contextlib.redirect_stdout(io.StringIO()):
+        with patch('datautil.clip.prepare_data._load_isic_assignments',
+                   side_effect=self.assignments), contextlib.redirect_stdout(io.StringIO()):
             loaders = fed_isic2019(args)
         return args, loaders
 
-    def test_six_clients_preserve_train_and_halve_test_reproducibly(self):
+    def test_six_clients_use_fixed_prepared_partitions(self):
         args, loaders = self.load(-1)
         _, repeated = self.load(-1)
         self.assertEqual((args.n_clients, args.num_classes), (6, 8))
-        self.assertEqual(args.dataset_split_protocol, 'isic2019_train80_test_halves_v1')
+        self.assertEqual(args.dataset_split_protocol, 'isic2019_lesion_content_70_10_20_v2')
         for cid in range(6):
             sets = [set(group[cid].dataset.df['id']) for group in loaders]
-            self.assertEqual([len(s) for s in sets], [80, 10, 10])
-            self.assertEqual(sets[0], set(self.train[self.train.client == cid]['id']))
-            self.assertEqual(sets[1] | sets[2],
-                             set(self.test[self.test.client == cid]['id']))
+            self.assertEqual([len(s) for s in sets], [70, 10, 20])
             self.assertEqual(len(set.union(*sets)), 100)
             self.assertFalse(sets[0] & sets[1] or sets[0] & sets[2] or sets[1] & sets[2])
             for group, again in zip(loaders, repeated):
                 self.assertEqual(group[cid].dataset.df['id'].tolist(),
                                  again[cid].dataset.df['id'].tolist())
 
-    def test_odd_original_test_size_keeps_extra_sample_for_testing(self):
-        self.test = self.test[self.test['id'] % 100 != 99]
+    def test_does_not_resplit_the_prepared_membership(self):
+        self.frame.loc[self.frame['id'] % 100 == 79, 'split'] = 'test'
         _, loaders = self.load(-1)
         for cid in range(6):
             sets = [set(group[cid].dataset.df['id']) for group in loaders]
-            self.assertEqual([len(s) for s in sets], [80, 9, 10])
+            self.assertEqual([len(s) for s in sets], [70, 9, 21])
             self.assertFalse(sets[1] & sets[2])
-            self.assertEqual(sets[1] | sets[2],
-                             set(self.test[self.test.client == cid]['id']))
+            self.assertEqual(len(sets[1] | sets[2]), 30)
 
     def test_every_held_out_domain_is_excluded_and_uses_all_its_samples(self):
         for unseen in range(6):

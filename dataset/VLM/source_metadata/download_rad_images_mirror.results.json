@@ -1,0 +1,16 @@
+[
+  {
+    "dataset": "VQA-RAD",
+    "path": "VQA-RAD/source/vqarad-kaggle-v7.zip",
+    "url": "https://www.kaggle.com/api/v1/datasets/download/kaidegast/vqarad?datasetVersionNumber=7",
+    "revision": "Kaggle version 7",
+    "source_role": "image mirror; verify against official OSF file hashes",
+    "official_source": "https://osf.io/89kps/",
+    "downloaded_from": "https://www.kaggle.com/api/v1/datasets/download/kaidegast/vqarad?datasetVersionNumber=7",
+    "sha256": "1a08384c4359d665648c16b27e4d1701b73167cfec11799954926a8598c6c16b",
+    "md5": "a5337a2da40f65350e8469c51a60d72d",
+    "size_bytes": 15740021,
+    "git_blob_sha1": "5b7d7a60efd4fa0cb23cabb31b07293d815f88eb",
+    "status": "downloaded"
+  }
+]

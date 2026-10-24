@@ -19,13 +19,13 @@ O=(G+P+U)/3。CLIP性能指标使用BACC。
 
 ~~~bash
 # ISIC全部方法全部折
-bash run_isic_benchmark.sh 0,1 all all
+bash tools/clip/run_isic_legacy_benchmark.sh 0,1 all all
 
 # FedAvg-LoRA全部折
-bash run_isic_benchmark.sh 0 fedavglora all
+bash tools/clip/run_isic_legacy_benchmark.sh 0 fedavglora all
 
 # 单独运行留出客户端2
-bash run_isic_benchmark.sh 0 fedavglora 2
+bash tools/clip/run_isic_legacy_benchmark.sh 0 fedavglora 2
 
 # GDR / Camelyon17 / COVID-XR具有相同参数接口
 bash run_gdr_benchmark.sh --help
@@ -38,9 +38,9 @@ bash run_gdr_benchmark.sh --help
 每折保存 *_unseenN_seedS_result.txt、*_metrics.csv 和checkpoint；默认位于 CLIP_v3/ 对应数据集目录。脚本选定任务成功结束后刷新该目录的 results.md、results.html。
 
 ~~~bash
-python tools/aggregate_results.py --save_dir CLIP_v3/ISIC --folds 6
+python tools/clip/aggregate_results.py --save_dir CLIP_v3/ISIC --folds 6
 ~~~
 
-旧的整组 *_final_results_seedS.txt 均值/标准差解析保留在 tools.aggregate_results.parse_result_file 中，供兼容旧记录使用。当前汇总优先采用每折最终结果，缺失时回退到CSV中已记录的最佳验证checkpoint。
+旧的整组 *_final_results_seedS.txt 均值/标准差解析保留在 tools.clip.aggregate_results.parse_result_file 中，供兼容旧记录使用。当前汇总优先采用每折最终结果，缺失时回退到CSV中已记录的最佳验证checkpoint。
 
 验证X选出的最佳轮和实际训练停止轮分别记录。通信和训练显存累计到实际停止轮；完整口径见协议。VLM采用固定泛化集，不使用这里的CLIP留一域流程。

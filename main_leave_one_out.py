@@ -16,17 +16,17 @@ import time
 import numpy as np
 import torch
 
-from alg import algs
-from util.clip_methods import CLIP_MODELS
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.evalandprint import (
+from alg.CLIP import algs
+from util.clip.methods import CLIP_MODELS
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.evaluation import (
     PROTOCOL_VERSION,
     _experiment_fingerprint,
     evalandprint,
     load_resume,
     save_last_checkpoint,
 )
-from datautil.prepare_data import get_data, ISIC_LABEL_NAMES, GDR_LABEL_NAMES, CAMELYON_LABEL_NAMES, COVIDXR_GLOBAL_LABELS, COVIDXR_CLIENT_LABELS
+from datautil.clip.prepare_data import get_data, ISIC_LABEL_NAMES
 
 
 def parse_args(argv=None):
@@ -35,13 +35,11 @@ def parse_args(argv=None):
                         help='Current CLIP methods: Full-FT plus four families of Global/P/U methods')
     parser.add_argument('--model', type=str, default=None,
                         help='Automatically selected from --alg; only the matching CLIP model is accepted')
-    parser.add_argument('--dataset', type=str, default='fed_isic2019')
-    parser.add_argument('--root_dir', type=str, default='/public/qky/datasets/')
-    parser.add_argument('--camelyon_split_dir', type=str, default=None,
-                        help='Audited CAMELYON17 split directory; default is the fixed patient_80_10_10_seed0_v1 manifest under the dataset')
-    parser.add_argument('--covidxr_split_dir', type=str, default=None,
-                        help='Audited QU/GZ/UMontreal/RSNA manifest directory; unresolved patient identities block training')
-    parser.add_argument('--save_path', type=str, default='./CLIP_v3/ISIC/')
+    parser.add_argument('--dataset', choices=('fed_isic2019',), default='fed_isic2019')
+    parser.add_argument('--root_dir', type=str, default='./dataset/')
+    parser.add_argument('--isic_split_dir', type=str, default=None,
+                        help='Audited ISIC lesion/content-disjoint 70/10/20 directory; default is the fixed seed-0 v2 manifest balancing group sizes')
+    parser.add_argument('--save_path', type=str, default='./CLIP_v3/ISIC_lesion_70_10_20_v2/')
 
     # Training hyperparameters
     parser.add_argument('--lr', type=float, default=None,
@@ -88,11 +86,7 @@ def parse_args(argv=None):
                         help='Defaults to ast_image_weight, matching official main.py; explicit values are ablations')
     parser.add_argument('--ast_logit_weight', type=float, default=1.)
 
-    # CLIP-Adapter: released visual module; paper LR with the referenced CoOp recipe.
-    parser.add_argument('--adapter_ratio', type=float, default=.2,
-                        help='CLIP-Adapter residual ratio (released code: 0.2)')
-    parser.add_argument('--adapter_reduction', type=int, default=4,
-                        help='CLIP-Adapter bottleneck reduction (released code: 4)')
+    parser.add_argument('--ga_step_size',type=float,default=.2)
 
     # Prompt-based method parameters
     parser.add_argument('--n_ctx', type=int, default=None,
@@ -117,18 +111,14 @@ def parse_args(argv=None):
     parser.add_argument('--fedpgp_mu', type=float, default=1.0, help='FedPGP contrastive loss weight')
     parser.add_argument('--fedpgp_temp', type=float, default=0.5, help='FedPGP contrastive temperature')
 
-    # FedSelect parameters
-    parser.add_argument('--la_epochs', type=int, default=1, help='FedSelect LocalAlt cycles per round; each cycle makes TWO full data passes')
-    parser.add_argument('--fedselect_clip_grad', action='store_true', help='Official optional gradient clipping at 3.5; default disabled')
-    parser.add_argument('--prune_percent', type=float, default=25, help='FedSelect mask promotion fraction per update (0-100)')
-    parser.add_argument('--prune_target', type=float, default=80, help='FedSelect max local param fraction allowed (0-100)')
-    parser.add_argument('--lth_epoch_iters', type=int, default=3, help='FedSelect rounds between mask updates')
-
+    # FedSPU original vision-block neuron selection
+    parser.add_argument('--spu_neuron_fraction', type=float, default=.5)
     parser.add_argument('--weight_decay', type=float, default=None,
-                        help='Weight decay (FedAvg+LoRA: 0.01; FedSA-LoRA: 0; otherwise: 1e-4)')
-    parser.add_argument('--lr_mlp', type=float, default=1e-4, help='FedMedCLIP: initial private MLP learning rate (official code default)')
+                        help='Method-specific optimizer weight decay')
+    parser.add_argument('--lr_mlp', type=float, default=1e-4,
+                        help='FedMedCLIP private MLP learning rate')
     parser.add_argument('--fedmedclip_gamma', type=float, default=.97,
-                        help='FedMedCLIP: multiply both learning rates by this per communication round')
+                        help='FedMedCLIP per-round learning-rate multiplier')
 
     # Other settings
     parser.add_argument('--seed', type=int, default=0, help='Random seed')
@@ -155,26 +145,25 @@ def parse_args(argv=None):
     official_pego = args.alg == 'fedpego'
     official_prompt = args.alg == 'promptfl'
     official_trip = args.alg == 'tripclip'
-    official_fedclip = args.alg == 'fedclip'
-    official_adapter = args.alg == 'clipadapter'
+    official_fedclip = args.alg in ('fedclip','fedclipga')
     official_ast = args.alg == 'clipast'
     if args.ast_text_weight is None:
         args.ast_text_weight = args.ast_image_weight
     official_fedmedclip = args.alg == 'fedmedclip'
     official_selective = args.alg == 'lastkblocks'
-    official_fedselect = args.alg == 'fedselect'
+    official_fedspu = args.alg == 'fedspu'
     if args.model is None:
         args.model = CLIP_MODELS[args.alg]
     if args.model != CLIP_MODELS[args.alg]:
         parser.error(f'{args.alg} requires --model {CLIP_MODELS[args.alg]}')
     for name, value in {
-        'lr': 2e-5 if official_ast else 1e-5 if official_adapter else 5e-2 if official_fedselect else 1e-2 if official_selective else 5e-5 if official_fedclip else (5e-4 if official_pego or official_trip or official_fedmedclip else (2e-4 if official_lora else (2e-2 if official_fedsa else 1e-3))),
+        'lr': 2e-5 if official_ast or official_fedspu else 1e-2 if official_selective else 5e-5 if official_fedclip else (5e-4 if official_pego or official_trip or official_fedmedclip else (2e-4 if official_lora else (2e-2 if official_fedsa else 1e-3))),
         'last_k': 1 if official_selective else 4,
         'n_ctx': 4 if official_trip else 16,
         'lora_r': 4 if official_pego else (2 if official_lora else 8),
         'lora_alpha': float(args.lora_r or 4) if official_pego else (1.0 if official_lora else (16.0 if official_fedsa else 8.0)),
         'lora_dropout': 0.0 if official_pego else (0.05 if official_fedsa else 0.25),
-        'weight_decay': (0.01 if official_ast else 0.0 if official_selective or official_fedselect else 0.02 if official_fedmedclip else 0.2 if official_fedclip else 1e-2 if official_trip else 5e-4 if official_prompt or official_adapter else
+        'weight_decay': (0.01 if official_ast or official_fedspu else 0.0 if official_selective else 0.02 if official_fedmedclip else 0.2 if official_fedclip else 1e-2 if official_trip else 5e-4 if official_prompt else
                          (0.0 if official_pego or official_fedsa else (1e-2 if official_lora else 1e-4))),
     }.items():
         if getattr(args, name) is None:
@@ -190,25 +179,12 @@ def parse_args(argv=None):
                 or args.batch < 1 or any(not math.isfinite(x) or x < 0 for x in (
                     args.weight_decay, args.ast_image_weight, args.ast_text_weight, args.ast_logit_weight))):
             parser.error('invalid CLIP-AST optimizer, loss weights, batch or training budget')
-    if official_adapter:
-        if args.model != 'biomedclip_adapter':
-            parser.error('CLIP-Adapter requires --model biomedclip_adapter')
-        if (not math.isfinite(args.lr) or args.lr <= 0
-                or not math.isfinite(args.weight_decay) or args.weight_decay < 0
-                or not math.isfinite(args.adapter_ratio) or not 0 <= args.adapter_ratio <= 1
-                or not 1 <= args.adapter_reduction <= 512 or args.iters < 1 or args.wk_iters < 1):
-            parser.error('invalid CLIP-Adapter learning rate, decay, ratio, reduction or epoch budget')
-    if official_fedselect:
-        if args.model != 'biomedclip_fedselect':
-            parser.error('FedSelect requires --model biomedclip_fedselect (original visual blocks)')
-        if args.wk_iters != 1 or args.la_epochs < 1:
-            parser.error('FedSelect uses --wk_iters 1; --la_epochs controls two-pass LocalAlt cycles')
-        if not math.isfinite(args.lr) or args.lr <= 0 or args.weight_decay != 0:
-            parser.error('official FedSelect SGD requires positive lr and zero weight decay')
-        if (not math.isfinite(args.prune_percent) or not 0 <= args.prune_percent <= 100
-                or not math.isfinite(args.prune_target) or not 0 <= args.prune_target <= 100
-                or args.lth_epoch_iters < 1):
-            parser.error('invalid FedSelect personalization rate, stopping threshold or interval')
+    if args.alg=='fedclipga' and (not math.isfinite(args.ga_step_size) or args.ga_step_size<0):
+        parser.error('Invalid GA step size')
+    if official_fedspu:
+        if (not math.isfinite(args.spu_neuron_fraction) or not 0 < args.spu_neuron_fraction <= 1
+                or not math.isfinite(args.lr) or args.lr <= 0 or args.weight_decay != .01):
+            parser.error('FedSPU requires p in (0,1], positive LR and AdamW weight_decay=.01')
     if official_selective:
         if args.model != 'biomedclip_lastkblocks':
             parser.error('Selective Layer FT requires --model biomedclip_lastkblocks')
@@ -363,10 +339,9 @@ def _write_single_result(args, result_path, results):
         result_file.write(f'Rounds configured: {args.iters}\n')
         result_file.write(f'Batch size: {args.batch}\n')
         result_file.write(f'Learning rate: {args.lr}\n')
-        if args.alg == 'fedselect':
-            result_file.write(f'LocalAlt cycles per round: {args.la_epochs}\n')
-            result_file.write(f'Actual training data passes per round: {2 * args.la_epochs}\n')
-            result_file.write('FedSelect G/U: shared-coordinate server average; all-private coordinates zero\n')
+        if args.alg == 'fedspu':
+            result_file.write(f'FedSPU neuron fraction: {args.spu_neuron_fraction}\n')
+            result_file.write('P timing: next-round partial download before evaluation\n')
         result_file.write(f'Local iterations: {args.wk_iters}\n')
         result_file.write(f'Evaluate every: {args.eval_every}\n')
         result_file.write(f'Patience: {args.patience}\n')
@@ -423,9 +398,8 @@ def _write_single_result(args, result_path, results):
              'Comm. scope: selected block uploads + changed-block union download to each visible client, '
              'actual tensor dtype; includes FP32 score uploads and int64 selection-index downloads; '
              if args.alg == 'lastkblocks' else
-             'Comm. scope: shared-coordinate tensor bytes at actual dtype plus dense bool-mask uploads, '
-             'shared values only on download; private and frozen values excluded; '
-             if args.alg == 'fedselect' else
+             'Comm. scope: active FP32 coordinates plus compact int64 neuron indices in both directions; '
+             if args.alg == 'fedspu' else
              'Comm. scope: selected dual-tower parameters up/down at actual dtype; '
              'includes one-off FP32 selection-score uploads and int64 selected-index downloads; '
              if args.alg == 'clipast' else
@@ -491,7 +465,7 @@ def run_single_experiment(args, unseen_client_id):
         f'{args.alg}_{args.model}_unseen{unseen_client_id}_seed{args.seed}.pth'
     )
     if getattr(args, 'record_details', False):
-        from util.clip_recording import write_run_config
+        from util.clip.recording import write_run_config
         write_run_config(args, algclass, (train_loaders, val_loaders, test_loaders),
                          save_path, tracker)
 
@@ -532,7 +506,7 @@ def run_single_experiment(args, unseen_client_id):
                     train_result = algclass.client_train(
                         client_idx, train_loaders[client_idx], a_iter)
                     if getattr(args, 'record_details', False):
-                        from util.clip_recording import record_training
+                        from util.clip.recording import record_training
                         record_training(save_path, round_num, client_idx, local_epoch + 1,
                                         train_result[0], time.monotonic() - started,
                                         len(train_loaders[client_idx].dataset),
@@ -545,7 +519,7 @@ def run_single_experiment(args, unseen_client_id):
         algclass.server_aggre()
         tracker.complete_round()
         if getattr(args, 'record_details', False) and hasattr(algclass, 'clip_round_record'):
-            from util.clip_recording import record_algorithm_round
+            from util.clip.recording import record_algorithm_round
             record_algorithm_round(save_path, algclass.clip_round_record())
 
         should_evaluate = _should_evaluate(
@@ -618,7 +592,7 @@ def run_single_experiment(args, unseen_client_id):
     )
     _write_single_result(args, single_result_path, results)
     if getattr(args, 'record_details', False):
-        from util.clip_recording import record_final
+        from util.clip.recording import record_final
         record_final(save_path, results)
     print(f"Single experiment result saved to: {single_result_path}")
 
@@ -633,19 +607,6 @@ def main():
         args.n_clients = 6
         args.num_classes = 8
         args.label_names = ISIC_LABEL_NAMES
-    elif args.dataset == 'fed_gdr':
-        args.n_clients = 6
-        args.num_classes = 5
-        args.label_names = GDR_LABEL_NAMES
-    elif args.dataset == 'fed_camelyon17':
-        args.n_clients = 5
-        args.num_classes = 2
-        args.label_names = CAMELYON_LABEL_NAMES
-    elif args.dataset == 'fed_covidxr':
-        args.n_clients = len(COVIDXR_CLIENT_LABELS)
-        args.num_classes = len(COVIDXR_GLOBAL_LABELS)
-        args.label_names = COVIDXR_GLOBAL_LABELS
-        args.client_label_names = COVIDXR_CLIENT_LABELS
 
     # Set every RNG used by the protocol, including algorithm-side selection.
     _seed_single_experiment(args)

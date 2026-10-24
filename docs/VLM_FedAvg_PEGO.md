@@ -1,3 +1,5 @@
+> 本文保留legacy实现与来源说明；当前双骨干v2配置、优化器和选模规则以[统一框架](VLM_UNIFIED_FULL_LORA.md)为准。
+
 # FedAvg + PEGO-LLaVA†
 
 实现标识为 `fedpego_vlm`。† 表示把 PEGO 的集中式视觉方法适配至 LLaVA-Med 联邦 VQA：原论文没有提出本组合，也没有验证它在 SLAKE → VQA-RAD 上的泛化结果。
@@ -59,8 +61,8 @@ Mistral gate/up 的输出宽度很大，正则仍需遍历输出维度平方数�
 ## 运行、记录与恢复
 
 ```bash
-VLM_SAVE_DIR=./VLM_v3/fedpego_vlm \
-  bash run_vlm_benchmark.sh 0 fedpego_vlm
+# 当前原生统一配方；仅打印计划。完整用法见VLM_LAUNCHERS.md
+bash run_llava_med_benchmark.sh 0 fedpego_vlm all --plan_only
 ```
 
 可配置 `VLM_PYTHON`、`VLM_MODEL`、`VLM_DATA_ROOT`、`VLM_SEED`，与现有 VLM 启动器一致。`all` 已包含此方法。此次实现没有启动正式实验。

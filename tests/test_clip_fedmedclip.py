@@ -13,17 +13,19 @@ from torch import nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, TensorDataset
 
-from alg.fedmedclip import fedmedclip, fedmedclip_objective, ensemble_probabilities
-from datautil.prepare_data import COVIDXR_CLIENT_LABELS, COVIDXR_GLOBAL_LABELS
+from alg.CLIP.fedmedclip import fedmedclip, fedmedclip_objective, ensemble_probabilities
+# Synthetic label spaces exercise model heterogeneity independently of removed datasets.
+COVIDXR_GLOBAL_LABELS = ['Normal', 'Pneumonia', 'COVID-19']
+COVIDXR_CLIENT_LABELS = [COVIDXR_GLOBAL_LABELS, ['Normal', 'COVID-19'], ['Normal', 'Pneumonia'], COVIDXR_GLOBAL_LABELS]
 from main_leave_one_out import parse_args
-from network.models import BiomedCLIPFedMedCLIPClassifier
-from network.fedmedclip_mlp import MaskedLinear, FeatureInstanceNorm
+from network.CLIP.models import BiomedCLIPFedMedCLIPClassifier
+from network.CLIP.fedmedclip_mlp import MaskedLinear, FeatureInstanceNorm
 from tests.test_clip_fedclip import TinyCLIP
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.clip_recording import write_run_config, record_training, refresh_curves
-from util.evalandprint import _server_eval_for_client, load_resume, save_last_checkpoint, _metadata_fingerprint
-from util.fedmedclip_codec import pack_fam, unpack_fam
-from util.modelsel import _set_label_space, modelsel
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.recording import write_run_config, record_training, refresh_curves
+from util.clip.evaluation import _server_eval_for_client, load_resume, save_last_checkpoint, _metadata_fingerprint
+from util.clip.fedmedclip_codec import pack_fam, unpack_fam
+from util.clip.model_selection import _set_label_space, modelsel
 
 
 def tokenize(texts):
@@ -33,9 +35,9 @@ def tokenize(texts):
 
 def make_model(labels=('alpha', 'beta', 'gamma')):
     backbone = TinyCLIP()
-    with patch('network.models.open_clip.create_model_and_transforms', return_value=(backbone, None, None)), \
-            patch('network.models.open_clip.get_tokenizer', return_value=tokenize), \
-            patch('network.models.BIOMEDCLIP_FEAT_DIM', 4):
+    with patch('network.CLIP.models.open_clip.create_model_and_transforms', return_value=(backbone, None, None)), \
+            patch('network.CLIP.models.open_clip.get_tokenizer', return_value=tokenize), \
+            patch('network.CLIP.models.BIOMEDCLIP_FEAT_DIM', 4):
         model = BiomedCLIPFedMedCLIPClassifier(len(labels), labels)
     assert backbone.text_calls == [(False, False)]
     return model
@@ -53,11 +55,11 @@ class FedMedCLIPTests(unittest.TestCase):
         server = make_model()
         bank = dict(zip(server.label_names, server.text_features))
         clients = [copy.deepcopy(server) for _ in range(3)]
-        with patch('util.modelsel._build_text_features', side_effect=lambda names, device, **kw:
+        with patch('util.clip.model_selection._build_text_features', side_effect=lambda names, device, **kw:
                    torch.stack([bank[name] for name in names]).clone()):
             for model, names in zip(clients, args.client_label_names):
                 _set_label_space(model, names, 'cpu')
-        with patch('alg.fedmedclip.modelsel', return_value=(server, clients, [.5, .5, 0.])):
+        with patch('alg.CLIP.fedmedclip.modelsel', return_value=(server, clients, [.5, .5, 0.])):
             return cls(args)
 
     def loaders(self):
@@ -139,14 +141,14 @@ class FedMedCLIPTests(unittest.TestCase):
             self.assertIsNotNone(module.threshold.grad)
 
     def test_covidxr_local_classifier_dimensions_and_label_swaps(self):
-        args = parse_args(['--alg', 'fedmedclip', '--dataset', 'fed_covidxr', '--device', 'cpu'])
+        args = parse_args(['--alg', 'fedmedclip', '--device', 'cpu'])
         args.n_clients, args.num_classes, args.unseen_client = len(COVIDXR_CLIENT_LABELS), len(COVIDXR_GLOBAL_LABELS), -1
         args.label_names, args.client_label_names = COVIDXR_GLOBAL_LABELS, COVIDXR_CLIENT_LABELS
-        with patch('util.modelsel.BiomedCLIPFedMedCLIPClassifier', side_effect=lambda **kw: make_model(kw['label_names'])), \
-                patch('util.modelsel._build_text_features', side_effect=lambda names, device, **kw:
+        with patch('util.clip.model_selection.BiomedCLIPFedMedCLIPClassifier', side_effect=lambda **kw: make_model(kw['label_names'])), \
+                patch('util.clip.model_selection._build_text_features', side_effect=lambda names, device, **kw:
                       F.normalize(tokenize(names), dim=-1)):
             server, clients, weights = modelsel(args, 'cpu')
-            with patch('alg.fedmedclip.modelsel', return_value=(server, clients, weights)):
+            with patch('alg.CLIP.fedmedclip.modelsel', return_value=(server, clients, weights)):
                 algorithm = fedmedclip(args)
             self.assertEqual([m.fc4.out_features for m in algorithm.client_mlps], [len(n) for n in COVIDXR_CLIENT_LABELS])
             before = copy.deepcopy(server.state_dict())
@@ -265,7 +267,7 @@ class FedMedCLIPTests(unittest.TestCase):
             self.assertTrue((Path(tmp) / 'run_training_loss.png').is_file())
             self.assertTrue((Path(tmp) / 'run_training_components.png').is_file())
         self.assertIn('0.04', data['objective'])
-        self.assertEqual(data['class_prompt_template'], 'a picture of a {name}')
+        self.assertEqual(data['class_prompt_template'], 'This is a dermoscopic image of {class_name}.')
         self.assertIn('fc1.threshold', data['private_classifier_parameters'][0])
 
 

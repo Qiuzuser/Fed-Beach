@@ -1,5 +1,7 @@
 # CLIP PromptFL：冻结范围、官方训练配方与联邦适配
 
+> 当前ISIC双骨干FP32版本见[统一Prompt框架](CLIP_UNIFIED_PROMPT.md)：保留等权聚合，使用统一AdamW和16个有效token。本文件保留历史入口及原方法配方的依据。
+
 2026-09-23核对。原实现的微调位置正确：只学习输入文本Transformer前的Context Vectors，图像塔、文本塔、投影和logit scale全部冻结；没有视觉Prompt、LoRA或可训练分类头。原SGD的lr=0.001、momentum=0.9、weight_decay=5e-4也正确。
 
 本次修正官方warmup/cosine缺失、训练增强不一致、COVIDXR客户端类别变化没有更新Prompt后缀的问题；聚合现在严格限定为ctx，并排除留出模型。冻结骨干保持eval模式，仍允许梯度穿过文本编码器到ctx。官方等权聚合口径保留。
@@ -78,7 +80,7 @@ COVIDXR不同客户端的类别顺序/数量不相同。客户端创建时按自
 ```bash
 CLIP_DATA_ROOT=/data/zlh/datasets/ \
 CLIP_SAVE_DIR=/data/zlh/code/Fed-Beach/CLIP_new/ISIC_PromptFL/ \
-bash run_isic_benchmark.sh 0 promptfl all
+bash tools/clip/run_isic_legacy_benchmark.sh 0 promptfl all
 ```
 
 此处学习率等参数来自官方固定配方，不代表已在四个医学CLIP数据集上搜索到最优。

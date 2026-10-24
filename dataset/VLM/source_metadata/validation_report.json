@@ -1,0 +1,79 @@
+{
+  "scope": "Source-download integrity only; no experimental split or cross-dataset deduplication",
+  "datasets": {
+    "SLAKE-English": {
+      "splits": {
+        "train": {
+          "qa_records": 4919,
+          "referenced_images": 450
+        },
+        "validation": {
+          "qa_records": 1053,
+          "referenced_images": 96
+        },
+        "test": {
+          "qa_records": 1061,
+          "referenced_images": 96
+        }
+      },
+      "qa_records": 7033,
+      "image_files": 642,
+      "referenced_image_files": 642,
+      "missing_images": 0,
+      "decode_errors": 0,
+      "original_split_image_id_overlap": {
+        "train/validation": 0,
+        "train/test": 0,
+        "validation/test": 0
+      }
+    },
+    "VQA-RAD": {
+      "splits": {
+        "train": {
+          "qa_records": 1797,
+          "referenced_images": 313
+        },
+        "test": {
+          "qa_records": 451,
+          "referenced_images": 203
+        }
+      },
+      "qa_records": 2248,
+      "image_files": 315,
+      "referenced_image_files": 314,
+      "missing_images": 0,
+      "decode_errors": 0,
+      "original_split_image_id_overlap": {
+        "train/test": 202
+      },
+      "images_matching_official_sha256": 315
+    },
+    "VQA-Med-2019": {
+      "splits": {
+        "train": {
+          "qa_records": 12792,
+          "referenced_images": 3200
+        },
+        "validation": {
+          "qa_records": 2000,
+          "referenced_images": 500
+        },
+        "test": {
+          "qa_records": 500,
+          "referenced_images": 500
+        }
+      },
+      "qa_records": 15292,
+      "image_files": 4200,
+      "referenced_image_files": 4200,
+      "missing_images": 0,
+      "decode_errors": 0,
+      "original_split_image_id_overlap": {
+        "train/validation": 0,
+        "train/test": 0,
+        "validation/test": 0
+      },
+      "test_qa_matches_official_after_line_ending_normalization": true
+    }
+  }
+}

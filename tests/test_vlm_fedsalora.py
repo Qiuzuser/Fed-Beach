@@ -13,20 +13,20 @@ from unittest.mock import patch
 import torch
 from torch import nn
 
-from alg.fedsalora_vlm import fedsalora_vlm, fedsa_config
+from alg.VLM.fedsalora_vlm import fedsalora_vlm, fedsa_config
 from tests.test_vlm_fedavglora import llava_med, DummyHFModel, ROOT
-from util.evalandprint_vlm import save_vlm_checkpoint, load_vlm_resume, _last_ckpt
-from util.train_vlm import train_vlm
+from util.vlm.evaluation import save_vlm_checkpoint, load_vlm_resume, _last_ckpt
+from util.vlm.training import train_vlm
 
 
 def cli_args(argv):
-    from alg.algs_vlm import VLM_ALGORITHMS
-    registry = types.ModuleType('alg.algs_vlm')
+    from alg.VLM.algs_vlm import VLM_ALGORITHMS
+    registry = types.ModuleType('alg.VLM.algs_vlm')
     registry.get_vlm_algorithm = object
     registry.VLM_ALGORITHMS = VLM_ALGORITHMS
-    spec = importlib.util.spec_from_file_location('_test_main_vlm_fedsa', ROOT / 'main_vlm.py')
+    spec = importlib.util.spec_from_file_location('_test_main_vlm_fedsa', ROOT / 'util/vlm/legacy.py')
     module = importlib.util.module_from_spec(spec)
-    with patch.dict(sys.modules, {'alg.algs_vlm': registry}):
+    with patch.dict(sys.modules, {'alg.VLM.algs_vlm': registry}):
         spec.loader.exec_module(module)
     return module.parse_args(argv)
 
@@ -117,16 +117,13 @@ class FedSAVLMTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'must include'):
             wrapper.load_trainable_state_dict(state)
 
-    def test_source_llm_cli_defaults_and_launcher(self):
+    def test_source_llm_cli_defaults(self):
         args = cli_args(['--alg', 'fedsalora_vlm'])
         self.assertEqual((args.lr, args.lora_r, args.lora_alpha, args.lora_dropout),
                          (.005, 8, 16., .05))
         self.assertEqual((args.weight_decay, args.warmup_ratio), (0., 0.))
         self.assertEqual((args.batch, args.local_epochs, args.iters), (16, 1, 200))
         self.assertIn('/llm/', fedsa_config(args)['source_config'])
-        launcher = (ROOT / 'run_vlm_benchmark.sh').read_text().split('        fedsalora_vlm)')[1].split(';;')[0]
-        self.assertIn('LR=0.005', launcher)
-        self.assertIn('--lora_dropout 0.05', launcher)
 
     def test_weighted_a_projector_arithmetic_b_and_private_b_preservation(self):
         alg = make_algorithm()
@@ -166,7 +163,7 @@ class FedSAVLMTests(unittest.TestCase):
         alg.server_aggre()
         def evaluate(model, loader, device, max_samples=None):
             return 0., model.trainable_state_dict()[key].float().mean().item()
-        with patch('alg.base_vlm.eval_vlm', side_effect=evaluate):
+        with patch('alg.VLM.base_vlm.eval_vlm', side_effect=evaluate):
             self.assertEqual(alg.server_eval('G')[1], 4.)
             upload = alg._upload_bytes
             self.assertEqual(alg.server_eval('U')[1], 4.)

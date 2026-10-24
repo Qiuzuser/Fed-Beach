@@ -7,7 +7,7 @@ import torch
 from torchvision import transforms
 from torchvision.transforms import functional as F
 
-from util.image_transforms import CompatibleColorJitter, adjust_hue_compat
+from util.clip.image_transforms import CompatibleColorJitter, adjust_hue_compat
 
 
 class HueCompatibilityTests(unittest.TestCase):

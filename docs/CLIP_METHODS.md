@@ -1,35 +1,65 @@
 # 当前CLIP方法清单
 
-当前仅支持13种方法：FedAvg全参数基线，加四类微调范式各三种方法。统一清单定义在[util/clip_methods.py](../util/clip_methods.py)，训练注册、模型映射与结果汇总共用它。
+双骨干统一入口`main_clip.py`已支持FedAvg全参数及LoRA、Prompt、Adapter、Selective各三种方法，详见[全参/LoRA](CLIP_UNIFIED_LORA.md)、[Prompt](CLIP_UNIFIED_PROMPT.md)、[Adapter](CLIP_UNIFIED_ADAPTER.md)和[Selective](CLIP_UNIFIED_SELECTIVE.md)。Selective统一为视觉12个Block、FP32、每客户端每轮重建AdamW。当前任务为Fed-ISIC2019六客户端皮肤镜八分类。
+
+
+当前仅支持13种方法：FedAvg全参数基线，加四类微调范式各三种方法。统一框架的清单定义在[util/clip/protocol.py](../util/clip/protocol.py)，两个模型入口共用它。
 
 | 微调范式 | Global | P | U |
 |---|---|---|---|
 | LoRA | FedLoRA (`fedavglora`) | FedSA-LoRA (`fedsalora`) | FedAvg + PEGO-CLIP† (`fedpego`) |
 | Prompt | PromptFL (`promptfl`) | FedPGP (`fedpgp`) | TRIP-CLIP (`tripclip`) |
-| Adapter | FedCLIP (`fedclip`) | FedMedCLIP (`fedmedclip`) | FedAvg + CLIP-Adapter† (`clipadapter`) |
-| Selective | Selective Layer FT (`lastkblocks`) | FedSelect (`fedselect`) | FedAvg + CLIP-AST† (`clipast`) |
+| Adapter | FedCLIP (`fedclip`) | FedMedCLIP (`fedmedclip`) | FedCLIP＋GA† (`fedclipga`) |
+| Selective | Selective Layer FT† (`lastkblocks`) | FedSPU† (`fedspu`) | FedAvg + CLIP-AST† (`clipast`) |
 
 全参数基线为`fedavg`，更新图像编码器与文本编码器整模型。FEGO按所参考论文与仓库的正式名称写作PEGO；对应同一个`fedpego`实现，没有增加第14种方法。
 
-†为自行实现的联邦适配组合。列名是本benchmark的方法分组，每种方法仍报告全部G/P/U/O；U列不意味着原论文都是原生联邦域泛化算法。CLIP-AST按已确认方案保留双塔原参数选择，是视觉单侧Selective范围的例外。
+†为自行实现的联邦适配组合。列名是本benchmark的方法分组，每种方法仍报告全部G/P/U/O；U列不意味着原论文都是原生联邦域泛化算法。当前统一CLIP-AST仅选择视觉原参数，文本冻结；历史双塔AST保留于旧入口。
 
 ## 入口与设置
 
-四个CLIP启动脚本均接受`GPU_IDS [all|方法名] [all|留出客户端编号]`；`all`按基线、LoRA、Prompt、Adapter、Selective的顺序运行上述13种方法。VLM入口与方法清单独立。
+统一为两个模型入口：[run_biomedclip_benchmark.sh](../run_biomedclip_benchmark.sh)固定BiomedCLIP，
+[run_openai_clip_benchmark.sh](../run_openai_clip_benchmark.sh)固定OpenAI CLIP ViT-B/16。
+二者共用[参数入口](../tools/clip/run_clip_benchmark.sh)和[任务配置与队列](../tools/clip/run_clip_unified.py)，
+接口均为`bash 脚本 [GPU_IDS] [all|范式|方法名] [all|0..5] [额外选项]`。
+
+| 第二参数 | 内容 | 每骨干折实验数 | 三档LR训练次数 |
+|---|---|---:|---:|
+| `all`（默认） | 全参数基线＋四类PEFT | 78 | 234 |
+| `full_lora` | 全参数基线＋三种LoRA | 24 | 72 |
+| `lora` / `prompt` / `adapter` / `selective` | 对应范式的三种方法 | 18 | 54 |
+| 单个方法名，如`fedspu` | 指定方法 | 6 | 18 |
+
+第三参数指定某一折时，只运行该留出客户端的任务。学习率搜索默认为参考LR的0.3×、1×、3×；
+仅依据当前折可见validation选型，G/U方法用G_val，P方法用P_val。额外选项`--single_lr`只运行参考LR，属于明确指定的预算变体。
 
 ```bash
-bash run_isic_benchmark.sh 0,1 all all
-bash run_gdr_benchmark.sh 0 fedpego all
-bash run_camelyon17_benchmark.sh 0 tripclip 2
-bash run_covidxr_benchmark.sh 0 clipast all
+# 只打印计划，各78项实验/234次训练，不创建结果目录、不启动训练
+CLIP_PLAN_ONLY=1 bash run_biomedclip_benchmark.sh 0,1 all all
+CLIP_PLAN_ONLY=1 bash run_openai_clip_benchmark.sh 2,3 all all
+# 正式运行一个范式，分别使用两组GPU
+bash run_biomedclip_benchmark.sh 0,1 adapter all
+bash run_openai_clip_benchmark.sh 2,3 adapter all
+# 单方法单折，指定seed；仍进行三档LR搜索
+bash run_openai_clip_benchmark.sh 2 fedspu 5 --seed 7
 ```
 
-方法原有优化器、学习率、结构参数和训练目标保持各自配置；本轮清理不重新调参。统一训练、选模与效率口径见[BENCHMARK_PROTOCOL.md](../BENCHMARK_PROTOCOL.md)，方法复现细节见对应文档：
+两个入口默认读取`.venv-clip-unified/bin/python`；共享`CLIP_UNIFIED_PYTHON`、`CLIP_UNIFIED_DATA_ROOT`、
+`CLIP_UNIFIED_ASSETS`和`CLIP_UNIFIED_SAVE_DIR`配置。默认结果为`result/CLIP/<骨干>/<方法>/unseenN_seedS/`。
+骨干由脚本固定，旧`CLIP_BACKBONES`环境变量不再切换它；传`--backbones`会报错，应改用另一入口。
+支持`--seed`、`--single_lr`、`--min_free_mib`及路径覆盖选项，详见`--help`。
+每张GPU一个串行队列，完整兼容checkpoint自动恢复；代码快照及队列状态位于`result/CLIP/_run/`的独立目录。
 
-- LoRA：[FedLoRA](CLIP_FedAvg_LoRA.md)、[FedSA-LoRA](CLIP_FedSA_LoRA.md)、[PEGO](CLIP_FedAvg_PEGO.md)。
+原按范式和单方法的五个脚本已合并。旧`run_isic_benchmark.sh`移至
+[tools/clip/run_isic_legacy_benchmark.sh](../tools/clip/run_isic_legacy_benchmark.sh)，仅用于历史配方复核，
+`tools/clip/run_clip_suite.py`也仍属于该历史配方；当前正式实验使用上述两个模型入口。
+
+统一训练、选模与效率口径见各范式框架；方法依据见对应文档：
+
+- LoRA：[当前统一框架与运行](CLIP_UNIFIED_LORA.md)、[FedLoRA历史依据](CLIP_FedAvg_LoRA.md)、[FedSA-LoRA历史依据](CLIP_FedSA_LoRA.md)、[PEGO历史依据](CLIP_FedAvg_PEGO.md)。双骨干各72个Q/K/V目标，单组rank16或PEGO四组rank4；用第二参数`lora`选择这三个方法。
 - Prompt：[PromptFL](CLIP_PromptFL.md)、[TRIP](CLIP_TRIP.md)；FedPGP说明见实验协议。
-- Adapter：[FedMedCLIP](CLIP_FedMedCLIP.md)；FedCLIP与CLIP-Adapter的配方见实验协议和算法源码。
-- Selective：[Selective Layer FT](CLIP_Selective_Layer_FT.md)、[FedSelect](CLIP_FedSelect.md)、[CLIP-AST](CLIP_FedAvg_AST.md)。
+- Adapter：[统一框架与GA实现](CLIP_UNIFIED_ADAPTER.md)、[FedMedCLIP历史复现依据](CLIP_FedMedCLIP.md)。仅保留FedCLIP、FedMedCLIP、FedCLIP＋GA†；原CLIP-Adapter代码移出活动入口，源码归档于`archive/retired_clip_adapter_20261023/`。
+- Selective：[当前统一框架与运行](CLIP_UNIFIED_SELECTIVE.md)、[Layer FT历史依据](CLIP_Selective_Layer_FT.md)、[FedSPU](CLIP_FedSPU.md)、[AST历史依据](CLIP_FedAvg_AST.md)。只保留这三个；FedSelect代码和原配方归档于`archive/retired_clip_fedselect_20261023/`。
 
 ## 退出的方法
 

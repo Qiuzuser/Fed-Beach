@@ -1,0 +1,13 @@
+{
+  "python": "3.10.21",
+  "torch": "2.6.0+cu124",
+  "transformers": "4.36.2",
+  "cuda_build": "12.4",
+  "cuda_probe_physical_gpu": 2,
+  "formal_model_assets_complete": {
+    "clip-vit-large-patch14-336": false,
+    "llava-med-v1.5-mistral-7b": false,
+    "llava-v1.6-mistral-7b": false
+  },
+  "formal_training_started": false
+}

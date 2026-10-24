@@ -7,9 +7,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools import aggregate_results as reports
-from tools import plot_curves
-from tools.plot_curves import plot_single
+from tools.clip import aggregate_results as reports
+from tools.clip import plot_curves
+from tools.clip.plot_curves import plot_single
 
 METHODS = [entry for entry in reports.METHOD_ORDER if entry[0] == 'fedavg']
 

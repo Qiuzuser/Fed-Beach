@@ -1,5 +1,9 @@
 # TRIP-CLIP：实现、官方依据与 benchmark 适配
 
+> 2026-10-24：保留的历史入口也已采用公共皮肤镜教师文本，删除了旧模板集成。下文官方60模板及其验证描述仅记录原发布代码与此前实现；现有代码与验证见[模板清理记录](audits/clip_text_templates_20261024/README.md)。
+
+> 当前ISIC双骨干FP32版本见[统一Prompt框架](CLIP_UNIFIED_PROMPT.md)：4个专家×16token、统一持久AdamW和公共固定教师文本。本文件保留旧4×4预算及原发布代码的配方依据。
+
 2026-09-24。算法名 `tripclip`，模型名 `biomedclip_trip`。实现的是 CLIP 分类版本；用户参考图中的 LLaVA 教师改造没有用于这里的分类损失。
 
 ## 训练位置与参数预算
@@ -71,14 +75,14 @@ checkpoint包含模型/专家/固定键、每客户端优化器、轮次和样�
 默认与当前PromptFL匹配参数预算，运行ISIC全部留一折：
 
 ```bash
-bash run_isic_benchmark.sh 0 tripclip all
+bash tools/clip/run_isic_legacy_benchmark.sh 0 tripclip all
 ```
 
 官方脚本的专家数量和Context长度，使用独立输出目录区分配置：
 
 ```bash
 TRIP_EXPERTS=8 TRIP_N_CTX=32 CLIP_SAVE_DIR=./CLIP_new/ISIC/TRIP_8x32 \
-  bash run_isic_benchmark.sh 0 tripclip all
+  bash tools/clip/run_isic_legacy_benchmark.sh 0 tripclip all
 ```
 
 其他三个CLIP脚本用法相同；`all`的13种方法中包含TRIP。直接训练入口为`python main_leave_one_out.py --alg tripclip`，也可显式设置`--trip_experts`和`--n_ctx`。

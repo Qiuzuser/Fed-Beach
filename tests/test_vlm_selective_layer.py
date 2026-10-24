@@ -15,10 +15,10 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from alg.selectivelayer_vlm import selectivelayer_vlm, probe_layers, train_selected, selective_config
-from network.selective_vlm import block_index, is_projector, is_candidate, select_blocks, training_mode, load_candidate_state
-from util.layer_selection import choose_layers
-from util.evalandprint_vlm import _fingerprint, _last_ckpt, save_vlm_checkpoint, load_vlm_resume, load_vlm_checkpoint
+from alg.VLM.selectivelayer_vlm import selectivelayer_vlm, probe_layers, train_selected, selective_config
+from network.VLM.selective_vlm import block_index, is_projector, is_candidate, select_blocks, training_mode, load_candidate_state
+from util.common.layer_selection import choose_layers
+from util.vlm.evaluation import _fingerprint, _last_ckpt, save_vlm_checkpoint, load_vlm_resume, load_vlm_checkpoint
 from tests.test_vlm_fedavglora import llava_med, DummyHFModel, ROOT
 from tests.test_vlm_fedsalora import cli_args
 
@@ -116,17 +116,17 @@ class SelectiveVLMTests(unittest.TestCase):
             select_blocks(model, [4])
         args = cli_args(['--alg', 'selectivelayer_vlm'])
         args.n_clients, args.train_sample_counts = 2, [2, 6]
-        old = sys.modules.get('network.llava_med')
-        sys.modules['network.llava_med'] = llava_med
+        old = sys.modules.get('network.VLM.llava_med')
+        sys.modules['network.VLM.llava_med'] = llava_med
         try:
             with patch.object(llava_med, 'build_llava_med', side_effect=lambda *a, **kw: TinySelective()), \
                     patch('torch.cuda.device_count', return_value=2):
                 alg = selectivelayer_vlm(args)
         finally:
             if old is None:
-                del sys.modules['network.llava_med']
+                del sys.modules['network.VLM.llava_med']
             else:
-                sys.modules['network.llava_med'] = old
+                sys.modules['network.VLM.llava_med'] = old
         self.assertEqual(alg.client_adapters, [{}, {}])
         self.assertTrue(all(is_candidate(n) for n in alg.server_adapter))
         self.assertEqual(len(alg.block_keys), 4)
@@ -203,7 +203,7 @@ class SelectiveVLMTests(unittest.TestCase):
                 if key in initial:
                     torch.testing.assert_close(value, initial[key])
             return [2., 3., 1., 0.], dict(batches=1, samples=2, seconds=0.)
-        with patch('alg.selectivelayer_vlm.probe_layers', side_effect=scored) as probe:
+        with patch('alg.VLM.selectivelayer_vlm.probe_layers', side_effect=scored) as probe:
             alg.prepare_round(0, data)
             alg.prepare_round(0, data)
             self.assertEqual(probe.call_count, 2)
@@ -215,7 +215,7 @@ class SelectiveVLMTests(unittest.TestCase):
         for cid in (0, 1):
             alg.client_train(cid, data[cid], 0)
         alg.server_aggre()
-        with patch('alg.selectivelayer_vlm.probe_layers') as probe:
+        with patch('alg.VLM.selectivelayer_vlm.probe_layers') as probe:
             alg.prepare_round(1, data)
             probe.assert_not_called()
         with self.assertRaises(ValueError):
@@ -249,7 +249,7 @@ class SelectiveVLMTests(unittest.TestCase):
                     torch.testing.assert_close(p, alg.server_adapter[key])
             self.assertEqual(kw['max_new_tokens'], alg.args.max_new_tokens)
             return 1., .3
-        with patch('alg.selectivelayer_vlm.eval_vlm', side_effect=evaluate):
+        with patch('alg.VLM.selectivelayer_vlm.eval_vlm', side_effect=evaluate):
             self.assertEqual(alg.server_eval([]), alg.client_eval(0, []))
             self.assertEqual(alg.server_eval([]), alg.client_eval(1, []))
 
@@ -315,7 +315,7 @@ class SelectiveVLMTests(unittest.TestCase):
                             ('weight_decay', '.1'), ('warmup_ratio', '.1'), ('local_epochs', '2')]:
             with self.subTest(flag=flag), patch('sys.stderr'), self.assertRaises(SystemExit):
                 cli_args(['--alg', 'selectivelayer_vlm', '--' + flag, value])
-        tree = ast.parse((ROOT / 'main_vlm.py').read_text())
+        tree = ast.parse((ROOT / 'util/vlm/legacy.py').read_text())
         node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == '_parallel_train_round')
         namespace = {'time': time}
         exec(compile(ast.Module(body=[node], type_ignores=[]), 'entrypoint', 'exec'), namespace)

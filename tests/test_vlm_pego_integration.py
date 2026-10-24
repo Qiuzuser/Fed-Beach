@@ -4,8 +4,8 @@ import unittest
 from types import MethodType
 
 import torch
-from alg.fedpego_vlm import train_pego_vlm
-from network.pego_vlm import MistralPEGOLinear, PEGO_TARGETS
+from alg.VLM.fedpego_vlm import train_pego_vlm
+from network.VLM.pego_vlm import MistralPEGOLinear, PEGO_TARGETS
 from tests import test_vlm_fullft_integration as fixtures
 
 

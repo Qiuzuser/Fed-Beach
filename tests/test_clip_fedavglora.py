@@ -11,13 +11,13 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from alg.fedavglora import _lora_communication, fedavglora
+from alg.CLIP.fedavglora import _lora_communication, fedavglora
 from main_leave_one_out import parse_args
-from network.lora import LoRALinear, LoRAQKVLinear, inject_lora
-from network.models import BiomedCLIPLoRAClassifier
+from network.common.lora import LoRALinear, LoRAQKVLinear, inject_lora
+from network.CLIP.models import BiomedCLIPLoRAClassifier
 from tests.test_clip_efficiency import _FakeVisual, _FakeTextTransformer, _FakePooler
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.evalandprint import _experiment_fingerprint, load_resume, save_last_checkpoint
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.evaluation import _experiment_fingerprint, load_resume, save_last_checkpoint
 
 
 class TinyLoRAModel(nn.Module):
@@ -98,9 +98,9 @@ class CLIPFedAvgLoRATests(unittest.TestCase):
         model.text.proj = nn.Linear(4, 4)
         model.text.config = SimpleNamespace(pad_token_id=0)
         model.logit_scale = nn.Parameter(torch.tensor(1.0))
-        with patch('network.models.open_clip.create_model_and_transforms',
+        with patch('network.CLIP.models.open_clip.create_model_and_transforms',
                    return_value=(model, None, None)), \
-                patch('network.models.open_clip.get_tokenizer',
+                patch('network.CLIP.models.open_clip.get_tokenizer',
                       return_value=lambda texts: torch.ones(len(texts), 4, dtype=torch.long)):
             classifier = BiomedCLIPLoRAClassifier(
                 2, 2, 1, ['a', 'b'], dropout=.25, official_clip_lora=True)
@@ -134,7 +134,7 @@ class CLIPFedAvgLoRATests(unittest.TestCase):
         args.n_clients, args.num_classes, args.unseen_client = 3, 2, 2
         args.dataset, args.model = 'tiny', 'biomedclip_lora'
         server = TinyLoRAModel()
-        with patch('alg.fedavglora.modelsel', return_value=(
+        with patch('alg.CLIP.fedavglora.modelsel', return_value=(
                 server, [copy.deepcopy(server) for _ in range(3)], [.5, .5, 0.])):
             algorithm = fedavglora(args)
         loaders = [DataLoader(TensorDataset(torch.randn(n, 4), torch.arange(n) % 2),

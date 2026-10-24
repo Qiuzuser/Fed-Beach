@@ -19,12 +19,12 @@ from torch.utils.data import DataLoader, TensorDataset
 from timm.models.vision_transformer import Block
 from transformers import BertConfig, BertModel
 
-from alg.clipast import clipast
+from alg.CLIP.clipast import clipast
 from main_leave_one_out import parse_args, run_single_experiment
-from network.clip_ast import (BiomedCLIPASTClassifier, SeparateQKV, adaptive_scores,
+from network.CLIP.clip_ast import (BiomedCLIPASTClassifier, SeparateQKV, adaptive_scores,
                               ast_objective, select_top_parameters)
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.evalandprint import load_resume, save_last_checkpoint, _experiment_fingerprint, _server_eval_for_client
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.evaluation import load_resume, save_last_checkpoint, _experiment_fingerprint, _server_eval_for_client
 
 
 def tokenize(labels):
@@ -70,8 +70,8 @@ class Backbone(nn.Module):
 def make_model():
     torch.manual_seed(18)
     backbone = Backbone()
-    with patch('network.clip_ast.open_clip.create_model_and_transforms', return_value=(backbone, None, None)), \
-            patch('network.clip_ast.open_clip.get_tokenizer', return_value=tokenize):
+    with patch('network.CLIP.clip_ast.open_clip.create_model_and_transforms', return_value=(backbone, None, None)), \
+            patch('network.CLIP.clip_ast.open_clip.get_tokenizer', return_value=tokenize):
         return BiomedCLIPASTClassifier(3, ['alpha', 'beta', 'gamma'])
 
 
@@ -106,7 +106,7 @@ class CLIPASTTests(unittest.TestCase):
         for key, value in kwargs.items():
             setattr(args, key, value)
         server = make_model()
-        with patch('alg.clipast.modelsel', return_value=(
+        with patch('alg.CLIP.clipast.modelsel', return_value=(
                 server, [copy.deepcopy(server) for _ in range(3)], [.5, .5, 0.])):
             algorithm = clipast(args)
         generator = torch.Generator().manual_seed(41)
@@ -201,7 +201,8 @@ class CLIPASTTests(unittest.TestCase):
             next(model.visual.trunk.blocks.parameters()).add_(.05)
             next(reference.visual.trunk.blocks.parameters()).add_(.05)
         cfg = dict(lr=2e-5, train_epoch=1, kd_img_loss=1., kd_txt_loss=1., kd_logit_loss=1.)
-        dataset = SimpleNamespace(classnames=['alpha', 'beta', 'gamma'], template=['a photo of a {}.'])
+        dataset = SimpleNamespace(classnames=['alpha', 'beta', 'gamma'],
+                                  template=['This is a dermoscopic image of {}.'])
         with patch.object(torch.Tensor, 'cuda', lambda tensor, *a, **k: tensor), contextlib.redirect_stdout(io.StringIO()):
             official_functions('train')['train'](cfg, None, dataset, reference, teacher, loaders[1], None)
         algorithm._train_epoch(1, loaders[1], algorithm.optimizers[1], algorithm.schedulers[1])
@@ -284,7 +285,8 @@ class CLIPASTTests(unittest.TestCase):
 
     def test_heterogeneous_classes_and_bacc(self):
         algorithm, loaders = self.algorithm()
-        algorithm.client_model[1].set_class_tokens(tokenize(['a photo of a red.', 'a photo of a blue.']))
+        algorithm.client_model[1].set_class_tokens(tokenize(
+            ['This is a dermoscopic image of red.', 'This is a dermoscopic image of blue.']))
         x = torch.randn(4, 3, 4)
         loaders[1] = DataLoader(TensorDataset(x, torch.tensor([0, 1, 0, 1])), batch_size=2)
         # Use one epoch directly to isolate label-space correctness.
@@ -293,7 +295,8 @@ class CLIPASTTests(unittest.TestCase):
         self.assertEqual(algorithm.client_model[1](x).shape, (4, 2))
         tokens = algorithm.server_model.class_tokens.clone()
         algorithm.args.client_label_names = [['alpha', 'beta', 'gamma'], ['red', 'blue'], ['unknown']]
-        with patch('util.modelsel._build_class_tokens', side_effect=lambda labels, device: tokenize([f'a photo of a {x}.' for x in labels])):
+        with patch('util.clip.model_selection._build_class_tokens', side_effect=lambda labels, device: tokenize(
+                [f'This is a dermoscopic image of {x}.' for x in labels])):
             _server_eval_for_client(algorithm.args, algorithm, loaders[1], 1)
         torch.testing.assert_close(algorithm.server_model.class_tokens, tokens)
         labels = torch.tensor([0] * 9 + [1])

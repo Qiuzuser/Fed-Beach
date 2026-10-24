@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "checked_at_utc": "2026-10-20T06:51:43.383015+00:00",
+  "protocol": "isic2019_lesion_content_70_10_20_v2",
+  "assignments_sha256": "30bf73e006a0d7302f1023d3c19e873d09357630cd58ea07748cb0245606d9e1",
+  "retained_images": 23170,
+  "legacy_artifacts_unchanged": true,
+  "raw_sources_unchanged": true,
+  "cleaned_membership_labels_client_ids_groups_unchanged": true,
+  "exclusion_records_unchanged": true,
+  "stratum_quota_bounds_verified": true,
+  "all_clients_group_count_and_size_balance_improved_or_equal": true,
+  "lesion_group_encoded_RGB_overlap_between_partitions_and_clients": 0,
+  "real_image_decode_and_transforms": "passed",
+  "folds": [
+    {
+      "held_out_client": 0,
+      "unseen_images": 12364,
+      "visible_train": 7564,
+      "visible_validation": 1081,
+      "visible_test": 2161,
+      "source_target_lesion_group_encoded_RGB_overlap": 0,
+      "source_training_class_coverage": 8
+    },
+    {
+      "held_out_client": 1,
+      "unseen_images": 3945,
+      "visible_train": 13457,
+      "visible_validation": 1923,
+      "visible_test": 3845,
+      "source_target_lesion_group_encoded_RGB_overlap": 0,
+      "source_training_class_coverage": 8
+    },
+    {
+      "held_out_client": 2,
+      "unseen_images": 3346,
+      "visible_train": 13877,
+      "visible_validation": 1982,
+      "visible_test": 3965,
+      "source_target_lesion_group_encoded_RGB_overlap": 0,
+      "source_training_class_coverage": 8
+    },
+    {
+      "held_out_client": 3,
+      "unseen_images": 2259,
+      "visible_train": 14638,
+      "visible_validation": 2091,
+      "visible_test": 4182,
+      "source_target_lesion_group_encoded_RGB_overlap": 0,
+      "source_training_class_coverage": 8
+    },
+    {
+      "held_out_client": 4,
+      "unseen_images": 819,
+      "visible_train": 15646,
+      "visible_validation": 2235,
+      "visible_test": 4470,
+      "source_target_lesion_group_encoded_RGB_overlap": 0,
+      "source_training_class_coverage": 8
+    },
+    {
+      "held_out_client": 5,
+      "unseen_images": 437,
+      "visible_train": 15913,
+      "visible_validation": 2273,
+      "visible_test": 4547,
+      "source_target_lesion_group_encoded_RGB_overlap": 0,
+      "source_training_class_coverage": 8
+    }
+  ],
+  "automated_tests": {
+    "final_allocator_data_tests_passed": 14,
+    "integration_regression_tests_passed": 14,
+    "regression_log": "regression_tests.log",
+    "final_allocator_recheck": "14 dataset tests passed after final allocation implementation; other 14 integration checks passed in recorded regression run"
+  },
+  "scope": "Lesion/content isolation; patient-level and near-duplicate independence are not established",
+  "launcher_plan": "verified new v2 output directory; no training launched",
+  "checks": {
+    "bash_syntax": "passed",
+    "python_compile": "passed",
+    "changed_file_whitespace": "passed"
+  }
+}

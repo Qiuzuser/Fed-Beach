@@ -1,0 +1,666 @@
+[
+  {
+    "fold": 0,
+    "train_QA": {
+      "1": 1572,
+      "2": 10705,
+      "3": 22815
+    },
+    "validation_QA": {
+      "1": 225,
+      "2": 1529,
+      "3": 3261
+    },
+    "unseen_QA": 7033,
+    "metadata": {
+      "protocol": "vlm_original_qa_no_binary_conflicts_fold_exclusion_70_10_20_minimal_v2",
+      "manifest": "/public/xingyuezhao/research/icml/综述code/dataset/VLM/splits/70_10_20_seed0_minimal_no_binary_conflicts/manifest.json",
+      "manifest_sha256": "ca708aa0b2d7d2f0e44a6a4d6cffa1783cb354ea9cd7546e36f37f1646f07966",
+      "fold_sha256": "acafa31ed54facb8002a096a323647b529688dc9a60390630ea23684e4523a17",
+      "held_out_dataset": "SLAKE-EN",
+      "held_out_client": 0,
+      "visible_datasets": [
+        "VQA-RAD",
+        "VQA-Med-2019",
+        "PathVQA"
+      ],
+      "source_exclusions": {},
+      "retained_dataset_counts": {
+        "SLAKE-EN": {
+          "train": {
+            "images": 450,
+            "qa_records": 4923,
+            "groups": 450,
+            "unique_pixel_hashes": 450,
+            "answer_type_counts": {
+              "OPEN": 2978,
+              "CLOSED": 1945
+            }
+          },
+          "validation": {
+            "images": 64,
+            "qa_records": 704,
+            "groups": 64,
+            "unique_pixel_hashes": 64,
+            "answer_type_counts": {
+              "OPEN": 424,
+              "CLOSED": 280
+            }
+          },
+          "test": {
+            "images": 128,
+            "qa_records": 1406,
+            "groups": 128,
+            "unique_pixel_hashes": 128,
+            "answer_type_counts": {
+              "OPEN": 850,
+              "CLOSED": 556
+            }
+          }
+        },
+        "VQA-RAD": {
+          "train": {
+            "images": 220,
+            "qa_records": 1572,
+            "groups": 219,
+            "unique_pixel_hashes": 220,
+            "answer_type_counts": {
+              "CLOSED": 911,
+              "OPEN": 661
+            }
+          },
+          "validation": {
+            "images": 31,
+            "qa_records": 225,
+            "groups": 31,
+            "unique_pixel_hashes": 31,
+            "answer_type_counts": {
+              "CLOSED": 130,
+              "OPEN": 95
+            }
+          },
+          "test": {
+            "images": 63,
+            "qa_records": 451,
+            "groups": 63,
+            "unique_pixel_hashes": 63,
+            "answer_type_counts": {
+              "CLOSED": 258,
+              "OPEN": 193
+            }
+          }
+        },
+        "VQA-Med-2019": {
+          "train": {
+            "images": 2940,
+            "qa_records": 10705,
+            "groups": 2940,
+            "unique_pixel_hashes": 2940,
+            "answer_type_counts": {
+              "OPEN": 9613,
+              "CLOSED": 1092
+            }
+          },
+          "validation": {
+            "images": 420,
+            "qa_records": 1529,
+            "groups": 420,
+            "unique_pixel_hashes": 420,
+            "answer_type_counts": {
+              "CLOSED": 156,
+              "OPEN": 1373
+            }
+          },
+          "test": {
+            "images": 840,
+            "qa_records": 3058,
+            "groups": 840,
+            "unique_pixel_hashes": 840,
+            "answer_type_counts": {
+              "OPEN": 2746,
+              "CLOSED": 312
+            }
+          }
+        },
+        "PathVQA": {
+          "train": {
+            "images": 3002,
+            "qa_records": 22815,
+            "groups": 3002,
+            "unique_pixel_hashes": 3002,
+            "answer_type_counts": {
+              "OPEN": 11476,
+              "CLOSED": 11339
+            }
+          },
+          "validation": {
+            "images": 429,
+            "qa_records": 3261,
+            "groups": 429,
+            "unique_pixel_hashes": 429,
+            "answer_type_counts": {
+              "OPEN": 1639,
+              "CLOSED": 1622
+            }
+          },
+          "test": {
+            "images": 857,
+            "qa_records": 6524,
+            "groups": 857,
+            "unique_pixel_hashes": 857,
+            "answer_type_counts": {
+              "CLOSED": 3245,
+              "OPEN": 3279
+            }
+          }
+        }
+      },
+      "actual_train_counts": {
+        "1": 1572,
+        "2": 10705,
+        "3": 22815
+      }
+    }
+  },
+  {
+    "fold": 1,
+    "train_QA": {
+      "0": 4923,
+      "2": 10595,
+      "3": 22815
+    },
+    "validation_QA": {
+      "0": 704,
+      "2": 1513,
+      "3": 3261
+    },
+    "unseen_QA": 2248,
+    "metadata": {
+      "protocol": "vlm_original_qa_no_binary_conflicts_fold_exclusion_70_10_20_minimal_v2",
+      "manifest": "/public/xingyuezhao/research/icml/综述code/dataset/VLM/splits/70_10_20_seed0_minimal_no_binary_conflicts/manifest.json",
+      "manifest_sha256": "ca708aa0b2d7d2f0e44a6a4d6cffa1783cb354ea9cd7546e36f37f1646f07966",
+      "fold_sha256": "888058408f92a565759d1d4eba067f30b9d36be3b7bcd248b2f9424d82ac7e1b",
+      "held_out_dataset": "VQA-RAD",
+      "held_out_client": 1,
+      "visible_datasets": [
+        "SLAKE-EN",
+        "VQA-Med-2019",
+        "PathVQA"
+      ],
+      "source_exclusions": {
+        "VQA-Med-2019": {
+          "train": 110,
+          "validation": 16,
+          "test": 30
+        }
+      },
+      "retained_dataset_counts": {
+        "SLAKE-EN": {
+          "train": {
+            "images": 450,
+            "qa_records": 4923,
+            "groups": 450,
+            "unique_pixel_hashes": 450,
+            "answer_type_counts": {
+              "OPEN": 2978,
+              "CLOSED": 1945
+            }
+          },
+          "validation": {
+            "images": 64,
+            "qa_records": 704,
+            "groups": 64,
+            "unique_pixel_hashes": 64,
+            "answer_type_counts": {
+              "OPEN": 424,
+              "CLOSED": 280
+            }
+          },
+          "test": {
+            "images": 128,
+            "qa_records": 1406,
+            "groups": 128,
+            "unique_pixel_hashes": 128,
+            "answer_type_counts": {
+              "OPEN": 850,
+              "CLOSED": 556
+            }
+          }
+        },
+        "VQA-RAD": {
+          "train": {
+            "images": 220,
+            "qa_records": 1572,
+            "groups": 219,
+            "unique_pixel_hashes": 220,
+            "answer_type_counts": {
+              "CLOSED": 911,
+              "OPEN": 661
+            }
+          },
+          "validation": {
+            "images": 31,
+            "qa_records": 225,
+            "groups": 31,
+            "unique_pixel_hashes": 31,
+            "answer_type_counts": {
+              "CLOSED": 130,
+              "OPEN": 95
+            }
+          },
+          "test": {
+            "images": 63,
+            "qa_records": 451,
+            "groups": 63,
+            "unique_pixel_hashes": 63,
+            "answer_type_counts": {
+              "CLOSED": 258,
+              "OPEN": 193
+            }
+          }
+        },
+        "VQA-Med-2019": {
+          "train": {
+            "images": 2940,
+            "qa_records": 10705,
+            "groups": 2940,
+            "unique_pixel_hashes": 2940,
+            "answer_type_counts": {
+              "OPEN": 9613,
+              "CLOSED": 1092
+            }
+          },
+          "validation": {
+            "images": 420,
+            "qa_records": 1529,
+            "groups": 420,
+            "unique_pixel_hashes": 420,
+            "answer_type_counts": {
+              "CLOSED": 156,
+              "OPEN": 1373
+            }
+          },
+          "test": {
+            "images": 840,
+            "qa_records": 3058,
+            "groups": 840,
+            "unique_pixel_hashes": 840,
+            "answer_type_counts": {
+              "OPEN": 2746,
+              "CLOSED": 312
+            }
+          }
+        },
+        "PathVQA": {
+          "train": {
+            "images": 3002,
+            "qa_records": 22815,
+            "groups": 3002,
+            "unique_pixel_hashes": 3002,
+            "answer_type_counts": {
+              "OPEN": 11476,
+              "CLOSED": 11339
+            }
+          },
+          "validation": {
+            "images": 429,
+            "qa_records": 3261,
+            "groups": 429,
+            "unique_pixel_hashes": 429,
+            "answer_type_counts": {
+              "OPEN": 1639,
+              "CLOSED": 1622
+            }
+          },
+          "test": {
+            "images": 857,
+            "qa_records": 6524,
+            "groups": 857,
+            "unique_pixel_hashes": 857,
+            "answer_type_counts": {
+              "CLOSED": 3245,
+              "OPEN": 3279
+            }
+          }
+        }
+      },
+      "actual_train_counts": {
+        "0": 4923,
+        "2": 10595,
+        "3": 22815
+      }
+    }
+  },
+  {
+    "fold": 2,
+    "train_QA": {
+      "0": 4923,
+      "1": 1358,
+      "3": 22815
+    },
+    "validation_QA": {
+      "0": 704,
+      "1": 195,
+      "3": 3261
+    },
+    "unseen_QA": 15292,
+    "metadata": {
+      "protocol": "vlm_original_qa_no_binary_conflicts_fold_exclusion_70_10_20_minimal_v2",
+      "manifest": "/public/xingyuezhao/research/icml/综述code/dataset/VLM/splits/70_10_20_seed0_minimal_no_binary_conflicts/manifest.json",
+      "manifest_sha256": "ca708aa0b2d7d2f0e44a6a4d6cffa1783cb354ea9cd7546e36f37f1646f07966",
+      "fold_sha256": "6db64e6043626be691cdec2e470d2edb481338ef5105ea24fc55dd1e8e4054db",
+      "held_out_dataset": "VQA-Med-2019",
+      "held_out_client": 2,
+      "visible_datasets": [
+        "SLAKE-EN",
+        "VQA-RAD",
+        "PathVQA"
+      ],
+      "source_exclusions": {
+        "VQA-RAD": {
+          "train": 214,
+          "validation": 30,
+          "test": 70
+        }
+      },
+      "retained_dataset_counts": {
+        "SLAKE-EN": {
+          "train": {
+            "images": 450,
+            "qa_records": 4923,
+            "groups": 450,
+            "unique_pixel_hashes": 450,
+            "answer_type_counts": {
+              "OPEN": 2978,
+              "CLOSED": 1945
+            }
+          },
+          "validation": {
+            "images": 64,
+            "qa_records": 704,
+            "groups": 64,
+            "unique_pixel_hashes": 64,
+            "answer_type_counts": {
+              "OPEN": 424,
+              "CLOSED": 280
+            }
+          },
+          "test": {
+            "images": 128,
+            "qa_records": 1406,
+            "groups": 128,
+            "unique_pixel_hashes": 128,
+            "answer_type_counts": {
+              "OPEN": 850,
+              "CLOSED": 556
+            }
+          }
+        },
+        "VQA-RAD": {
+          "train": {
+            "images": 220,
+            "qa_records": 1572,
+            "groups": 219,
+            "unique_pixel_hashes": 220,
+            "answer_type_counts": {
+              "CLOSED": 911,
+              "OPEN": 661
+            }
+          },
+          "validation": {
+            "images": 31,
+            "qa_records": 225,
+            "groups": 31,
+            "unique_pixel_hashes": 31,
+            "answer_type_counts": {
+              "CLOSED": 130,
+              "OPEN": 95
+            }
+          },
+          "test": {
+            "images": 63,
+            "qa_records": 451,
+            "groups": 63,
+            "unique_pixel_hashes": 63,
+            "answer_type_counts": {
+              "CLOSED": 258,
+              "OPEN": 193
+            }
+          }
+        },
+        "VQA-Med-2019": {
+          "train": {
+            "images": 2940,
+            "qa_records": 10705,
+            "groups": 2940,
+            "unique_pixel_hashes": 2940,
+            "answer_type_counts": {
+              "OPEN": 9613,
+              "CLOSED": 1092
+            }
+          },
+          "validation": {
+            "images": 420,
+            "qa_records": 1529,
+            "groups": 420,
+            "unique_pixel_hashes": 420,
+            "answer_type_counts": {
+              "CLOSED": 156,
+              "OPEN": 1373
+            }
+          },
+          "test": {
+            "images": 840,
+            "qa_records": 3058,
+            "groups": 840,
+            "unique_pixel_hashes": 840,
+            "answer_type_counts": {
+              "OPEN": 2746,
+              "CLOSED": 312
+            }
+          }
+        },
+        "PathVQA": {
+          "train": {
+            "images": 3002,
+            "qa_records": 22815,
+            "groups": 3002,
+            "unique_pixel_hashes": 3002,
+            "answer_type_counts": {
+              "OPEN": 11476,
+              "CLOSED": 11339
+            }
+          },
+          "validation": {
+            "images": 429,
+            "qa_records": 3261,
+            "groups": 429,
+            "unique_pixel_hashes": 429,
+            "answer_type_counts": {
+              "OPEN": 1639,
+              "CLOSED": 1622
+            }
+          },
+          "test": {
+            "images": 857,
+            "qa_records": 6524,
+            "groups": 857,
+            "unique_pixel_hashes": 857,
+            "answer_type_counts": {
+              "CLOSED": 3245,
+              "OPEN": 3279
+            }
+          }
+        }
+      },
+      "actual_train_counts": {
+        "0": 4923,
+        "1": 1358,
+        "3": 22815
+      }
+    }
+  },
+  {
+    "fold": 3,
+    "train_QA": {
+      "0": 4923,
+      "1": 1572,
+      "2": 10705
+    },
+    "validation_QA": {
+      "0": 704,
+      "1": 225,
+      "2": 1529
+    },
+    "unseen_QA": 32600,
+    "metadata": {
+      "protocol": "vlm_original_qa_no_binary_conflicts_fold_exclusion_70_10_20_minimal_v2",
+      "manifest": "/public/xingyuezhao/research/icml/综述code/dataset/VLM/splits/70_10_20_seed0_minimal_no_binary_conflicts/manifest.json",
+      "manifest_sha256": "ca708aa0b2d7d2f0e44a6a4d6cffa1783cb354ea9cd7546e36f37f1646f07966",
+      "fold_sha256": "09ef386ef91ee37ec40268766cd38f7c2578028f27ef8e2b89597cda1d5efe0d",
+      "held_out_dataset": "PathVQA",
+      "held_out_client": 3,
+      "visible_datasets": [
+        "SLAKE-EN",
+        "VQA-RAD",
+        "VQA-Med-2019"
+      ],
+      "source_exclusions": {},
+      "retained_dataset_counts": {
+        "SLAKE-EN": {
+          "train": {
+            "images": 450,
+            "qa_records": 4923,
+            "groups": 450,
+            "unique_pixel_hashes": 450,
+            "answer_type_counts": {
+              "OPEN": 2978,
+              "CLOSED": 1945
+            }
+          },
+          "validation": {
+            "images": 64,
+            "qa_records": 704,
+            "groups": 64,
+            "unique_pixel_hashes": 64,
+            "answer_type_counts": {
+              "OPEN": 424,
+              "CLOSED": 280
+            }
+          },
+          "test": {
+            "images": 128,
+            "qa_records": 1406,
+            "groups": 128,
+            "unique_pixel_hashes": 128,
+            "answer_type_counts": {
+              "OPEN": 850,
+              "CLOSED": 556
+            }
+          }
+        },
+        "VQA-RAD": {
+          "train": {
+            "images": 220,
+            "qa_records": 1572,
+            "groups": 219,
+            "unique_pixel_hashes": 220,
+            "answer_type_counts": {
+              "CLOSED": 911,
+              "OPEN": 661
+            }
+          },
+          "validation": {
+            "images": 31,
+            "qa_records": 225,
+            "groups": 31,
+            "unique_pixel_hashes": 31,
+            "answer_type_counts": {
+              "CLOSED": 130,
+              "OPEN": 95
+            }
+          },
+          "test": {
+            "images": 63,
+            "qa_records": 451,
+            "groups": 63,
+            "unique_pixel_hashes": 63,
+            "answer_type_counts": {
+              "CLOSED": 258,
+              "OPEN": 193
+            }
+          }
+        },
+        "VQA-Med-2019": {
+          "train": {
+            "images": 2940,
+            "qa_records": 10705,
+            "groups": 2940,
+            "unique_pixel_hashes": 2940,
+            "answer_type_counts": {
+              "OPEN": 9613,
+              "CLOSED": 1092
+            }
+          },
+          "validation": {
+            "images": 420,
+            "qa_records": 1529,
+            "groups": 420,
+            "unique_pixel_hashes": 420,
+            "answer_type_counts": {
+              "CLOSED": 156,
+              "OPEN": 1373
+            }
+          },
+          "test": {
+            "images": 840,
+            "qa_records": 3058,
+            "groups": 840,
+            "unique_pixel_hashes": 840,
+            "answer_type_counts": {
+              "OPEN": 2746,
+              "CLOSED": 312
+            }
+          }
+        },
+        "PathVQA": {
+          "train": {
+            "images": 3002,
+            "qa_records": 22815,
+            "groups": 3002,
+            "unique_pixel_hashes": 3002,
+            "answer_type_counts": {
+              "OPEN": 11476,
+              "CLOSED": 11339
+            }
+          },
+          "validation": {
+            "images": 429,
+            "qa_records": 3261,
+            "groups": 429,
+            "unique_pixel_hashes": 429,
+            "answer_type_counts": {
+              "OPEN": 1639,
+              "CLOSED": 1622
+            }
+          },
+          "test": {
+            "images": 857,
+            "qa_records": 6524,
+            "groups": 857,
+            "unique_pixel_hashes": 857,
+            "answer_type_counts": {
+              "CLOSED": 3245,
+              "OPEN": 3279
+            }
+          }
+        }
+      },
+      "actual_train_counts": {
+        "0": 4923,
+        "1": 1572,
+        "2": 10705
+      }
+    }
+  }
+]

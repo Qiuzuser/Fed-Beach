@@ -1,0 +1,171 @@
+{
+  "created_at": "2026-10-23T12:18:03.761860+00:00",
+  "scope": [
+    "data",
+    "dataset",
+    "datautil",
+    "tools"
+  ],
+  "retained": {
+    "clip": {
+      "path": "/public/xingyuezhao/research/icml/综述code/dataset/fed-isic2019/splits/lesion_70_10_20_seed0_v2",
+      "counts": {
+        "train": 16219,
+        "validation": 2317,
+        "test": 4634
+      },
+      "total_images": 23170,
+      "original_split_files_byte_unchanged": 26
+    },
+    "sam": {
+      "path": "/public/xingyuezhao/research/icml/综述code/dataset/SAM-Nuclei/splits/mixed_group_70_10_20_seed0_v2",
+      "counts": {
+        "train": 623,
+        "validation": 89,
+        "test": 175
+      },
+      "total_images": 887,
+      "original_split_files_byte_unchanged": 23
+    },
+    "vlm": {
+      "path": "/public/xingyuezhao/research/icml/综述code/dataset/VLM/splits/70_10_20_seed0_minimal_no_binary_conflicts",
+      "datasets": {
+        "SLAKE-EN": {
+          "images": 642,
+          "train": 4923,
+          "validation": 704,
+          "test": 1406
+        },
+        "VQA-RAD": {
+          "images": 314,
+          "train": 1572,
+          "validation": 225,
+          "test": 451
+        },
+        "VQA-Med-2019": {
+          "images": 4200,
+          "train": 10705,
+          "validation": 1529,
+          "test": 3058
+        },
+        "PathVQA": {
+          "images": 4288,
+          "train": 22815,
+          "validation": 3261,
+          "test": 6524
+        }
+      },
+      "total_QA": 57173,
+      "total_images": 9444,
+      "self_contained": true,
+      "assignment_fingerprint": "655f560fa9cf5f6096c74f7a462d5f104e12f3b5dc42129ec6e9acb539b6550e",
+      "fold_source_exclusions": {
+        "SLAKE-EN": 0,
+        "VQA-RAD": 156,
+        "VQA-Med-2019": 314,
+        "PathVQA": 0
+      }
+    }
+  },
+  "removed_paths": 33,
+  "removed_bytes": 806711766,
+  "root_data_directory_removed": true,
+  "active_dataset_directories": [
+    "SAM-Nuclei",
+    "VLM",
+    "fed-isic2019"
+  ],
+  "retired_code_archive": "/public/xingyuezhao/research/icml/综述code/archive/retired_datasets_20261023",
+  "inactive_methods": {
+    "perada_sam": "Required CIFAR-10 public distillation input excluded by the requested three-group data scope. Algorithm code retained; not scheduled automatically; explicit calls fail before model initialization."
+  },
+  "validation": {
+    "test_groups": {
+      "dataset_cleanup_data_tests.log": {
+        "run": 27,
+        "seconds": 3.111,
+        "passed": true,
+        "sha256": "c551be8def4e0a25f7b6bedf60fba3c54a3ab9bfe7c51f0282960c7ed2f5b9a9",
+        "log": "/tmp/dataset_cleanup_data_tests.log"
+      },
+      "dataset_cleanup_final_recheck.log": {
+        "run": 34,
+        "seconds": 15.231,
+        "passed": true,
+        "sha256": "bc4f9de41b59f4ea548dc0f66f4897138e97c5b7eb242d9821241c4604d29a1e",
+        "log": "/tmp/dataset_cleanup_final_recheck.log"
+      },
+      "dataset_cleanup_final_checks.log": {
+        "run": 33,
+        "seconds": 19.088,
+        "passed": true,
+        "sha256": "5d18626c4de9df9ce48035830384aab120727643e9b9d0a83b07b4f1704518c6",
+        "log": "/tmp/dataset_cleanup_final_checks.log"
+      },
+      "dataset_cleanup_vlm_final.log": {
+        "run": 22,
+        "seconds": 2.48,
+        "passed": true,
+        "sha256": "bc5c382e436eeed888d5895670d26a9cde57b8ebb72975c339c4b4ac86240d25",
+        "log": "/tmp/dataset_cleanup_vlm_final.log"
+      }
+    },
+    "test_discovery": "tests 569 import_errors 0",
+    "full_regression_note": "Initial full run found obsolete dataset assumptions and stale provenance paths. All 39 unique failing cases were rechecked; remaining ten failures were fixed and passed in final_recheck. Public-CIFAR loader test retired with that loader.",
+    "VLM_rebuild": {
+      "command": "python tools/prepare_vlm_data.py --rebuild --output /tmp/vlm_dataset_cleanup_rebuild_20261023",
+      "qa_files_byte_identical": 12,
+      "assignment_fingerprint_unchanged": true,
+      "generator_sha256_at_rebuild": "61ab3b83ca3f96a30cade3f1202c6edb747659be41b2c4894ee58e338dc0e1f7",
+      "log": "/tmp/dataset_cleanup_vlm_rebuild.log"
+    },
+    "real_entry_preflight": [
+      "/tmp/dataset_cleanup_sam_entry.json",
+      "/tmp/dataset_cleanup_vlm_entry.json"
+    ]
+  },
+  "source_files_sha256": {
+    "main_sam.py": "3505b48f3cbac6b073fe222f54c836df829a495f530d1f37c8dbee7c76b59018",
+    "main_vlm.py": "1223f61415fd8190911146fdcff7ae5e9ea11a649ce523ef0971c7013123c8ba",
+    "main_leave_one_out.py": "b6d00024466c0e7641d982e1ee88d4d0253f1e02dffd0ee42703437f1e483087",
+    "run_sam_benchmark.sh": "80234a31d325c1fd1212545139c6b9f55b4bef1b6c2beac00b7c477d8adf16d3",
+    "run_vlm_benchmark.sh": "3e352a493110de2198320e1fefdba57c947a345bcfd157e8e7f109c6cd0bb687",
+    "util/clip_recording.py": "d7b9a10197d9098b0e0f57499cc7249bde5ebc3b252254d642616ce85bef8543",
+    "util/evalandprint_vlm.py": "0deab0abeb8a8376e5d2da646e01b2fb65114ac2dd12651eadabcd0eac1602ef",
+    "datautil/clip_unified.py": "41329041ccbecd8bfd06c3abdc962f774b88d8c2ac8f027fe2c46b15bd495f8d",
+    "datautil/datasplit.py": "2452324ae106761252a2b97903956f6a154fbb1c5dbed2c9be047fa9e9a90754",
+    "datautil/isic_split.py": "bd3c942bdddc750a9d4676f7940b338a063c9a8f61cc022557e3afdebc98767c",
+    "datautil/nuclei_sam.py": "7e01b3fa97bf9f37775074a49818a2dfdf73316de6f8ce58e84589b551a475b6",
+    "datautil/nuclei_split.py": "9e8aa998a8788d34046990495c3571c2f54e74c1f25878a36eb27f0b75bc673e",
+    "datautil/prepare_data.py": "393696571bce86181472dce4d05ecc428c1aa1142c8a1aa28ce0673bbdb7c15a",
+    "datautil/prepare_data_vlm.py": "653cf2ce442ef43492bdbe9a71fc44408f1ff32d0eddbd4999b0c21d15401422",
+    "datautil/sam_tasks.py": "7f0fd1ae44e76db201f028faba573e88c832ef155f0e1c2fe94ff6da19041dd1",
+    "datautil/split_common.py": "2dcebecad8ea9df7cfe020f7e902460d389ba159bc2d20a60628a3b5d30ab1c9",
+    "datautil/vlm_split.py": "763567371c5223f81e779c8fa3dbe706a92a8036b5fdab0b75c3bce8f2296fa7",
+    "tools/activate_clip_env.sh": "432e9e49805ba934269528e1f6a1bafb0539d87759f734a1d8e5c9e67a042963",
+    "tools/activate_clip_unified_env.sh": "43cb4070d8ae2e0a551ddb9ddedbf0d324233b8b96a76dee72910aa7769c953d",
+    "tools/activate_vlm_env.sh": "f5cdf4fcf90ef821a59fdbb31a8875bf93e31eee84958602538bbedcd3ac0dc2",
+    "tools/aggregate_results.py": "ad7f6ed33432627a894eea0b08439bf71775604d7e09f6e547b1d5dcefb91f6e",
+    "tools/audit_isic2019.py": "927a9f567e2282635168e9c8ff62a9a34f0234ad6425bcc0e81de5b3bd431fc5",
+    "tools/check_vlm_env.py": "0874da24b44f228980c4f5dda911d8449969372bbde5da0922fdc4c2a11ba35d",
+    "tools/check_vlm_training.py": "b40b77cb78d5136da7ee1b3951279759ee2d90c8b96940faf2a9a1919d36789b",
+    "tools/compare_fedsa_precision.py": "9fdc89962d9f30b2b0d512e9a5e1844fcd0691cf5903ff30c73b2bf0783090ca",
+    "tools/download_vlm_files.py": "533f307111bb56e6bc6799027baf8201f175eca6d46da31b2728b0fbf5936abd",
+    "tools/plot_curves.py": "4d85560f586c542df17e29970de2a8df5d3555f684eda4ae89139093fafedad2",
+    "tools/prepare_clip_unified_models.py": "38ba3162e67a66567d15cb56520d9fe7755e32e9e373a8c58d0c2851b3ec89d9",
+    "tools/prepare_isic2019_split.py": "df98ab93fc4c4e6781cc6c2c899e81949161f8487f68320ac3e6ebe8d957a0a8",
+    "tools/prepare_nuclei_split.py": "f1c6d0bb1d3c1fcd515f77ea2591703f365405214e10277d0470b6e808a92f1f",
+    "tools/prepare_pathvqa.py": "e8b753860c2000e40ed4e9b6460791b1c720eab6503aa96e1f23cd509c7e2b0a",
+    "tools/prepare_vlm_base_split.py": "72f8ce4e55657df4143a21ca60fce76fafc51a92c99f024a1cf77260aa58b1e5",
+    "tools/prepare_vlm_data.py": "20c46ed802b541b19db47eeecc78c94f4223293ee3d8c4da285c0b34499fbe53",
+    "tools/prepare_vlm_source_split.py": "196fd08848d016168c6118eeb92c4c35be70f276eede7544655980896d1eea2d",
+    "tools/run_clip_suite.py": "dcf598e554a96e2f2e63fef7f673280c485c57319b11068502de6034d9156b0d",
+    "tools/run_clip_unified.py": "fcd0f7ab3bdaceca6569052327e4be46e9690c9d82174c295ef3e3c315a09c5a",
+    "tools/run_fedsa_matched.py": "a9a62868cab8e3f4f5338e44f9459069818e3bb28366cddca15965b6020bffb0",
+    "tools/run_vlm_suite.py": "70da01a442f73d81059724b825dad816dfcfe19bb222f3f8f2686e8f3cefcc4f",
+    "tools/setup_vlm_env.sh": "983b1b57a91a77bd64c22323a3f78437f3b7b47454af719b67000684024409bb",
+    "tools/summarize_clip_unified.py": "72bdb68114c99ea07d28f60080ee586aa3b59043b1de0db653774a784eed8e3b",
+    "tools/summarize_sam.py": "626602e9b8f6e87dd2a16a825ecb9b2cb1741f61289625e2c98c1d484708156f",
+    "tools/verify_sam_labels.py": "e2503ca437257ce068330e9438814ef6e0016a5a9352703e20c41ddcd5149480"
+  }
+}

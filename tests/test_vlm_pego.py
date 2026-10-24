@@ -14,11 +14,11 @@ from unittest.mock import patch
 import torch
 from torch import nn
 
-from alg.fedpego_vlm import fedpego_vlm, pego_config
-from network.pego_vlm import MistralPEGOLinear, _TiledProductL1, pego_vlm_penalties
+from alg.VLM.fedpego_vlm import fedpego_vlm, pego_config
+from network.VLM.pego_vlm import MistralPEGOLinear, _TiledProductL1, pego_vlm_penalties
 from tests.test_vlm_fedavglora import llava_med, DummyHFModel
 from tests.test_vlm_fedsalora import cli_args
-from util.evalandprint_vlm import _fingerprint, _last_ckpt, save_vlm_checkpoint, load_vlm_resume
+from util.vlm.evaluation import _fingerprint, _last_ckpt, save_vlm_checkpoint, load_vlm_resume
 
 
 class TinyPEGO(nn.Module):
@@ -253,11 +253,11 @@ class PEGOFederationTests(unittest.TestCase):
 
     def test_component_csv_and_plot(self):
         # Isolate plotting from unrelated GPU-only algorithm imports.
-        from alg.algs_vlm import VLM_ALGORITHMS
+        from alg.VLM.algs_vlm import VLM_ALGORITHMS
         spec = importlib.util.spec_from_file_location(
-            '_pego_logging_test', Path(__file__).resolve().parents[1] / 'main_vlm.py')
+            '_pego_logging_test', Path(__file__).resolve().parents[1] / 'util/vlm/legacy.py')
         main = importlib.util.module_from_spec(spec)
-        with patch.dict(sys.modules, {'alg.algs_vlm': SimpleNamespace(
+        with patch.dict(sys.modules, {'alg.VLM.algs_vlm': SimpleNamespace(
                 get_vlm_algorithm=object, VLM_ALGORITHMS=VLM_ALGORITHMS)}):
             spec.loader.exec_module(main)
         values = dict(task_loss=1., preserve_loss=2., diversify_loss=3.,

@@ -1,5 +1,7 @@
 # CLIP FedSA-LoRA：实现核对、官方参数与全局模型改造
 
+> 当前ISIC双骨干统一配方见[统一全参/LoRA框架](CLIP_UNIFIED_LORA.md)。本文件保留原方法与历史入口的配方依据。
+
 2026-09-23核对。原实现已经覆盖双塔所有层Attention Q/K/V，并在训练通信时只聚合A；本次补齐文本LoRA dropout、Q/K/V独立dropout，按官方代码改为样本加权聚合A，统一四个入口的官方分类参数。按benchmark要求，服务器评估B改为可见客户端的算术平均，保留所有客户端自己的B。
 
 ## 依据与适配范围
@@ -25,7 +27,7 @@
 | 优化器 | SGD，lr=0.02，momentum=0，weight_decay=0，nesterov=False |
 | 学习率调度 / 梯度裁剪 | 无 / 无 |
 | 分类目标 | 分类交叉熵；两侧特征L2归一化，保留预训练BiomedCLIP的固定logit scale |
-| 图像预处理、文本模板 | 沿用各数据集现有CLIP预处理；`a photo of a {name}.`，文本特征动态计算 |
+| 图像预处理、文本模板 | 沿用各数据集现有CLIP预处理；`This is a dermoscopic image of {class_name}.`，文本特征动态计算 |
 | 精度 | 非量化，CUDA BF16 autocast，模型和LoRA参数保持FP32 |
 | 统一训练预算 | batch=32，每轮本地1 epoch，最多200轮，seed默认0 |
 | 评估选模 | BACC；每5轮验证，X=(G_val+P_val)/2严格最大保存最佳权重；早停独立min_delta=0.001、patience=8、最低50轮 |
@@ -65,7 +67,7 @@ checkpoint保存服务器和所有客户端状态，包括私有B、优化器、
 ```bash
 CLIP_DATA_ROOT=/data/zlh/datasets/ \
 CLIP_SAVE_DIR=/data/zlh/code/Fed-Beach/CLIP_new/ISIC_FedSA/ \
-bash run_isic_benchmark.sh 0 fedsalora all
+bash tools/clip/run_isic_legacy_benchmark.sh 0 fedsalora all
 ```
 
 ## 本次验证

@@ -1,0 +1,34 @@
+{
+  "0": {
+    "abbreviation": "MEL",
+    "name": "Melanoma"
+  },
+  "1": {
+    "abbreviation": "NV",
+    "name": "Melanocytic nevi"
+  },
+  "2": {
+    "abbreviation": "BCC",
+    "name": "Basal cell carcinoma"
+  },
+  "3": {
+    "abbreviation": "AK",
+    "name": "Actinic keratosis"
+  },
+  "4": {
+    "abbreviation": "BKL",
+    "name": "Benign keratosis"
+  },
+  "5": {
+    "abbreviation": "DF",
+    "name": "Dermatofibroma"
+  },
+  "6": {
+    "abbreviation": "VASC",
+    "name": "Vascular lesions"
+  },
+  "7": {
+    "abbreviation": "SCC",
+    "name": "Squamous cell carcinoma"
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "method": "ditto_vlm",
+  "verified_utc": "2026-10-23T18:01:47.367539+00:00",
+  "contract": {
+    "version": "vlm_mistral_adapter_fp32_v1",
+    "method": "ditto_vlm",
+    "backbone": "llava_med",
+    "seed": 0,
+    "selection_policy": "balanced",
+    "selection_metric": "balanced_val",
+    "precision": {
+      "quantized": false,
+      "autocast": "bf16",
+      "trainable_master": "fp32",
+      "gradients": "fp32",
+      "adam_moments": "fp32",
+      "loss_reductions": "fp32",
+      "tf32": false
+    },
+    "budget": {
+      "rounds": 200,
+      "micro_batch": 2,
+      "accumulation": 64,
+      "effective_batch": 128,
+      "local_epochs": 1,
+      "eval_every": 1,
+      "checkpoint_every": 10,
+      "min_rounds": 50,
+      "patience": 40,
+      "min_delta_stop_only": 0.001,
+      "smoke_samples": 0,
+      "local_epochs_scope": "per_branch",
+      "total_local_epochs_per_client": 2
+    },
+    "optimizer": {
+      "name": "AdamW",
+      "lr": 5e-05,
+      "projector_lr": 2e-05,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.0,
+      "clip_norm": 1.0,
+      "lifecycle": "persistent_independently_per_client_and_branch",
+      "state_device": "model",
+      "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+      "adapter_lr": 5e-05
+    },
+    "loss": {
+      "answer_and_eos_only": true,
+      "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+      "template_boundary_whitespace_supervised": false,
+      "pego_lambda": 0.0,
+      "auxiliary": "personal only: lambda/2 * squared_L2_sum(v_i - detached_round_start_w)"
+    },
+    "scope": "all_32_mistral_FFN_output_bottleneck_adapters_plus_full_pretrained_projector",
+    "lora": null,
+    "sequence": {
+      "max_length": 4096,
+      "overflow": "raise_with_sample_id_no_truncation",
+      "reserve_generation_tokens": 64,
+      "template": "official_mistral_instruct",
+      "short_answer_en": "Answer the question using a single word or phrase.",
+      "short_answer_zh": "请用一个词或简短短语回答问题。"
+    },
+    "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+    "communication_accounting": "FP32 upload-branch Adapter+Projector upload/broadcast only; private branch stays local; initial deployment excluded",
+    "generation": {
+      "do_sample": false,
+      "num_beams": 1,
+      "num_return_sequences": 1,
+      "max_new_tokens": 64,
+      "repetition_penalty": 1.0,
+      "no_repeat_ngram_size": 0,
+      "stop": "eos_or_64_new_tokens",
+      "evaluation_context": "one_QA_at_a_time"
+    },
+    "aggregation": "train_QA_weighted_upload_Adapter_and_Projector_only; broadcast_does_not_replace_personal_branch",
+    "adapter": {
+      "count": 32,
+      "hidden_size": 4096,
+      "bottleneck_size": 256,
+      "activation": "Tanh",
+      "bias": false,
+      "extra_layer_norm": false,
+      "scale": 1.0,
+      "input_dropout": 0.05,
+      "placement": "after_FFN_down_proj_before_decoder_outer_residual",
+      "residual": "u=FFN(RMSNorm(x)); y=x+u+up(tanh(down(dropout(u))))",
+      "initialization": "both projections Normal(0,0.02); neither zero-initialized",
+      "initialization_alignment": "method/client-independent CPU generator; same seed gives identical factors",
+      "dropout_lifecycle": "enabled only in adapters during local training; disabled in all evaluations/generation",
+      "compute": "upstream FP32 dropout input; BF16 autocast linear projections; FP32 master parameters",
+      "reference": {
+        "repository": "https://github.com/AGI-Edgerunners/LLM-Adapters",
+        "commit": "816657208af4db747803f87ba40a4c71383fed7a",
+        "source_file": "peft/src/peft/tuners/bottleneck.py",
+        "source_sha256": "4d437331f23d51e4318ffeb61606c2308e183e4a7bc4705bd5c21a9cb17efc25",
+        "paper": "https://arxiv.org/abs/2304.01933",
+        "paper_sha256": "42e5adc38d4a762077a7060d3c6b6d84d03c1fca132e3ab2581ef3c1245eac7f",
+        "placement_reference": "https://aclanthology.org/2024.findings-acl.598/",
+        "variant": "output_adapter after each Mistral FFN down_proj; user-specified recipe"
+      }
+    },
+    "evaluation_models": "G/U use global w; P uses retained personal v_i including its own Projector",
+    "ditto": {
+      "state_version": "ditto_adapter_branches_v1",
+      "lambda": 1.0,
+      "fold": 0,
+      "lambda_default": "project preset 1.0, configurable using visible validation only",
+      "scope": "all Adapter weights and all Projector weights/biases in both branches",
+      "anchor": "immutable round-start global w_t; never locally updated w or next-round w",
+      "initialization": "same values, independent FP32 parameter storage",
+      "branch_order": [
+        "upload",
+        "personal"
+      ],
+      "local_epochs_per_branch": 1,
+      "gradient_order": "normalize answer CE by window tokens; add proximal gradient once; jointly clip; AdamW",
+      "private_projector_exception": "personal Projector retained across rounds; only upload Projector communicated",
+      "randomness": "upload uses common stream; personal order/dropout use isolated client/fold/round seeds",
+      "reference": {
+        "paper": "https://proceedings.mlr.press/v139/li21h.html",
+        "paper_sha256": "d23b032d76d9033c641ef475d3c16c97228bcce29bac1e596986bc54a403d8ae",
+        "repository": "https://github.com/litian96/ditto",
+        "commit": "26d9b29a62f3872dcdf071be08e897607c283bb4",
+        "source_file": "flearn/trainers_MTL/ditto.py",
+        "source_sha256": "96a4fec01bef5724395b70de5c1a81e3932791c02beb7617e57329f0b17dec55"
+      }
+    }
+  },
+  "reference": {
+    "paper": "https://proceedings.mlr.press/v139/li21h.html",
+    "paper_sha256": "d23b032d76d9033c641ef475d3c16c97228bcce29bac1e596986bc54a403d8ae",
+    "repository": "https://github.com/litian96/ditto",
+    "commit": "26d9b29a62f3872dcdf071be08e897607c283bb4",
+    "source_file": "flearn/trainers_MTL/ditto.py",
+    "source_sha256": "96a4fec01bef5724395b70de5c1a81e3932791c02beb7617e57329f0b17dec55"
+  },
+  "tests": {
+    "focused_unit_and_fedavg": "26 passed before additional loader regression",
+    "native_cpu": "2 Ditto backbone tests passed",
+    "native_cuda": "2 Ditto backbone tests passed on physical GPU 2, NVIDIA A800",
+    "final_shared_framework_regression": "90 passed"
+  },
+  "native_test_scope": "Official tokenizers/processors and native Med/NeXT with small random CLIP/Mistral weights",
+  "invariants_verified": [
+    "complete private Adapter and Projector storage independent from global and other clients",
+    "author proximal gradient formula and exact effective-token CE + unscaled proximal update",
+    "fixed round-start anchor, not local upload update or next global state",
+    "personal shuffle/dropout isolated; matched FedAvg upload trajectory with private work and lambda changes",
+    "private Projector retained through aggregation, broadcast, inference and checkpoint recovery",
+    "independent persistent FP32 Adam states and branch schedules",
+    "dropout-enabled resume matches both branches and both optimizer histories",
+    "incomplete branch/corrupt private checkpoint rejected",
+    "G/U use global weights; P uses private weights; native greedy generation equivalence",
+    "two-branch parameter/work accounting and upload-only communication"
+  ],
+  "standard_parameter_counts": {
+    "per_branch": 88088576,
+    "shared": 88088576,
+    "private_per_client": 88088576,
+    "total_trainable_per_client": 176177152,
+    "inference": 88088576
+  },
+  "plan_validation": "24 Ditto candidates across two backbones/four folds/three LR multipliers; no jobs launched",
+  "data_check": {
+    "fold": 1,
+    "train_QA": {
+      "0": 4923,
+      "2": 10595,
+      "3": 22815
+    },
+    "U_QA": 2248,
+    "manifest_sha256": "ca708aa0b2d7d2f0e44a6a4d6cffa1783cb354ea9cd7546e36f37f1646f07966",
+    "fold_sha256": "888058408f92a565759d1d4eba067f30b9d36be3b7bcd248b2f9424d82ac7e1b"
+  },
+  "full_7b_weights_available": false,
+  "formal_training_started": false,
+  "packages": {
+    "torch": "2.6.0",
+    "transformers": "4.36.2",
+    "tokenizers": "0.15.2",
+    "numpy": "1.26.4",
+    "Pillow": "10.4.0"
+  },
+  "implementation_files": {
+    "main_vlm_unified.py": "368dacac79fa1946d10b745f8eb0db35adc5e67d1e5c5d4e087d6736d70efe7d",
+    "util/vlm_unified_protocol.py": "a9dcea341a6c813622990ce5c027138b46a43c78d526cac7cf7da806e33e32b0",
+    "util/vlm_unified_metrics.py": "db14378d6ba7ed629bbde9b38bd1a77ae164d48db059345cbb117eabb96b2755",
+    "network/VLM/unified.py": "e4f53e6b4b33a81429fd18e4805a6ea8da1e69aadeccd61b52c8958869a32ac7",
+    "network/VLM/unified_lora.py": "aa631ae60421ae471dcff08c87e72140a1bff62eaaa789bd1ba8750e4a78ab3e",
+    "network/VLM/pego_vlm.py": "7896d6459ed7e2dcb505a2b5e8157bc4e41476eb46869ebbec2aaa33bf2ba83f",
+    "alg/VLM/unified.py": "5b65ec23c8896247431dc1fa819cb1f9330ee0313119f00a34fde9025fc697f1",
+    "datautil/vlm_unified.py": "776e9621970c37ac5fee48ff545c5ed8dc0d705112d652b4517a7e8cdea67689",
+    "datautil/vlm_split.py": "763567371c5223f81e779c8fa3dbe706a92a8036b5fdab0b75c3bce8f2296fa7",
+    "network/common/pego.py": "0c77d499bff70fa9e7e50771af9846d2513afbd7e52596bcee840e34e231cf9a",
+    "util/train_vlm.py": "66c9b75d79f1381aa2e29f622570cc2c15d206192cd4356434231849604fa640",
+    "util/benchmark_protocol.py": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb",
+    "main_vlm_adapter.py": "91e9356c1ad5783879f35a83729158b68757ac2ec63b00bb53cbcde921d3f6a8",
+    "util/vlm_adapter_protocol.py": "acca226bf2951cefce62cf52f9a5752c3149afc7cea1af30b7833823e777596c",
+    "network/VLM/unified_adapter.py": "e39977035c5d1bdf2a161bec95fc9187f0973cb6d90bdb618cb5c41db35ebbfb",
+    "alg/VLM/unified_adapter.py": "aaba2e3841cf370fcae24d6a1817d5e2198c581c0e47c99ab1fc1ec4fc0616b6",
+    "alg/VLM/ditto_adapter.py": "98e6ad775afc322265c85673dd059de086f8d9ac8ff43375b4970f28b4b73dfe",
+    "tools/run_vlm_adapter.py": "00acab175949788990ead022b7c9011af0ba4e7d6c40155088f82b9fa15df6df",
+    "run_vlm_benchmark.sh": "c10026e17f00ce1be2218d14aeb2a685e4cc01508e1a675c920801cd6b68b129",
+    "tests/test_vlm_unified_ditto.py": "ad820760c0a7a32d3a90977a32ccfc70ee58ac6741708e5781bda4aac5bd5b9c",
+    "tests/test_vlm_unified_adapter_native.py": "fd78ad6a540a2c209eee1124feb0d5b2edd1ae0f2647eca5cf26b77c946b0b6a"
+  }
+}

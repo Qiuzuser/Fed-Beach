@@ -1,5 +1,7 @@
 # FedAvg + PEGO-CLIP：双塔 Q/K/V、4 × rank-4 groups
 
+> 当前ISIC双骨干统一配方见[统一全参/LoRA框架](CLIP_UNIFIED_LORA.md)。本文件保留原方法与历史入口的配方依据。
+
 2026-09-23实现。用户描述中的“FEGO”按所提供论文、仓库及图片的PEGO实现，算法入口名为`fedpego`，模型名为`biomedclip_pego`。
 
 ## 官方依据
@@ -81,7 +83,7 @@ B_global[layer, projection, g] = Σ_i p_i B_i[layer, projection, g]
 ```bash
 CLIP_DATA_ROOT=/data/zlh/datasets/ \
 CLIP_SAVE_DIR=/data/zlh/code/Fed-Beach/CLIP_new/ISIC_PEGO/ \
-bash run_isic_benchmark.sh 0 fedpego all
+bash tools/clip/run_isic_legacy_benchmark.sh 0 fedpego all
 
 # 可选的单折rank=16对照，不属于主表13方法队列
 python main_leave_one_out.py --alg fedavglora --lora_r 16 \

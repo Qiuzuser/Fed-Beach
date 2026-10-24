@@ -1,0 +1,55 @@
+{
+  "protocol": "vlm_mistral_prompt_fp32_v1",
+  "recorded_utc": "2026-10-23T16:36:12.521705+00:00",
+  "regression": {
+    "passed": 180,
+    "skipped": 35,
+    "skip_scope": "Optional legacy llava integration and external reference dependencies"
+  },
+  "prompt_tests": {
+    "cpu_passed": 17,
+    "cuda_passed": 2,
+    "native_cases_per_backbone": 6,
+    "native_cases": "3 methods x 2 projector configurations, on each of 2 backbones",
+    "gpu": "NVIDIA A800, physical device 2",
+    "weights": "small random native CLIP/Mistral; official tokenizer and processor"
+  },
+  "data": "all four approved leave-one-source-out folds validated; data_folds.json",
+  "projector_policy": "Not implicitly selected. CLI requires frozen or trainable because both are specified in the request.",
+  "selection_policy": "balanced validation default; objective-based selection is an explicit alternative",
+  "formal_7b_training_started": false,
+  "full_7b_weights_tested": false,
+  "implementation_files": {
+    "main_vlm_unified.py": "fac7bab28525a4eac58a065d68a9677dc2c0c9eafce7ee361cbc8a8168f48e17",
+    "util/vlm_unified_protocol.py": "a9dcea341a6c813622990ce5c027138b46a43c78d526cac7cf7da806e33e32b0",
+    "util/vlm_unified_metrics.py": "db14378d6ba7ed629bbde9b38bd1a77ae164d48db059345cbb117eabb96b2755",
+    "network/VLM/unified.py": "e4f53e6b4b33a81429fd18e4805a6ea8da1e69aadeccd61b52c8958869a32ac7",
+    "network/VLM/unified_lora.py": "aa631ae60421ae471dcff08c87e72140a1bff62eaaa789bd1ba8750e4a78ab3e",
+    "network/VLM/pego_vlm.py": "7896d6459ed7e2dcb505a2b5e8157bc4e41476eb46869ebbec2aaa33bf2ba83f",
+    "alg/VLM/unified.py": "5b65ec23c8896247431dc1fa819cb1f9330ee0313119f00a34fde9025fc697f1",
+    "datautil/vlm_unified.py": "776e9621970c37ac5fee48ff545c5ed8dc0d705112d652b4517a7e8cdea67689",
+    "datautil/vlm_split.py": "763567371c5223f81e779c8fa3dbe706a92a8036b5fdab0b75c3bce8f2296fa7",
+    "network/common/pego.py": "0c77d499bff70fa9e7e50771af9846d2513afbd7e52596bcee840e34e231cf9a",
+    "util/train_vlm.py": "66c9b75d79f1381aa2e29f622570cc2c15d206192cd4356434231849604fa640",
+    "util/benchmark_protocol.py": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb",
+    "main_vlm_prompt.py": "dbaa1f9a5f75b06c40309fba407ed4534d16015eb78ba2162f040a979e56f86b",
+    "util/vlm_prompt_protocol.py": "0bee2fd7745818ccc04e0f96faffa85510a533d55dbea6b588f0c3f11b5dc727",
+    "network/VLM/unified_prompt.py": "4912fb26d0f7966c485af169cb619559a1b4b5ec7959039872c9a22f65104967",
+    "alg/VLM/unified_prompt.py": "c828febc487372195a8f70f8f3209a2b43f459183c13e03dff9a596173d7cea1",
+    "network/common/trip_routing.py": "daf65d8e13373c5fcd3040058dde7df2f2bfaf45f8d7e7191e750bca06047263",
+    "tools/run_vlm_prompt.py": "e7f347346b8e7a0d400c1cde894a834337ad3c9b47cc0d0d86c2289e0b977e45",
+    "tools/run_vlm_unified.py": "f5cffa4d82b3ff8b44bd4588c521371f61faf42c193a85cbe9a8676c88e6b8b6",
+    "tools/summarize_vlm_unified.py": "73bccc7eb2295e9ce48ed669d213336b61d67fb9803d8db9e47e6f5a114a98e4",
+    "requirements-vlm-prompt.txt": "ec84a6d49b970185757fbbde4f5d2e403b4e3109d1f51c4f3eb52a1b7d76789e",
+    "tests/test_vlm_unified_prompt.py": "eabedbcd7fe8f65493464f7a0ff0dcb63d09915e67024c4cb6fcdc8ba73ac198",
+    "tests/test_vlm_unified_prompt_native.py": "097344e5e5cf2010909e537101b4a1ce7a7dc1fec0473992e708ac59fa3bdd19"
+  },
+  "packages": {
+    "torch": "2.6.0",
+    "transformers": "4.36.2",
+    "tokenizers": "0.15.2",
+    "numpy": "1.26.4",
+    "scipy": "1.15.3",
+    "Pillow": "10.4.0"
+  }
+}

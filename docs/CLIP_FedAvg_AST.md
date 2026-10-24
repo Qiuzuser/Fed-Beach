@@ -1,5 +1,9 @@
 # FedAvg + CLIP-AST†（双塔）
 
+当前双骨干ISIC实验已改为[统一Selective框架](CLIP_UNIFIED_SELECTIVE.md)：`main_clip.py --alg clipast`，
+只选择视觉12个Block中的原始参数，冻结文本；FP32、预训练温度、逐轮重建AdamW、G_val每轮选模。
+以下双塔、固定100尺度、BF16与持久优化器说明仅对应旧入口，不适用于当前统一实验。
+
 本方法将 CVPR 2025 的集中式 CLIP-AST 适配到联邦训练。† 表示本项目的联邦适配，不能将其描述为原论文已经验证的联邦域泛化算法。原文的 ImageNet → ImageNetV2 / Sketch 结果不直接证明其在未见医院上的效果。
 
 ## 依据
@@ -17,7 +21,7 @@
 
 视觉侧 packed QKV 拆成六个独立原参数张量，数值初始化来自原权重切片，参数总数和初始化函数不变；不引入 LoRA、Prompt 或 Adapter。文本侧按相应的 BERT 子层映射。分数相同采用官方 OpenAI CLIP 块参数顺序稳定排序。
 
-Patch/词嵌入、位置嵌入、块外归一化、最终视觉/文本投影和 logit_scale 保持冻结。分类始终使用固定模板 `a photo of a {name}.`，但文本特征每个训练 batch 重新编码并保留梯度。输出 logits 固定乘100，和官方代码一致。COVIDXR 各客户端使用自己的类别词表；更换全局评估词表不修改模型参数。
+Patch/词嵌入、位置嵌入、块外归一化、最终视觉/文本投影和 logit_scale 保持冻结。分类始终使用固定模板 `This is a dermoscopic image of {class_name}.`，但文本特征每个训练 batch 重新编码并保留梯度。输出 logits 固定乘100，和官方代码一致。COVIDXR 各客户端使用自己的类别词表；更换全局评估词表不修改模型参数。
 
 这明确是此前“Selective 仅视觉 Blocks”约束的双塔例外，按本次用户要求保留原算法。不能再将这组比较写成所有 Selective 方法训练位置完全相同。
 
@@ -75,7 +79,7 @@ image/text 都先进行 L2 归一化。KL 的方向为教师到学生：`F.kl_di
 ```bash
 CLIP_DATA_ROOT=/data/zlh/datasets \
 CLIP_SAVE_DIR=./CLIP_new/ISIC_AST \
-bash run_isic_benchmark.sh 0 clipast all
+bash tools/clip/run_isic_legacy_benchmark.sh 0 clipast all
 ```
 
 `all` 可替换为单个留出客户端编号，其他三个数据集使用对应原有脚本。直接 Python 可用 `--alg clipast` 自动选择正确模型和优化器参数；加 `--record_details --checkpoint_every 10` 获得与启动脚本相同的记录策略。

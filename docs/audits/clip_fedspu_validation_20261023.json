@@ -1,0 +1,242 @@
+{
+  "recorded_at": "2026-10-23T09:21:58.782828+00:00",
+  "formal_training_launched": false,
+  "method": "FedSPU†",
+  "backbones": [
+    "biomedclip",
+    "openai_clip"
+  ],
+  "active_selective_roster": [
+    "Selective Layer FT†",
+    "FedSPU†",
+    "FedAvg+CLIP-AST†"
+  ],
+  "remaining_legacy_only_methods": [
+    "Selective Layer FT†",
+    "FedAvg+CLIP-AST†"
+  ],
+  "runtime_source": {
+    "files_sha256": {
+      "main_clip.py": "c9731c41a6a1e3ed838d6a95fc61353f3118cbf4323166182b24b0b7772ce6ea",
+      "alg/CLIP/unified.py": "d1725fd06befd6866fc9f0d0d461077b6feeee88af1be1b7e33f3d0c665ee757",
+      "network/CLIP/unified.py": "1c6a9c226e39e2e5136d44f7a80a3f6d246004878ef8a5ba33472b22677f9133",
+      "network/CLIP/unified_lora.py": "dd23a59ed4422bc73b3f75f9e795ce6ee444e5f58ac38a90c07bb226af10671c",
+      "network/common/pego.py": "0c77d499bff70fa9e7e50771af9846d2513afbd7e52596bcee840e34e231cf9a",
+      "datautil/clip_unified.py": "41329041ccbecd8bfd06c3abdc962f774b88d8c2ac8f027fe2c46b15bd495f8d",
+      "datautil/isic_split.py": "bd3c942bdddc750a9d4676f7940b338a063c9a8f61cc022557e3afdebc98767c",
+      "util/clip_unified_protocol.py": "49650c06f4e8e7346aceebc3419335ede4c9385b082865af32f8f4d561896203",
+      "util/clip_unified_metrics.py": "e4e6dd7421db5a44effaf1679063d8c2fe4b18f343a46d5821f0046f61fa7d24",
+      "util/federated_efficiency.py": "ae56e263f74a1442bace74abecb07f60b9c23fba7e38c06b83e0347b5fecb2de",
+      "util/benchmark_protocol.py": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb",
+      "network/CLIP/unified_prompt.py": "9dbfaef68150773919842c232a7e13af0141af558bb0ee80aa14671802722cd3",
+      "network/common/trip_routing.py": "daf65d8e13373c5fcd3040058dde7df2f2bfaf45f8d7e7191e750bca06047263",
+      "network/CLIP/unified_adapter.py": "2647acfa897ba22a57b14de8d194ba6e4a0895187c524912025e323a53e095ca",
+      "network/CLIP/fedmedclip_mlp.py": "77a8dab3c83b72fa896ba0020a0bc8b4991b6c674403fa3f03c0fef21143ceec",
+      "util/fedmedclip_codec.py": "082d0f872f6098103f7a1b99e4f08e32f13529c087f0f5a1d3486e770e4cab72",
+      "util/generalization_adjustment.py": "de3b6ed72751d07df432a9d4b4dba0739ff43abbc3261926fa4deaf413b285ca",
+      "network/CLIP/fedspu.py": "ea0e5525440dcd44b25acd43bb9021fd607dda2cf93787f13d618e2d70e47fbc",
+      "alg/CLIP/unified_fedspu.py": "d3a73f1afa834b52a18e5877aa88dccffdfde719b071612d1736687d8d999215",
+      "util/fedspu.py": "a8b3f3f52c6c8759793b12dce4bec7ed7674438a1770c6fb3432ec7cf06c5c3c"
+    },
+    "sha256": "73085ad4dc3c609a1a366b3c3c682c043d6cb6da37b76a56532caf687bbdf0b1"
+  },
+  "paper_sha256": "178c214cd766923017e8ed5e6b678ec4cddcc8276a921c56205500b8dfd595fc",
+  "reference_files_sha256": {
+    "CIFAR10/util.py": "a4e4a35fa8d9b4d3d08fe0696afedfcf8e5b6f681591f9fbb4f8dc6f1e94f037",
+    "CIFAR10/spues_client.py": "07aa02e26c786fe73c13401f7f06f564e91f74fa37fa552083f767be44cb1293",
+    "CIFAR10/spues.py": "0e3d35f41f421cfcc91f2a588d40d8e477ae1f163f8c46e71590cf15e98be43d"
+  },
+  "reference_checks": [
+    "Supplied spu_aggregation compared numerically on packed two-layer updates",
+    "Paper Algorithm1 endpoint selection/local history retained",
+    "Full p=1 collapses to candidate-space FedAvg"
+  ],
+  "tests": {
+    "fedspu_specific": 10,
+    "unified_regression": {
+      "run": 41,
+      "passed": 41
+    },
+    "legacy_regression_including_first_9_fedspu_tests": {
+      "run": 83,
+      "passed": 80,
+      "skipped": 3
+    },
+    "final_fedspu_recording_suite_and_launchers": {
+      "run": 30,
+      "passed": 30
+    },
+    "note": "Suites overlap; final tests add LR-search coverage and full legacy checkpoint restoration.",
+    "skip_reason": "Optional historical CLIP-AST source/GPU tests"
+  },
+  "native_cases": [
+    {
+      "backbone": "biomedclip",
+      "returncode": 0,
+      "seconds": 83.23100519180298,
+      "output": "/tmp/clip_fedspu_gpu_v1/biomedclip",
+      "log": "/tmp/clip_fedspu_gpu_v1/biomedclip.log",
+      "rounds": 2,
+      "federated_actual_max_batch": 2,
+      "batch32_check": {
+        "backbone": "biomedclip",
+        "actual_forward_batch": 32,
+        "active_parameters": 21293568,
+        "candidate_parameters": 85054464,
+        "peak_allocated_bytes": 4882400256,
+        "loss": 2.3418610095977783,
+        "inactive_qkv_bitwise_unchanged": true,
+        "frozen_backbone_gradient_scope_checked": true,
+        "parameter_gradient_optimizer_dtype": "float32",
+        "optimizer_workspace_state_bytes": 170349120
+      },
+      "active_parameters": 21293568,
+      "candidate_parameters": 85054464,
+      "client_history_parameters": 85054464,
+      "partial_download_bitwise_checked": true,
+      "inactive_private_history_differences_in_first_matrix": {
+        "0": 1138580,
+        "1": 1139560,
+        "2": 1142747,
+        "3": 1132709,
+        "4": 1141816
+      },
+      "optimizer_round_reset_and_cumulative_steps_verified": true,
+      "per_client_bytes_each_direction": 85361664,
+      "P_checkpoint_selection_verified": true,
+      "code_sha256": "73085ad4dc3c609a1a366b3c3c682c043d6cb6da37b76a56532caf687bbdf0b1"
+    },
+    {
+      "backbone": "openai_clip",
+      "returncode": 0,
+      "seconds": 68.03589224815369,
+      "output": "/tmp/clip_fedspu_gpu_v1/openai_clip",
+      "log": "/tmp/clip_fedspu_gpu_v1/openai_clip.log",
+      "rounds": 2,
+      "federated_actual_max_batch": 2,
+      "batch32_check": {
+        "backbone": "openai_clip",
+        "actual_forward_batch": 32,
+        "active_parameters": 21293568,
+        "candidate_parameters": 85054464,
+        "peak_allocated_bytes": 5906331648,
+        "loss": 3.3857359886169434,
+        "inactive_qkv_bitwise_unchanged": true,
+        "frozen_backbone_gradient_scope_checked": true,
+        "parameter_gradient_optimizer_dtype": "float32",
+        "optimizer_workspace_state_bytes": 170349120
+      },
+      "active_parameters": 21293568,
+      "candidate_parameters": 85054464,
+      "client_history_parameters": 85054464,
+      "partial_download_bitwise_checked": true,
+      "inactive_private_history_differences_in_first_matrix": {
+        "0": 1138946,
+        "1": 1140095,
+        "2": 1143364,
+        "3": 1132971,
+        "4": 1141980
+      },
+      "optimizer_round_reset_and_cumulative_steps_verified": true,
+      "per_client_bytes_each_direction": 85361664,
+      "P_checkpoint_selection_verified": true,
+      "code_sha256": "73085ad4dc3c609a1a366b3c3c682c043d6cb6da37b76a56532caf687bbdf0b1"
+    }
+  ],
+  "snapshot": {
+    "snapshot": "/tmp/clip_fedspu_snapshot__mmylpj3/code",
+    "files_sha256": {
+      "alg/CLIP/unified.py": "d1725fd06befd6866fc9f0d0d461077b6feeee88af1be1b7e33f3d0c665ee757",
+      "alg/CLIP/unified_fedspu.py": "d3a73f1afa834b52a18e5877aa88dccffdfde719b071612d1736687d8d999215",
+      "datautil/clip_unified.py": "41329041ccbecd8bfd06c3abdc962f774b88d8c2ac8f027fe2c46b15bd495f8d",
+      "datautil/isic_split.py": "bd3c942bdddc750a9d4676f7940b338a063c9a8f61cc022557e3afdebc98767c",
+      "main_clip.py": "c9731c41a6a1e3ed838d6a95fc61353f3118cbf4323166182b24b0b7772ce6ea",
+      "network/CLIP/__init__.py": "0241b6ca5685c0d372ff621c8b3e78e242e1f9e6c6959379bf510d1c0e553427",
+      "network/CLIP/fedmedclip_mlp.py": "77a8dab3c83b72fa896ba0020a0bc8b4991b6c674403fa3f03c0fef21143ceec",
+      "network/CLIP/fedspu.py": "ea0e5525440dcd44b25acd43bb9021fd607dda2cf93787f13d618e2d70e47fbc",
+      "network/CLIP/unified.py": "1c6a9c226e39e2e5136d44f7a80a3f6d246004878ef8a5ba33472b22677f9133",
+      "network/CLIP/unified_adapter.py": "2647acfa897ba22a57b14de8d194ba6e4a0895187c524912025e323a53e095ca",
+      "network/CLIP/unified_lora.py": "dd23a59ed4422bc73b3f75f9e795ce6ee444e5f58ac38a90c07bb226af10671c",
+      "network/CLIP/unified_prompt.py": "9dbfaef68150773919842c232a7e13af0141af558bb0ee80aa14671802722cd3",
+      "network/__init__.py": "dd12a4004811d28646c51c42b5ceadc4e9731399dbe86d0eb876e0d17de66206",
+      "network/common/__init__.py": "6d2d31f3a3ea9a102dd65af6ee15f422ee9910031ebeadfe47e0c6572494243e",
+      "network/common/pego.py": "0c77d499bff70fa9e7e50771af9846d2513afbd7e52596bcee840e34e231cf9a",
+      "network/common/trip_routing.py": "daf65d8e13373c5fcd3040058dde7df2f2bfaf45f8d7e7191e750bca06047263",
+      "run_clip_adapter_benchmark.sh": "a1bd6b24049b18a0075dacebcd3a024fa6ebec4ee2231209efef9bda4b276889",
+      "run_clip_fedspu_benchmark.sh": "bda0d76b11ecb5d483f21a7444d509eb34d51e8812d2665bc0e743b49a4d7a3c",
+      "run_clip_lora_benchmark.sh": "2e78c1e1ca8ad149660e1cf762e45d1dd09c23ac658b84e6ba391b3781cffc85",
+      "run_clip_prompt_benchmark.sh": "8b3d915a88a1890745bf6ef133229f7872fa31ed6844aa92df075b1bb50f26be",
+      "tools/run_clip_unified.py": "3c6df8585934d8fcfe1527ed78c1982926a4b83c32864fc7a211f52e50ec306f",
+      "tools/summarize_clip_unified.py": "578d534429cf02f064e7febf6e1ba802833b87c559420f90159f6992f510377f",
+      "util/benchmark_protocol.py": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb",
+      "util/clip_unified_metrics.py": "e4e6dd7421db5a44effaf1679063d8c2fe4b18f343a46d5821f0046f61fa7d24",
+      "util/clip_unified_protocol.py": "49650c06f4e8e7346aceebc3419335ede4c9385b082865af32f8f4d561896203",
+      "util/federated_efficiency.py": "ae56e263f74a1442bace74abecb07f60b9c23fba7e38c06b83e0347b5fecb2de",
+      "util/fedmedclip_codec.py": "082d0f872f6098103f7a1b99e4f08e32f13529c087f0f5a1d3486e770e4cab72",
+      "util/fedspu.py": "a8b3f3f52c6c8759793b12dce4bec7ed7674438a1770c6fb3432ec7cf06c5c3c",
+      "util/generalization_adjustment.py": "de3b6ed72751d07df432a9d4b4dba0739ff43abbc3261926fa4deaf413b285ca"
+    },
+    "fold_experiments": 12,
+    "lr_trials": 36,
+    "preflight": [
+      {
+        "backbone": "biomedclip",
+        "visible": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "heldout": {
+          "client": 0,
+          "images": 12364
+        },
+        "passed": true
+      },
+      {
+        "backbone": "openai_clip",
+        "visible": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "heldout": {
+          "client": 0,
+          "images": 12364
+        },
+        "passed": true
+      }
+    ],
+    "shell_passed": true
+  },
+  "retirement_manifest": "archive/retired_clip_fedselect_20261023/manifest.json",
+  "logs": {
+    "/tmp/clip_fedspu_tests.log": "d6e4f463d90dcab30f61e310dc65f77d55874b306ef21f486df38cf332d6414d",
+    "/tmp/clip_fedspu_unified_regression.log": "aa929ca3eda7155f6cb98d6abf24c076bd18e08609aead8dafc5aeb0b67ff06d",
+    "/tmp/clip_fedspu_legacy_regression_final.log": "1ac17d8e6a7d2e1527bc53c215119738d7e09278d5ec5e7dc81ae9910b081d9b",
+    "/tmp/clip_fedspu_final_tests.log": "d8375992868fd0d14d8d8572165711180caa06a1e5908bea24edbb0b93a698e1",
+    "/tmp/clip_fedspu_native_probe.log": "dafda7b1584ac3ca570489df1cc85e1d10096ce4172391f267bd028e13f84571",
+    "/tmp/clip_fedspu_gpu_validation.log": "be0ed16dbe6ac6f463bf5836edfbaad4add98f142b2b0da655c950742adb1f98",
+    "/tmp/clip_fedspu_snapshot_validation.log": "25e49e2fb3404f8d809ce78577e8d1e32476180dde98f57e9e473df9ff65eed7"
+  },
+  "adaptations": [
+    "Visual transformer blocks only, native frozen CLIP text classifier.",
+    "Uniform p=.5 neuron fraction; actual active scalar ratio about25%.",
+    "AdamW lr2e-5 eps1e-4 wd.01 recreated per client round; continuous cosine. Original uses SGD.",
+    "Next-round partial download is prefetched before P evaluation; no extra download or evaluation resampling.",
+    "All source clients participate; no client-exit ES; sample weights use images rather than demo batch counts."
+  ],
+  "limitations": [
+    "Short federated checks use two images per source split/heldout and two rounds.",
+    "Actual batch32 uses synthetic images and does not establish full dataset convergence or formal resource results.",
+    "Dense candidate gradients are computed; parameter sparsity is not claimed to yield proportional compute savings."
+  ],
+  "temporary_checkpoint_cleanup": {
+    "root": "/tmp/clip_fedspu_gpu_v1",
+    "bytes_reclaimed": 10217016952,
+    "preserved": "JSON identities/results, per-round logs, parameter activity, batch32 checks and execution logs; project weights/results untouched"
+  }
+}

@@ -1,0 +1,13 @@
+.................                                                        [100%]
+=============================== warnings summary ===============================
+tests/test_vlm_fedavglora_integration.py::RealFedAvgLoRATests::test_causal_vqa_updates_all_seven_lora_targets_and_projector_only
+  /public/xingyuezhao/research/icml/综述code/.venv-vlm-unified/lib/python3.10/site-packages/transformers/utils/generic.py:441: FutureWarning: `torch.utils._pytree._register_pytree_node` is deprecated. Please use `torch.utils._pytree.register_pytree_node` instead.
+    _torch_pytree._register_pytree_node(
+
+tests/test_vlm_fedavglora_integration.py::RealFedAvgLoRATests::test_causal_vqa_updates_all_seven_lora_targets_and_projector_only
+tests/test_vlm_fedavglora_integration.py::RealFedAvgLoRATests::test_causal_vqa_updates_all_seven_lora_targets_and_projector_only
+  /public/xingyuezhao/research/icml/综述code/.venv-vlm-unified/lib/python3.10/site-packages/transformers/utils/generic.py:309: FutureWarning: `torch.utils._pytree._register_pytree_node` is deprecated. Please use `torch.utils._pytree.register_pytree_node` instead.
+    _torch_pytree._register_pytree_node(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+17 passed, 3 warnings in 6.39s

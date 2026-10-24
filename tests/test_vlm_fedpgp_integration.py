@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import torch
 
-from alg.fedpgp_vlm import train_fedpgp_vlm, SHARED_KEY
+from alg.VLM.fedpgp_vlm import train_fedpgp_vlm, SHARED_KEY
 from tests import test_vlm_fullft_integration as fixtures
 
 
@@ -49,7 +49,7 @@ class RealFedPGPTests(unittest.TestCase):
                                  16 * 32 + 16 * 4 + 4 * 32)
                 opt = torch.optim.SGD(model.fedpgp_prompt.parameters(), lr=.001, momentum=.9, weight_decay=.0005)
                 with patch.object(model, '_encode_train', side_effect=self.encode), \
-                        patch('network.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)), \
+                        patch('network.VLM.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)), \
                         patch.object(hf.model, '_gradient_checkpointing_func',
                                      wraps=hf.model._gradient_checkpointing_func) as checkpoint_calls:
                     parts = model.forward_fedpgp_objective(images, ['long', 'short'], ['a', 'b'], 'cpu')
@@ -106,8 +106,8 @@ class RealFedPGPTests(unittest.TestCase):
                     hook = model.hf_model.register_forward_pre_hook(
                         lambda m, args, kwargs: seen.append(kwargs), with_kwargs=True)
                     with patch.object(model, '_build_prompt', return_value='fixture'), \
-                            patch('network.llava_med.tokenizer_image_token', return_value=ids[0]), \
-                            patch('network.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
+                            patch('network.VLM.llava_med.tokenizer_image_token', return_value=ids[0]), \
+                            patch('network.VLM.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)):
                         actual = model.generate_answers(images[:1], ['q'], 'cpu', max_new_tokens=4)
                     hook.remove()
                     self.assertEqual(actual, [model.tokenizer.decode(reference)])

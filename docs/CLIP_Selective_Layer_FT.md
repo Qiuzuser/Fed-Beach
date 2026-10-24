@@ -1,5 +1,9 @@
 # Selective Layer FT：冻结文本的 BiomedCLIP 适配
 
+当前双骨干ISIC实验使用[统一Selective框架](CLIP_UNIFIED_SELECTIVE.md)：`main_clip.py --alg lastkblocks`，
+FP32、公共整图缩放/增强、冻结预训练温度、逐轮重建AdamW、连续余弦、G_val每轮选模。
+以下SGD、旧模板/预处理、BF16和5/8验证设置描述历史入口，不作为当前统一实验配方。
+
 ## 来源和复现边界
 
 - 论文：Sun et al., *Exploring Selective Layer Fine-Tuning in Federated Learning*，
@@ -25,7 +29,7 @@
 | Patch Embedding、位置/类别嵌入、块外归一化 | 冻结 |
 | 最终视觉投影 | 冻结 |
 | 文本编码器、文本投影、logit scale | 冻结；文本塔在 eval + no_grad 下生成固定特征，之后不常驻客户端 |
-| 类别提示词 | 固定 `a photo of a {name}.`；无新增可训练分类头 |
+| 类别提示词 | 固定 `This is a dermoscopic image of {class_name}.`；无新增可训练分类头 |
 
 冻结模块保持 eval；选中 block 在本地训练时为 train。COVIDXR 按客户端类别及顺序
 生成固定文本特征；服务器评估不同客户端时临时切换类别，结束后恢复。
@@ -127,7 +131,7 @@ checkpoint 保存选择状态及轮次，恢复时校验配方、预算与可见
 ```bash
 CLIP_DATA_ROOT=/data/zlh/datasets \
 CLIP_SAVE_DIR=/data/zlh/code/Fed-Beach/CLIP_new/ISIC_SelectiveLayer_v1 \
-bash run_isic_benchmark.sh 0 lastkblocks all
+bash tools/clip/run_isic_legacy_benchmark.sh 0 lastkblocks all
 ```
 
 ## 验证范围

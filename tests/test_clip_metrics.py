@@ -16,8 +16,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-import util.evalandprint as eval_module
-import util.modelsel as modelsel_module
+import util.clip.evaluation as eval_module
+import util.clip.model_selection as modelsel_module
 from main_leave_one_out import (
     _seed_single_experiment,
     _should_evaluate,
@@ -25,9 +25,9 @@ from main_leave_one_out import (
     parse_args,
     run_single_experiment,
 )
-from tools.aggregate_results import build_markdown, collect
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.evalandprint import (
+from tools.clip.aggregate_results import build_markdown, collect
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.evaluation import (
     _early_stop_due,
     _last_ckpt_path,
     _server_eval_for_client,
@@ -248,8 +248,8 @@ class CLIPMetricTests(unittest.TestCase):
             with patch('main_leave_one_out.get_data', return_value=data_factory), \
                     patch('main_leave_one_out.algs.get_algorithm_class',
                           return_value=algorithm_factory), \
-                    patch('util.clip_recording.write_run_config'), \
-                    patch('util.clip_recording.refresh_curves'), \
+                    patch('util.clip.recording.write_run_config'), \
+                    patch('util.clip.recording.refresh_curves'), \
                     patch.object(eval_module.torch, 'save', side_effect=record_save):
                 run_single_experiment(args, 2)
 
@@ -326,18 +326,6 @@ class CLIPMetricTests(unittest.TestCase):
         self.assertTrue(result[-1])
         self.assertEqual(latest['completed_round'], 55)
         self.assertEqual(selected['best_round'], 5)
-
-    def test_fedselect_mask_updates_follow_zero_based_round_contract(self):
-        from alg.fedselect import _get_mask_from_delta
-        from tests.test_clip_fedselect import FedSelectTests
-        fixture = FedSelectTests()
-        algorithm, loaders = fixture.algorithm()
-        with patch('alg.fedselect._get_mask_from_delta', wraps=_get_mask_from_delta) as update:
-            for _ in range(3):
-                fixture.round(algorithm, loaders)
-            self.assertEqual(update.call_count, 0)
-            fixture.round(algorithm, loaders)
-            self.assertEqual(update.call_count, len(algorithm.visible))
 
     def test_each_fold_reseeds_all_rngs_independently(self):
         args = self.make_args()
@@ -498,11 +486,14 @@ class CLIPMetricTests(unittest.TestCase):
 
 
     def test_covid_text_features_are_cached_and_returned_as_copies(self):
+        texts_seen = []
+
         class FakeTextModel:
             def eval(self):
                 return self
 
             def encode_text(self, texts):
+                texts_seen.extend(texts)
                 return torch.tensor([[3.0, 4.0] for _ in texts])
 
         calls = []
@@ -517,6 +508,7 @@ class CLIPMetricTests(unittest.TestCase):
             first.zero_()
             second = modelsel_module._build_text_features(['normal'], 'cpu')
         self.assertEqual(calls, ['load'])
+        self.assertEqual(texts_seen, ['This is a dermoscopic image of normal.'])
         torch.testing.assert_close(second, torch.tensor([[0.6, 0.8]]))
         self.assertIsNot(first, second)
 
@@ -529,7 +521,7 @@ class CLIPMetricTests(unittest.TestCase):
             raise RuntimeError('evaluation failed')
 
         algorithm.server_eval = fail
-        with patch('util.modelsel._build_text_features',
+        with patch('util.clip.model_selection._build_text_features',
                    return_value=torch.tensor([[1.0]])):
             with self.assertRaisesRegex(RuntimeError, 'evaluation failed'):
                 _server_eval_for_client(args, algorithm, 'v0', 0)
@@ -553,7 +545,7 @@ class CLIPMetricTests(unittest.TestCase):
             raise RuntimeError('evaluation failed')
 
         algorithm.server_eval = fail
-        with patch('util.modelsel._build_class_tokens',
+        with patch('util.clip.model_selection._build_class_tokens',
                    return_value=torch.tensor([[1, 2], [3, 4]])):
             with self.assertRaisesRegex(RuntimeError, 'evaluation failed'):
                 _server_eval_for_client(args, algorithm, 'v0', 0)
@@ -712,14 +704,44 @@ class CLIPMetricTests(unittest.TestCase):
         self.assertEqual(algorithm.server_model.weight.item(), 17.0)
         self.assertEqual(algorithm.optimizers[0].param_groups[0]['lr'], 0.75)
 
+    def test_resume_rejects_missing_or_different_text_template_before_mutation(self):
+        args = self.make_args(dataset='fed_isic2019')
+        algorithm = FakeAlgorithm(args)
+        with tempfile.TemporaryDirectory() as tmp:
+            save_path = str(Path(tmp) / 'text_template.pth')
+            save_last_checkpoint(
+                algorithm, save_path, 1, [0.0] * 3, [0.0] * 3, 0, 0.2)
+            last_path = _last_ckpt_path(save_path)
+            original = torch.load(last_path, weights_only=False)
+            for template in (None, 'a photo of a {name}.'):
+                with self.subTest(template=template):
+                    state = copy.deepcopy(original)
+                    identity = state['experiment_metadata']['identity']
+                    if template is None:
+                        del identity['fixed_class_text_template']
+                    else:
+                        identity['fixed_class_text_template'] = template
+                    state['experiment_fingerprint'] = eval_module._metadata_fingerprint(
+                        state['experiment_metadata'])
+                    torch.save(state, last_path)
+                    algorithm.server_model.weight.data.fill_(17.)
+                    algorithm.optimizers[0].param_groups[0]['lr'] = .75
+                    self.assertIsNone(load_resume(algorithm, save_path))
+                    self.assertEqual(algorithm.server_model.weight.item(), 17.)
+                    self.assertEqual(algorithm.optimizers[0].param_groups[0]['lr'], .75)
+            torch.save(original, last_path)
+            self.assertIsNotNone(load_resume(algorithm, save_path))
+
     def test_resume_rejects_old_isic_split_and_accepts_matching_split(self):
         args = self.make_args(dataset='fed_isic2019')
+        args.dataset_split_protocol = 'isic2019_lesion_content_70_10_20_v1'
         algorithm = FakeAlgorithm(args)
         with tempfile.TemporaryDirectory() as tmp:
             save_path = str(Path(tmp) / 'isic_split.pth')
             save_last_checkpoint(
                 algorithm, save_path, 1, [0.0] * 3, [0.0] * 3, 0, 0.2)
-            args.dataset_split_protocol = 'isic2019_train80_test_halves_v1'
+            args.dataset_split_protocol = 'isic2019_lesion_content_70_10_20_v2'
+            args.dataset_split_fingerprint = 'fixed-audited-membership'
             algorithm.server_model.weight.data.fill_(17.0)
             self.assertIsNone(load_resume(algorithm, save_path))
             self.assertEqual(algorithm.server_model.weight.item(), 17.0)
@@ -794,7 +816,7 @@ class CLIPMetricTests(unittest.TestCase):
                     raise RuntimeError('injected restore failure')
                 return original_restore_rng(algclass, state)
 
-            with patch('util.evalandprint._restore_rng_state', side_effect=fail_once):
+            with patch('util.clip.evaluation._restore_rng_state', side_effect=fail_once):
                 self.assertIsNone(load_resume(algorithm, save_path, tracker))
 
         self.assertEqual(algorithm.server_model.weight.item(), -3.0)

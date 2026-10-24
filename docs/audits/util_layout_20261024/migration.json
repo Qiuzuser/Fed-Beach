@@ -1,0 +1,237 @@
+{
+  "modules": [
+    {
+      "old": "util/benchmark_protocol.py",
+      "new": "util/common/benchmark_protocol.py",
+      "before_sha256": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb",
+      "after_sha256": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb"
+    },
+    {
+      "old": "util/generalization_adjustment.py",
+      "new": "util/common/generalization_adjustment.py",
+      "before_sha256": "de3b6ed72751d07df432a9d4b4dba0739ff43abbc3261926fa4deaf413b285ca",
+      "after_sha256": "de3b6ed72751d07df432a9d4b4dba0739ff43abbc3261926fa4deaf413b285ca"
+    },
+    {
+      "old": "util/layer_selection.py",
+      "new": "util/common/layer_selection.py",
+      "before_sha256": "629af67b985821296c743ed0d1b43e16d23150dc16bfb3b864b06f5bf7a93790",
+      "after_sha256": "629af67b985821296c743ed0d1b43e16d23150dc16bfb3b864b06f5bf7a93790"
+    },
+    {
+      "old": "util/prompt_schedule.py",
+      "new": "util/common/prompt_schedule.py",
+      "before_sha256": "ebcb8024fcd4a57c3d518d4233d59272e84cb9b348e8995db5572b91f3fdb7ce",
+      "after_sha256": "ebcb8024fcd4a57c3d518d4233d59272e84cb9b348e8995db5572b91f3fdb7ce"
+    },
+    {
+      "old": "util/clip_efficiency.py",
+      "new": "util/clip/efficiency.py",
+      "before_sha256": "c8dae5d083c8c84c995868bb89e3a51a2aa0ff3dc7d7f6930cba3629ed832e17",
+      "after_sha256": "c8dae5d083c8c84c995868bb89e3a51a2aa0ff3dc7d7f6930cba3629ed832e17"
+    },
+    {
+      "old": "util/clip_methods.py",
+      "new": "util/clip/methods.py",
+      "before_sha256": "f952420ce8ae4e5d4e04463ab3b861e27527e7ba6333e8783a04dce9c4f1cc2f",
+      "after_sha256": "f952420ce8ae4e5d4e04463ab3b861e27527e7ba6333e8783a04dce9c4f1cc2f"
+    },
+    {
+      "old": "util/clip_recording.py",
+      "new": "util/clip/recording.py",
+      "before_sha256": "7a384ed67f71c05e6d679c9debd17c92f3bca2e1e9445c4468cd22a0e112d6a6",
+      "after_sha256": "0772e77958edb0cc889ef5f93e23224b3ec91b6a8536fd05b265c95323d02e64"
+    },
+    {
+      "old": "util/clip_unified_metrics.py",
+      "new": "util/clip/metrics.py",
+      "before_sha256": "e4e6dd7421db5a44effaf1679063d8c2fe4b18f343a46d5821f0046f61fa7d24",
+      "after_sha256": "e4e6dd7421db5a44effaf1679063d8c2fe4b18f343a46d5821f0046f61fa7d24"
+    },
+    {
+      "old": "util/clip_unified_protocol.py",
+      "new": "util/clip/protocol.py",
+      "before_sha256": "c8c3018802611c4fa285220fb94adde58b54c7646c07dbfbd78c416454ad7578",
+      "after_sha256": "b399bc2eb904db4eb2dfa84cf000c40a39f0a346d13c5db5c5cd245cb77a2551"
+    },
+    {
+      "old": "util/config.py",
+      "new": "util/clip/legacy_config.py",
+      "before_sha256": "276147600e3450eb10c7f2f63da063de8bfe645ba40c815ebc2cc96559c10910",
+      "after_sha256": "276147600e3450eb10c7f2f63da063de8bfe645ba40c815ebc2cc96559c10910"
+    },
+    {
+      "old": "util/evalandprint.py",
+      "new": "util/clip/evaluation.py",
+      "before_sha256": "b72186c448609c72a9d0ae826d47a915c6991b9d8d780bbba94d0c1d5ca6d7af",
+      "after_sha256": "c997d0f02b0f7ce0d29bfbe8c5bda8b9a448c1ec03746358b9d3aafbf6d2d490"
+    },
+    {
+      "old": "util/federated_efficiency.py",
+      "new": "util/clip/federated_efficiency.py",
+      "before_sha256": "ae56e263f74a1442bace74abecb07f60b9c23fba7e38c06b83e0347b5fecb2de",
+      "after_sha256": "ae56e263f74a1442bace74abecb07f60b9c23fba7e38c06b83e0347b5fecb2de"
+    },
+    {
+      "old": "util/fedmedclip_codec.py",
+      "new": "util/clip/fedmedclip_codec.py",
+      "before_sha256": "082d0f872f6098103f7a1b99e4f08e32f13529c087f0f5a1d3486e770e4cab72",
+      "after_sha256": "082d0f872f6098103f7a1b99e4f08e32f13529c087f0f5a1d3486e770e4cab72"
+    },
+    {
+      "old": "util/fedspu.py",
+      "new": "util/clip/fedspu.py",
+      "before_sha256": "a8b3f3f52c6c8759793b12dce4bec7ed7674438a1770c6fb3432ec7cf06c5c3c",
+      "after_sha256": "f7583fcbc6f4f555a8ada0d974835ea3ff7608c452df6764325c9537fffb1ece"
+    },
+    {
+      "old": "util/image_transforms.py",
+      "new": "util/clip/image_transforms.py",
+      "before_sha256": "f24a79fd687d5bcf25f3a789d1391929817230f71d14bf4d45e520d7ea737a6a",
+      "after_sha256": "f24a79fd687d5bcf25f3a789d1391929817230f71d14bf4d45e520d7ea737a6a"
+    },
+    {
+      "old": "util/modelsel.py",
+      "new": "util/clip/model_selection.py",
+      "before_sha256": "ec44555bf5ef7e813fa87ada956ad26b3298118dbe8d57e624b8304095fc4325",
+      "after_sha256": "ec44555bf5ef7e813fa87ada956ad26b3298118dbe8d57e624b8304095fc4325"
+    },
+    {
+      "old": "util/traineval.py",
+      "new": "util/clip/training.py",
+      "before_sha256": "82cefb3332f84dfaefc6c2ef8a8ad50b7b1097b8d95c9d977d9190b5884272ea",
+      "after_sha256": "82cefb3332f84dfaefc6c2ef8a8ad50b7b1097b8d95c9d977d9190b5884272ea"
+    },
+    {
+      "old": "util/sam_efficiency.py",
+      "new": "util/sam/efficiency.py",
+      "before_sha256": "5d9a7dc5ce34e1111164424284cf8fa5c8fadb33f0bd8f24120d2820bb8c8e20",
+      "after_sha256": "5d9a7dc5ce34e1111164424284cf8fa5c8fadb33f0bd8f24120d2820bb8c8e20"
+    },
+    {
+      "old": "util/sam_metrics.py",
+      "new": "util/sam/metrics.py",
+      "before_sha256": "ec19905a776ee1c79737f38496a57a08e04d6461449010f45aaf7aded2319432",
+      "after_sha256": "ec19905a776ee1c79737f38496a57a08e04d6461449010f45aaf7aded2319432"
+    },
+    {
+      "old": "util/sam_training_protocol.py",
+      "new": "util/sam/protocol.py",
+      "before_sha256": "39150917663a4e5f777dc77caf7a5a89340be0c71c7affa04f9ac82f3e1d38a3",
+      "after_sha256": "39150917663a4e5f777dc77caf7a5a89340be0c71c7affa04f9ac82f3e1d38a3"
+    },
+    {
+      "old": "util/masked_adam.py",
+      "new": "util/sam/masked_adam.py",
+      "before_sha256": "efce274e4f694c6c84117d38b55183ee421c7661ebe3d1f523e798b099e833a1",
+      "after_sha256": "efce274e4f694c6c84117d38b55183ee421c7661ebe3d1f523e798b099e833a1"
+    },
+    {
+      "old": "util/fixed_mask_adam.py",
+      "new": "util/sam/fixed_mask_adam.py",
+      "before_sha256": "1d2f8c696e10fb4ee02af363c8ad0c0fa592a1c5dae582a308baf59fc2baea23",
+      "after_sha256": "1d2f8c696e10fb4ee02af363c8ad0c0fa592a1c5dae582a308baf59fc2baea23"
+    },
+    {
+      "old": "util/evalandprint_vlm.py",
+      "new": "util/vlm/evaluation.py",
+      "before_sha256": "38b1ee8c775d7e2e5b88729eeb41fc6703f9148ef21055de5d852a620508ea8c",
+      "after_sha256": "8e8002c3a5d09f4a42cdb0de675f6d8bd7256555aa36e2240dbf27f415abd37b"
+    },
+    {
+      "old": "util/train_vlm.py",
+      "new": "util/vlm/training.py",
+      "before_sha256": "66c9b75d79f1381aa2e29f622570cc2c15d206192cd4356434231849604fa640",
+      "after_sha256": "66c9b75d79f1381aa2e29f622570cc2c15d206192cd4356434231849604fa640"
+    },
+    {
+      "old": "util/fp32_sgd.py",
+      "new": "util/vlm/fp32_sgd.py",
+      "before_sha256": "c9e9d7a6877a22d8e5c67625afb231b61316724de20d364ff09218039fffbdc1",
+      "after_sha256": "c9e9d7a6877a22d8e5c67625afb231b61316724de20d364ff09218039fffbdc1"
+    },
+    {
+      "old": "util/vlm_adapter_protocol.py",
+      "new": "util/vlm/adapter_protocol.py",
+      "before_sha256": "1ebb4965522386c2d96fa2480ae5f97d90562054a0d7ff7d947b2e93911244ea",
+      "after_sha256": "342c069edb397dfd5e057334031c7a42f9f28791e35963f9a0e1247d3381a8c0"
+    },
+    {
+      "old": "util/vlm_fedspu.py",
+      "new": "util/vlm/fedspu.py",
+      "before_sha256": "a134e3e2f0b229d60dddcd825b6daf0962df3fdfafa2f762cae728e36053ec8f",
+      "after_sha256": "a134e3e2f0b229d60dddcd825b6daf0962df3fdfafa2f762cae728e36053ec8f"
+    },
+    {
+      "old": "util/vlm_legacy.py",
+      "new": "util/vlm/legacy.py",
+      "before_sha256": "511a07fe9a69ed98d0b3f65092149f78a17a3502d43095258c9e60cf56e3b21c",
+      "after_sha256": "e90f2f6817db7cb1041254805fb7d75ca9ae2e3999d848eefe63a911b6997831"
+    },
+    {
+      "old": "util/vlm_legacy_reporting.py",
+      "new": "util/vlm/legacy_reporting.py",
+      "before_sha256": "40ee0e4ae6b7822b78f26a17b9ab4250704a88b9528017fa5af716aab02aae5d",
+      "after_sha256": "40ee0e4ae6b7822b78f26a17b9ab4250704a88b9528017fa5af716aab02aae5d"
+    },
+    {
+      "old": "util/vlm_prompt_protocol.py",
+      "new": "util/vlm/prompt_protocol.py",
+      "before_sha256": "70ac9a6bdaf9674d6fabb8ed4e24e9deb356c68b291546381e7271e6a999af70",
+      "after_sha256": "03d146e2afcb7e3e16db7fccdd3453fd5131b6c45ccf91b7d9c429f70175fab8"
+    },
+    {
+      "old": "util/vlm_queue.py",
+      "new": "util/vlm/queue.py",
+      "before_sha256": "c94b4a02163e7de0273b225f1c158694db909996f05996959477987189e4188d",
+      "after_sha256": "d53a12bae87d7bbbbcb75fc7e27de8b75a56df67dd9472415c69e9206b029b79"
+    },
+    {
+      "old": "util/vlm_registry.py",
+      "new": "util/vlm/registry.py",
+      "before_sha256": "03898c663cb745fecdb8e522d743009cf1d233ce01186542e7657ad54136269f",
+      "after_sha256": "25a5098abbf975a4654857f22270ba145e21d0c346efe5be00e1ee8ee8077163"
+    },
+    {
+      "old": "util/vlm_selective_optimization.py",
+      "new": "util/vlm/selective_optimization.py",
+      "before_sha256": "bfeb163672f7d2a1caa62eced4c69c0f9de8e34546b15b7dbfb73019859aec88",
+      "after_sha256": "035cabca3dbb36a990adf0aea2ad637b07f52e31675a919802c9ad5e77d7ef5f"
+    },
+    {
+      "old": "util/vlm_selective_protocol.py",
+      "new": "util/vlm/selective_protocol.py",
+      "before_sha256": "ec39faa026e6d9c5fe1398c76498451b4c48ec2578327fecabce5fa4165de0a9",
+      "after_sha256": "e1e8e6d87728a5fe34e1fc2e31ae3f74bb36f5a6a2b0dd4f4b851302f1abe9a3"
+    },
+    {
+      "old": "util/vlm_unified_metrics.py",
+      "new": "util/vlm/metrics.py",
+      "before_sha256": "db14378d6ba7ed629bbde9b38bd1a77ae164d48db059345cbb117eabb96b2755",
+      "after_sha256": "9c8eee76680dd915b41e66d010ba4c30bdd17420c1158a14c20b562a9e6b386c"
+    },
+    {
+      "old": "util/vlm_unified_protocol.py",
+      "new": "util/vlm/protocol.py",
+      "before_sha256": "c348399b0dc648a974a48656042a64314b64898ebd0dbe203fce26d33eb5d673",
+      "after_sha256": "2ee88be53051f217dcff24d9c80835bb43e03778163c91429049b8f39740ea8c"
+    }
+  ],
+  "original_module_counts": {
+    "common": 4,
+    "clip": 13,
+    "sam": 5,
+    "vlm": 14
+  },
+  "new_shared_helpers": [
+    "util/common/randomness.py"
+  ],
+  "package_initializers": [
+    "util/__init__.py",
+    "util/clip/__init__.py",
+    "util/sam/__init__.py",
+    "util/vlm/__init__.py",
+    "util/common/__init__.py"
+  ],
+  "seed_outputs_preserved": true
+}

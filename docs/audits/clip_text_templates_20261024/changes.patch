@@ -1,0 +1,699 @@
+--- before/network/CLIP/models.py
++++ after/network/CLIP/models.py
+@@ -5,6 +5,7 @@
+ import open_clip
+ from network.common.lora import inject_lora
+ from network.common.pego import inject_pego
++from util.clip.protocol import TEMPLATE
+ 
+ BIOMEDCLIP_FEAT_DIM = 512
+ 
+@@ -91,7 +92,7 @@
+         self.full_biomedclip_params = sum(p.numel() for p in model.parameters())
+         tokenizer = open_clip.get_tokenizer(BIOMEDCLIP_MODEL)
+         class_tokens = tokenizer(
+-            [f'a photo of a {name}.' for name in label_names])
++            [TEMPLATE.format(class_name=name) for name in label_names])
+         self._init_clip(
+             model, class_tokens, train_backbone=True, train_logit_scale=True)
+ 
+@@ -110,7 +111,7 @@
+         self.full_biomedclip_params = sum(p.numel() for p in model.parameters())
+         tokenizer = open_clip.get_tokenizer(BIOMEDCLIP_MODEL)
+         class_tokens = tokenizer(
+-            [f'a photo of a {name}.' for name in label_names])
++            [TEMPLATE.format(class_name=name) for name in label_names])
+         self._init_clip(
+             model, class_tokens, train_backbone=False,
+             train_logit_scale=False)
+@@ -136,7 +137,7 @@
+         model, _, _ = open_clip.create_model_and_transforms(BIOMEDCLIP_MODEL)
+         self.full_biomedclip_params = sum(p.numel() for p in model.parameters())
+         tokenizer = open_clip.get_tokenizer(BIOMEDCLIP_MODEL)
+-        tokens = tokenizer([f'a photo of a {name}.' for name in label_names])
++        tokens = tokenizer([TEMPLATE.format(class_name=name) for name in label_names])
+         self._init_clip(model, tokens, train_backbone=False, train_logit_scale=False)
+         self.visual, self.text_transformer = inject_pego(
+             self.visual, self.text_transformer, r=r, groups=groups)
+@@ -286,7 +287,7 @@
+             p.requires_grad = False
+ 
+         with torch.no_grad():
+-            texts = tokenizer([f'a photo of a {name}.' for name in label_names])
++            texts = tokenizer([TEMPLATE.format(class_name=name) for name in label_names])
+             text_features = model.encode_text(texts)
+             text_features = F.normalize(text_features, dim=-1)
+         self.register_buffer('text_features', text_features.float())
+@@ -331,8 +332,6 @@
+     The private masked classifier and joint training objective live in the
+     algorithm. Only FAM, including its learnable thresholds, is communicated.
+     """
+-    text_template = 'a picture of a {name}'
+-
+     def __init__(self, num_classes=8, label_names=None):
+         super(BiomedCLIPFedMedCLIPClassifier, self).__init__()
+         if label_names is None:
+@@ -355,7 +354,7 @@
+ 
+         # Pre-compute and freeze class-name text features
+         with torch.no_grad():
+-            texts = tokenizer([self.text_template.format(name=name) for name in label_names])
++            texts = tokenizer([TEMPLATE.format(class_name=name) for name in label_names])
+             text_features = model.encode_text(texts)
+             text_features = F.normalize(text_features, dim=-1)
+         self.register_buffer('text_features', text_features.float())
+@@ -385,8 +384,7 @@
+         if not labels:
+             raise ValueError('FedMedCLIP requires a non-empty class list')
+         from util.clip.model_selection import _build_text_features
+-        self.text_features = _build_text_features(
+-            labels, self.text_features.device, template=self.text_template)
++        self.text_features = _build_text_features(labels, self.text_features.device)
+         self.label_names, self.num_classes = labels, len(labels)
+ 
+     def encode_image(self, x):
+@@ -420,8 +418,6 @@
+     Block identities are selected by the federated algorithm, not their depth.
+     All parameters outside visual.trunk.blocks remain frozen.
+     """
+-    text_template = 'a photo of a {name}.'
+-
+     def __init__(self, num_classes=8, k=1, label_names=None):
+         super(BiomedCLIPLastKBlocksClassifier, self).__init__()
+         if label_names is None:
+@@ -446,7 +442,7 @@
+         self.select_blocks(range(k))
+ 
+         with torch.no_grad():
+-            texts = tokenizer([self.text_template.format(name=name) for name in label_names])
++            texts = tokenizer([TEMPLATE.format(class_name=name) for name in label_names])
+             text_features = model.encode_text(texts)
+             text_features = F.normalize(text_features, dim=-1)
+         self.register_buffer('text_features', text_features.float())
+@@ -479,7 +475,7 @@
+         if not labels:
+             raise ValueError('class list must be non-empty')
+         from util.clip.model_selection import _build_text_features
+-        self.text_features = _build_text_features(labels, self.text_features.device, template=self.text_template)
++        self.text_features = _build_text_features(labels, self.text_features.device)
+         self.label_names, self.num_classes = labels, len(labels)
+ 
+     def forward(self, x):
+@@ -508,6 +504,7 @@
+     Image encoder: frozen BiomedCLIP ViT-B/16.
+     Text encoder : frozen bidirectional PubMedBERT + pooler + linear projection.
+       Prompt template: [CLS] ctx[0..n_ctx-1] class_name [SEP] [PAD]...
++      Frozen anchor: the shared dermoscopy text, with its own attention mask.
+ 
+     Training forward returns 4 outputs for combined loss:
+         L_cls   = CE(logit_scale * img @ text_full.T, y)
+@@ -583,7 +580,8 @@
+         self.n_ctx = n_ctx
+         self.register_buffer('token_prefix', torch.empty(0, 1, ctx_dim))
+         self.register_buffer('token_suffix', torch.empty(0, 0, ctx_dim))
+-        self.register_buffer('embedding', torch.empty(0, 0, ctx_dim))
++        self.register_buffer('reference_embedding', torch.empty(0, 0, ctx_dim))
++        self.register_buffer('reference_tokens', torch.empty(0, 0, dtype=torch.long))
+         self.register_buffer('tokenized_prompts', torch.empty(0, 0, dtype=torch.long))
+         self.set_class_labels(label_names)
+         self.train(self.training)
+@@ -604,9 +602,13 @@
+             raise ValueError('prompt must include context, class tokens and special tokens')
+         with torch.no_grad():
+             embedding = self.text_transformer.embeddings.word_embeddings(tokenized)
++            reference_tokens = self._prompt_tokenizer(
++                [TEMPLATE.format(class_name=name) for name in labels]).to(self.sigma.device)
++            reference_embedding = self.text_transformer.embeddings.word_embeddings(reference_tokens)
+         self.token_prefix = embedding[:, :1, :].detach()
+         self.token_suffix = embedding[:, 1 + self.n_ctx:, :].detach()
+-        self.embedding = embedding.detach()
++        self.reference_embedding = reference_embedding.detach()
++        self.reference_tokens = reference_tokens.detach()
+         self.tokenized_prompts = tokenized.detach()
+         self.label_names = labels
+         self.num_classes = len(labels)
+@@ -635,15 +637,17 @@
+         ctx_exp = ctx.unsqueeze(0).expand(self.num_classes, -1, -1)
+         return torch.cat([self.token_prefix, ctx_exp, self.token_suffix], dim=1)
+ 
+-    def _encode_text(self, prompts):
++    def _encode_text(self, prompts, token_ids=None):
+         """Pass prompt embeddings through frozen BERT -> pooler -> proj.
+ 
+         Args:
+             prompts: (n_cls, seq_len, ctx_dim)
++            token_ids: reference IDs, or learned-prompt IDs when omitted.
+         Returns:
+             (n_cls, 512)  -- raw (un-normalised) projected text features
+         """
+-        attn_mask = (self.tokenized_prompts != self.text_pad_id).long()
++        token_ids = self.tokenized_prompts if token_ids is None else token_ids
++        attn_mask = (token_ids != self.text_pad_id).long()
+         out = self.text_transformer(inputs_embeds=prompts, attention_mask=attn_mask)
+         pooled = self.text_pooler(out, attn_mask)
+         return self.text_proj(pooled)
+@@ -674,7 +678,8 @@
+             text_sigma = F.normalize(
+                 self._encode_text(self._build_prompts(self.sigma)), dim=-1)
+             with torch.no_grad():
+-                text_0 = F.normalize(self._encode_text(self.embedding), dim=-1)
++                text_0 = F.normalize(
++                    self._encode_text(self.reference_embedding, self.reference_tokens), dim=-1)
+             return text_0, text_sigma, text_full, logits
+ 
+         return logits
+--- before/network/CLIP/clip_ast.py
++++ after/network/CLIP/clip_ast.py
+@@ -12,6 +12,7 @@
+ import torch.nn.functional as F
+ 
+ from network.CLIP.models import BIOMEDCLIP_MODEL, _BiomedCLIPDynamicTextClassifier
++from util.clip.protocol import TEMPLATE
+ 
+ 
+ class SeparateQKV(nn.Module):
+@@ -43,7 +44,7 @@
+         for block in backbone.visual.trunk.blocks:
+             block.attn.qkv = SeparateQKV(block.attn.qkv)
+         tokenizer = open_clip.get_tokenizer(BIOMEDCLIP_MODEL)
+-        tokens = tokenizer([f'a photo of a {name}.' for name in label_names])
++        tokens = tokenizer([TEMPLATE.format(class_name=name) for name in label_names])
+         self._init_clip(backbone, tokens, train_backbone=False, train_logit_scale=False)
+         self.ast_blocks = self._candidate_blocks()
+         self.select_parameters([])
+--- before/network/CLIP/trip.py
++++ after/network/CLIP/trip.py
+@@ -14,31 +14,7 @@
+ 
+ from network.CLIP.models import BiomedCLIPPromptClassifier
+ from network.common.trip_routing import capacity_assignment, cluster_tokens, match_experts
+-
+-# Official nets/imagenet_templates.py: average RAW features, then normalize.
+-TEACHER_TEMPLATES = (
+-    'a photo of a {}.', 'a bad photo of a {}.', 'a photo of many {}.',
+-    'a sculpture of a {}.', 'a photo of the hard to see {}.',
+-    'a low resolution photo of the {}.', 'a rendering of a {}.', 'graffiti of a {}.',
+-    'a bad photo of the {}.', 'a cropped photo of the {}.', 'a tattoo of a {}.',
+-    'the embroidered {}.', 'a photo of a hard to see {}.', 'a bright photo of a {}.',
+-    'a photo of a clean {}.', 'a photo of a dirty {}.', 'a dark photo of the {}.',
+-    'a drawing of a {}.', 'a photo of my {}.', 'the plastic {}.',
+-    'a photo of the cool {}.', 'a close-up photo of a {}.',
+-    'a black and white photo of the {}.', 'a painting of the {}.', 'a painting of a {}.',
+-    'a pixelated photo of the {}.', 'a sculpture of the {}.', 'a bright photo of the {}.',
+-    'a cropped photo of a {}.', 'a plastic {}.', 'a photo of the dirty {}.',
+-    'a jpeg corrupted photo of a {}.', 'a blurry photo of the {}.', 'a photo of the {}.',
+-    'a good photo of the {}.', 'a rendering of the {}.', 'a {} in a video game.',
+-    'a photo of one {}.', 'a doodle of a {}.', 'a close-up photo of the {}.',
+-    'the origami {}.', 'the {} in a video game.', 'a sketch of a {}.',
+-    'a doodle of the {}.', 'a origami {}.', 'a low resolution photo of a {}.',
+-    'the toy {}.', 'a rendition of the {}.', 'a photo of the clean {}.',
+-    'a photo of a large {}.', 'a rendition of a {}.', 'a photo of a nice {}.',
+-    'a photo of a weird {}.', 'a blurry photo of a {}.', 'a cartoon {}.', 'art of a {}.',
+-    'a sketch of the {}.', 'a embroidered {}.', 'a pixelated photo of a {}.',
+-    'itap of the {}.',
+-)
++from util.clip.protocol import TEMPLATE
+ 
+ 
+ class BiomedCLIPTRIPClassifier(BiomedCLIPPromptClassifier):
+@@ -86,20 +62,21 @@
+ 
+     @torch.no_grad()
+     def _refresh_teacher(self):
+-        cached = self._teacher_cache.get(self.label_names)
++        cache_key = (TEMPLATE, self.label_names)
++        cached = self._teacher_cache.get(cache_key)
+         if cached is None:
+-            texts = [template.format(label) for template in TEACHER_TEMPLATES for label in self.label_names]
++            texts = [TEMPLATE.format(class_name=label) for label in self.label_names]
+             outputs = []
+-            # Keep the frozen template ensemble in FP32 independently of a
+-            # caller's autocast context. It is recomputed only for new labels.
++            # The frozen reference uses the shared dermoscopy template in FP32.
++            # Learned experts retain their own context construction and routing.
+             with torch.autocast(device_type=self.ctx.device.type, enabled=False):
+                 for start in range(0, len(texts), 16):
+                     ids = self._prompt_tokenizer(texts[start:start + 16]).to(self.ctx.device)
+                     embeddings = self.text_transformer.embeddings.word_embeddings(ids)
+                     outputs.append(self._encode_embeddings(embeddings, ids).float())
+-            raw = torch.cat(outputs).reshape(len(TEACHER_TEMPLATES), self.num_classes, -1).mean(0)
++            raw = torch.cat(outputs)
+             cached = F.normalize(raw, dim=-1).cpu()
+-            self._teacher_cache[self.label_names] = cached
++            self._teacher_cache[cache_key] = cached
+         self.teacher_features = cached.to(self.ctx.device)
+ 
+     @torch.no_grad()
+--- before/util/clip/model_selection.py
++++ after/util/clip/model_selection.py
+@@ -9,6 +9,7 @@
+ from network.CLIP.models import BiomedCLIPPEGOClassifier
+ from network.CLIP.trip import BiomedCLIPTRIPClassifier
+ from network.CLIP.clip_ast import BiomedCLIPASTClassifier
++from util.clip.protocol import TEMPLATE
+ 
+ 
+ _TEXT_FEATURE_CACHE = {}
+@@ -110,26 +111,26 @@
+ 
+     labels = tuple(str(name) for name in label_names)
+     device = torch.device(device)
+-    cache_key = (labels, str(device))
++    cache_key = (labels, str(device), TEMPLATE)
+     cached = _CLASS_TOKEN_CACHE.get(cache_key)
+     if cached is not None:
+         return cached.clone()
+ 
+     tokenizer = open_clip.get_tokenizer(
+         'hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224')
+-    tokens = tokenizer([f'a photo of a {name}.' for name in labels]).to(device)
++    tokens = tokenizer([TEMPLATE.format(class_name=name) for name in labels]).to(device)
+     _CLASS_TOKEN_CACHE[cache_key] = tokens.clone()
+     return tokens.clone()
+ 
+ 
+-def _build_text_features(label_names, device, template='a photo of a {name}.'):
++def _build_text_features(label_names, device):
+     """Return isolated cached CLIP text features for labels on ``device``."""
+     import open_clip
+     import torch.nn.functional as F
+ 
+     labels = tuple(str(name) for name in label_names)
+     device = torch.device(device)
+-    cache_key = (labels, str(device), template)
++    cache_key = (labels, str(device), TEMPLATE)
+     cached = _TEXT_FEATURE_CACHE.get(cache_key)
+     if cached is not None:
+         return cached.clone()
+@@ -140,7 +141,7 @@
+     model.eval()
+     tokenizer = open_clip.get_tokenizer(biomedclip_model)
+     with torch.no_grad():
+-        texts = tokenizer([template.format(name=name) for name in labels])
++        texts = tokenizer([TEMPLATE.format(class_name=name) for name in labels])
+         text_features = F.normalize(model.encode_text(texts), dim=-1)
+         text_features = text_features.float().to(device).detach()
+     _TEXT_FEATURE_CACHE[cache_key] = text_features.clone()
+--- before/util/clip/evaluation.py
++++ after/util/clip/evaluation.py
+@@ -11,6 +11,7 @@
+ 
+ 
+ from util.common.benchmark_protocol import PROTOCOL_VERSION, update_selection
++from util.clip.protocol import TEMPLATE
+ _DUAL_TOWER_STRUCTURE_VERSION = 2
+ _DUAL_TOWER_MODELS = {
+     'biomedclip', 'biomedclip_lora', 'biomedclip_pego',
+@@ -56,6 +57,10 @@
+         'seed': getattr(args, 'seed', None),
+         'n_clients': getattr(args, 'n_clients', None),
+         'num_classes': getattr(args, 'num_classes', None),
++        # Class tokens and frozen reference features are checkpoint buffers.
++        # Bind their text identity so an older template cannot silently return
++        # when loading an otherwise shape-compatible checkpoint.
++        'fixed_class_text_template': TEMPLATE,
+     }
+     if model_name in _DUAL_TOWER_MODELS:
+         identity['model_structure_version'] = _DUAL_TOWER_STRUCTURE_VERSION
+@@ -112,7 +117,7 @@
+         }
+     if getattr(args, 'alg', None) == 'tripclip':
+         identity['clip_trip_recipe'] = {
+-            'version': 1, 'optimizer': 'AdamW_reset_each_round', 'betas': [.9, .98], 'eps': 1e-7,
++            'version': 2, 'optimizer': 'AdamW_reset_each_round', 'betas': [.9, .98], 'eps': 1e-7,
+             'lr_gamma': args.trip_gamma, 'warmup': None,
+             'experts': args.trip_experts, 'n_ctx_per_expert': args.n_ctx,
+             'capacity_train': args.trip_capacity_train, 'capacity_infer': args.trip_capacity_infer,
+@@ -121,7 +126,8 @@
+             'cpu_thread_limit': args.trip_cpu_threads,
+             'routing': 'deterministic_per_image_cls_and_patch_pre_norm_tokens_fp32_v1',
+             'keys': 'fixed_orthogonal_seeded', 'backbone_mode': 'eval',
+-            'teacher': 'official_60_raw_template_features_mean_then_normalize',
++            'teacher': 'single_frozen_class_text_normalized',
++            'frozen_reference_template': TEMPLATE,
+             'anchor': args.trip_anchor, 'temperature': 1.,
+             'loss': 'classification_CE_plus_teacher_to_student_soft_CE',
+             'aggregation': 'visible_train_sample_weighted_each_expert', 'evaluation_model': 'raw_broadcast',
+@@ -155,7 +161,7 @@
+         identity['clip_selective_layer_recipe'] = {
+             'version': 1, 'source': 'hiyuchang/fed_sel_tune@66f07d3',
+             'trainable': 'original_visual_transformer_blocks_only_including_block_norms',
+-            'classifier': 'frozen_class_text_a_photo_of_a_name',
++            'classifier': 'frozen_class_text',
+             'optimizer': 'SGD', 'momentum': 0., 'weight_decay': 0.,
+             'lr_decay': getattr(args, 'sel_lr_decay', 1.),
+             'lr_decay_step': getattr(args, 'sel_lr_decay_step', 1),
+@@ -186,7 +192,7 @@
+             'kl_temperature': 2., 'kl_direction_weights': [.5, .5],
+             'fusion': 'inverse_Shannon_entropy',
+             'singleton_batches': 'skip',
+-            'backbone_mode': 'eval', 'text_template': 'a picture of a {name}',
++            'backbone_mode': 'eval', 'text_template': TEMPLATE,
+             'all_split_transform': 'official_resize_224_imagenet_normalization',
+             'aggregation': 'uniform_visible_FAM_including_thresholds',
+             'communication': 'FP16_zlib_upload_FP32_average_FP16_zlib_broadcast',
+@@ -197,8 +203,9 @@
+         # Old equal-weight / global-label / stochastic frozen-encoder runs
+         # cannot resume as the corrected method even if tensor shapes match.
+         identity['clip_fedpgp_recipe'] = {
+-            'version': 1, 'aggregation': 'visible_train_sample_weighted_sigma',
++            'version': 2, 'aggregation': 'visible_train_sample_weighted_sigma',
+             'private_parameters': ['U', 'V'], 'frozen_backbone_mode': 'eval',
++            'frozen_reference_template': TEMPLATE,
+             'class_prompt_buffers': 'per_client_labels_v1',
+             'label_names': list(getattr(args, 'label_names', None) or []),
+             'client_label_names': getattr(args, 'client_label_names', None),
+--- before/util/clip/recording.py
++++ after/util/clip/recording.py
+@@ -15,6 +15,7 @@
+ import torch
+ 
+ from util.clip.evaluation import _experiment_metadata, _experiment_fingerprint
++from util.clip.protocol import TEMPLATE
+ 
+ 
+ def _path(checkpoint, suffix):
+@@ -189,10 +190,10 @@
+         'dataset_counts': dataset_counts,
+         'dataset_files': dataset_files,
+         'transforms': transforms,
+-        'class_prompt_template': ('a picture of a {name}' if args.alg == 'fedmedclip' else
+-                                  '[image-routed prompt mixture] {name}.' if args.alg == 'tripclip' else
+-                                  '[learned context] {name}.' if args.alg == 'promptfl'
+-                                  else 'a photo of a {name}.'),
++        'class_prompt_template': ('[image-routed prompt mixture] {class_name}.' if args.alg == 'tripclip' else
++                                  '[learned context] {class_name}.' if args.alg in ('promptfl', 'fedpgp')
++                                  else TEMPLATE),
++        'frozen_reference_template': (TEMPLATE if args.alg in ('fedpgp', 'tripclip') else None),
+         'parameters': {name: {'shape': list(p.shape), 'numel': p.numel(),
+                                'requires_grad': p.requires_grad, 'dtype': str(p.dtype)}
+                        for name, p in algorithm.server_model.named_parameters()},
+--- before/network/README.md
++++ after/network/README.md
+@@ -26,6 +26,17 @@
+ 本次保留共享文件已有的注入辅助函数，以保持实现迁移范围清晰。
+ 包的 `__init__.py` 不主动加载模型，因此导入SAM不会要求安装CLIP或LLaVA的可选依赖。
+ 
++CLIP固定分类文本和冻结参考文本统一读取 `util/clip/protocol.py::TEMPLATE`：
++`This is a dermoscopic image of {class_name}.`。
++统一入口及仍有调用的历史CLIP模型都使用这个定义；Prompt方法的可学习context、专家及路由保持各自规则。
++旧通用照片模板、方法专属固定文本覆盖项和TRIP的旧教师模板集成已清理。
++模板身份写入历史入口的续训指纹，旧文本实验不能自动续训为新文本实验。
++详见[模板清理记录](../docs/audits/clip_text_templates_20261024/README.md)。
++
++当前VLM实验使用 `network/VLM/unified.py` 和 `util/vlm/protocol.py` 的官方对话模板与短答指令。
++`network/VLM/llava_med.py` 仍被历史精度对照工具调用，作为旧配方兼容模块保留。
++SAM的点、框和视觉提示属于分割方法组件。
++
+ 新代码使用以下导入方式，测试mock和动态加载路径也使用相同包名：
+ 
+ ```python
+--- before/util/README.md
++++ after/util/README.md
+@@ -54,6 +54,12 @@
+ 两种结果保持原值，避免目录整理改变初始化、采样或训练顺序。
+ 无运行代码或测试调用的旧图像分类配置已清理；当前实验配方使用各模型的`protocol.py`。
+ 
++CLIP固定文本只有 `clip/protocol.py::TEMPLATE` 一处定义，值为
++`This is a dermoscopic image of {class_name}.`。
++历史模型选择、特征缓存与配置记录也读取此定义；Prompt学习分支和冻结参考分支分别记录实际模板。
++缓存键和续训指纹均包含固定模板身份，防止混入旧模板的类别token或教师特征。
++旧照片模板及TRIP教师模板集成清单已移除，详见[清理与验证记录](../docs/audits/clip_text_templates_20261024/README.md)。
++
+ 历史辅助模块按调用关系保留：CLIP旧训练/记录工具仍由历史ISIC入口和结果复核使用；
+ VLM的`legacy.py`、`evaluation.py`、`legacy_reporting.py`、`fp32_sgd.py`仍支持历史精度对照工具。
+ `vlm/training.py`还提供当前EM评价使用的答案规范化和匹配函数。
+--- before/tests/test_clip_trip.py
++++ after/tests/test_clip_trip.py
+@@ -13,7 +13,7 @@
+ 
+ from alg.CLIP.tripclip import tripclip, trip_communication, trip_objective
+ from main_leave_one_out import parse_args
+-from network.CLIP.trip import BiomedCLIPTRIPClassifier, capacity_assignment, cluster_tokens, match_experts, TEACHER_TEMPLATES
++from network.CLIP.trip import BiomedCLIPTRIPClassifier, capacity_assignment, cluster_tokens, match_experts
+ from tests.test_clip_efficiency import _FakePooler
+ from tests.test_clip_promptfl import TinyText, TinyTokenizer
+ from util.clip.efficiency import CLIPEfficiencyTracker
+@@ -135,6 +135,25 @@
+         loss.backward()
+         self.assertIsNone(teacher.grad)
+         self.assertGreater(logits.grad.count_nonzero().item(), 0)
++
++    def test_teacher_uses_single_dermoscopy_text_and_native_encoder(self):
++        model = make_model()
++        texts = ['This is a dermoscopic image of alpha.',
++                 'This is a dermoscopic image of beta.',
++                 'This is a dermoscopic image of gamma.']
++        model._teacher_cache.clear()
++        with patch.object(model, '_prompt_tokenizer', wraps=TinyTokenizer()) as tokenizer:
++            model._refresh_teacher()
++            model._refresh_teacher()
++        tokenizer.assert_called_once_with(texts)
++        ids = TinyTokenizer()(texts)
++        mask = (ids != model.text_pad_id).long()
++        with torch.no_grad():
++            embeds = model.text_transformer.embeddings.word_embeddings(ids)
++            encoded = model.text_transformer(inputs_embeds=embeds, attention_mask=mask)
++            expected = F.normalize(model.text_proj(model.text_pooler(encoded, mask)), dim=-1)
++        torch.testing.assert_close(model.teacher_features, expected)
++        self.assertFalse(model.teacher_features.requires_grad)
+ 
+     def test_only_independent_input_experts_receive_gradients(self):
+         model = make_model()
+@@ -258,7 +277,6 @@
+         fingerprint = _experiment_fingerprint(args)
+         args.trip_gamma = .9
+         self.assertNotEqual(_experiment_fingerprint(args), fingerprint)
+-        self.assertEqual(len(TEACHER_TEMPLATES), 60)
+ 
+     def test_preprocessing_and_incomplete_round_guards(self):
+         from PIL import Image
+--- before/tests/test_clip_fedpgp.py
++++ after/tests/test_clip_fedpgp.py
+@@ -99,12 +99,34 @@
+             model.eval()
+             self.assertEqual(model.label_names, tuple(labels))
+             self.assertEqual(model(torch.randn(1, 4)).shape, (1, len(labels)))
+-            for name in ('token_prefix', 'token_suffix', 'embedding', 'tokenized_prompts'):
++            for name in ('token_prefix', 'token_suffix', 'reference_embedding',
++                         'reference_tokens', 'tokenized_prompts'):
+                 self.assertEqual(getattr(model, name).shape[0], len(labels))
+         self.assertEqual(clients[1].num_classes, 2)
+         old_logits = clients[1](torch.ones(1, 4))
+         clients[1].set_class_labels(list(reversed(COVIDXR_CLIENT_LABELS[1])))
+         torch.testing.assert_close(clients[1](torch.ones(1, 4)), old_logits.flip(1))
++
++    def test_frozen_reference_has_its_own_text_and_attention_mask(self):
++        model = make_model()
++        texts = ['This is a dermoscopic image of alpha.',
++                 'This is a dermoscopic image of beta.',
++                 'This is a dermoscopic image of gamma.']
++        ids = TinyTokenizer()(texts)
++        mask = (ids != 0).long()
++        torch.testing.assert_close(model.reference_tokens, ids)
++        self.assertFalse(torch.equal(mask, (model.tokenized_prompts != 0).long()))
++        with torch.no_grad():
++            embeds = model.text_transformer.embeddings.word_embeddings(ids)
++            encoded = model.text_transformer(inputs_embeds=embeds, attention_mask=mask)
++            expected = nn.functional.normalize(model.text_proj(model.text_pooler(encoded, mask)), dim=-1)
++        reference = model(torch.ones(1, 4))[0]
++        torch.testing.assert_close(reference, expected)
++        self.assertFalse(reference.requires_grad)
++        with torch.no_grad():
++            model.sigma.add_(1.)
++            model.U.add_(1.)
++        torch.testing.assert_close(model(torch.ones(1, 4))[0], reference, rtol=0, atol=0)
+ 
+     def test_server_label_swap_restores_buffers_and_preserves_prompt_parameters(self):
+         model = make_model()
+--- before/tests/test_clip_fedmedclip.py
++++ after/tests/test_clip_fedmedclip.py
+@@ -267,7 +267,7 @@
+             self.assertTrue((Path(tmp) / 'run_training_loss.png').is_file())
+             self.assertTrue((Path(tmp) / 'run_training_components.png').is_file())
+         self.assertIn('0.04', data['objective'])
+-        self.assertEqual(data['class_prompt_template'], 'a picture of a {name}')
++        self.assertEqual(data['class_prompt_template'], 'This is a dermoscopic image of {class_name}.')
+         self.assertIn('fc1.threshold', data['private_classifier_parameters'][0])
+ 
+ 
+--- before/tests/test_clip_fedclip.py
++++ after/tests/test_clip_fedclip.py
+@@ -120,7 +120,9 @@
+         self.assertTrue(all(not p.requires_grad for p in backbone.parameters()))
+         with torch.no_grad():
+             expected = F.normalize(backbone.encode_text(tokenize(
+-                ['a photo of a alpha.', 'a photo of a beta.', 'a photo of a gamma.'])), dim=-1)
++                ['This is a dermoscopic image of alpha.',
++                 'This is a dermoscopic image of beta.',
++                 'This is a dermoscopic image of gamma.'])), dim=-1)
+         torch.testing.assert_close(model.text_features, expected, rtol=0, atol=0)
+         for mode in (True, False, True):
+             self.assertIs(model.train(mode), model)
+--- before/tests/test_clip_ast.py
++++ after/tests/test_clip_ast.py
+@@ -201,7 +201,8 @@
+             next(model.visual.trunk.blocks.parameters()).add_(.05)
+             next(reference.visual.trunk.blocks.parameters()).add_(.05)
+         cfg = dict(lr=2e-5, train_epoch=1, kd_img_loss=1., kd_txt_loss=1., kd_logit_loss=1.)
+-        dataset = SimpleNamespace(classnames=['alpha', 'beta', 'gamma'], template=['a photo of a {}.'])
++        dataset = SimpleNamespace(classnames=['alpha', 'beta', 'gamma'],
++                                  template=['This is a dermoscopic image of {}.'])
+         with patch.object(torch.Tensor, 'cuda', lambda tensor, *a, **k: tensor), contextlib.redirect_stdout(io.StringIO()):
+             official_functions('train')['train'](cfg, None, dataset, reference, teacher, loaders[1], None)
+         algorithm._train_epoch(1, loaders[1], algorithm.optimizers[1], algorithm.schedulers[1])
+@@ -284,7 +285,8 @@
+ 
+     def test_heterogeneous_classes_and_bacc(self):
+         algorithm, loaders = self.algorithm()
+-        algorithm.client_model[1].set_class_tokens(tokenize(['a photo of a red.', 'a photo of a blue.']))
++        algorithm.client_model[1].set_class_tokens(tokenize(
++            ['This is a dermoscopic image of red.', 'This is a dermoscopic image of blue.']))
+         x = torch.randn(4, 3, 4)
+         loaders[1] = DataLoader(TensorDataset(x, torch.tensor([0, 1, 0, 1])), batch_size=2)
+         # Use one epoch directly to isolate label-space correctness.
+@@ -293,7 +295,8 @@
+         self.assertEqual(algorithm.client_model[1](x).shape, (4, 2))
+         tokens = algorithm.server_model.class_tokens.clone()
+         algorithm.args.client_label_names = [['alpha', 'beta', 'gamma'], ['red', 'blue'], ['unknown']]
+-        with patch('util.clip.model_selection._build_class_tokens', side_effect=lambda labels, device: tokenize([f'a photo of a {x}.' for x in labels])):
++        with patch('util.clip.model_selection._build_class_tokens', side_effect=lambda labels, device: tokenize(
++                [f'This is a dermoscopic image of {x}.' for x in labels])):
+             _server_eval_for_client(algorithm.args, algorithm, loaders[1], 1)
+         torch.testing.assert_close(algorithm.server_model.class_tokens, tokens)
+         labels = torch.tensor([0] * 9 + [1])
+--- before/tests/test_clip_metrics.py
++++ after/tests/test_clip_metrics.py
+@@ -486,11 +486,14 @@
+ 
+ 
+     def test_covid_text_features_are_cached_and_returned_as_copies(self):
++        texts_seen = []
++
+         class FakeTextModel:
+             def eval(self):
+                 return self
+ 
+             def encode_text(self, texts):
++                texts_seen.extend(texts)
+                 return torch.tensor([[3.0, 4.0] for _ in texts])
+ 
+         calls = []
+@@ -505,6 +508,7 @@
+             first.zero_()
+             second = modelsel_module._build_text_features(['normal'], 'cpu')
+         self.assertEqual(calls, ['load'])
++        self.assertEqual(texts_seen, ['This is a dermoscopic image of normal.'])
+         torch.testing.assert_close(second, torch.tensor([[0.6, 0.8]]))
+         self.assertIsNot(first, second)
+ 
+@@ -700,6 +704,34 @@
+         self.assertEqual(algorithm.server_model.weight.item(), 17.0)
+         self.assertEqual(algorithm.optimizers[0].param_groups[0]['lr'], 0.75)
+ 
++    def test_resume_rejects_missing_or_different_text_template_before_mutation(self):
++        args = self.make_args(dataset='fed_isic2019')
++        algorithm = FakeAlgorithm(args)
++        with tempfile.TemporaryDirectory() as tmp:
++            save_path = str(Path(tmp) / 'text_template.pth')
++            save_last_checkpoint(
++                algorithm, save_path, 1, [0.0] * 3, [0.0] * 3, 0, 0.2)
++            last_path = _last_ckpt_path(save_path)
++            original = torch.load(last_path, weights_only=False)
++            for template in (None, 'a photo of a {name}.'):
++                with self.subTest(template=template):
++                    state = copy.deepcopy(original)
++                    identity = state['experiment_metadata']['identity']
++                    if template is None:
++                        del identity['fixed_class_text_template']
++                    else:
++                        identity['fixed_class_text_template'] = template
++                    state['experiment_fingerprint'] = eval_module._metadata_fingerprint(
++                        state['experiment_metadata'])
++                    torch.save(state, last_path)
++                    algorithm.server_model.weight.data.fill_(17.)
++                    algorithm.optimizers[0].param_groups[0]['lr'] = .75
++                    self.assertIsNone(load_resume(algorithm, save_path))
++                    self.assertEqual(algorithm.server_model.weight.item(), 17.)
++                    self.assertEqual(algorithm.optimizers[0].param_groups[0]['lr'], .75)
++            torch.save(original, last_path)
++            self.assertIsNotNone(load_resume(algorithm, save_path))
++
+     def test_resume_rejects_old_isic_split_and_accepts_matching_split(self):
+         args = self.make_args(dataset='fed_isic2019')
+         args.dataset_split_protocol = 'isic2019_lesion_content_70_10_20_v1'
+--- before/docs/CLIP_FedMedCLIP.md
++++ after/docs/CLIP_FedMedCLIP.md
+@@ -17,7 +17,7 @@
+ 
+ ## 模型与训练目标
+ 
+-完整 BiomedCLIP 双塔、投影和 logit scale 均冻结，骨干始终保持 eval。固定类别文本在 eval + no_grad 下计算，缓存后不保留文本塔的训练图。模板沿用官方 `a picture of a {name}`。可训练模块为：
++完整 BiomedCLIP 双塔、投影和 logit scale 均冻结，骨干始终保持 eval。固定类别文本在 eval + no_grad 下计算，缓存后不保留文本塔的训练图。固定模板统一为 `This is a dermoscopic image of {class_name}.`。可训练模块为：
+ 
+ 1. 共享 FAM：`MaskedLinear(D,D) → InstanceNorm → ReLU → MaskedLinear(D,D) → Softmax`；门控权重逐元素乘到视觉输出上，再 L2 归一化。InstanceNorm 显式使用 `(B,1,D)`，与官方逐图特征归一化等价。
+ 2. 私有 MLP：三层 `MaskedLinear(D,D) → BatchNorm → ReLU`，接 `MaskedLinear(D,C_i)`。输出依客户端类别数及顺序确定；全部权重、偏置、阈值和 BN 状态保留在客户端。
+--- before/docs/CLIP_Selective_Layer_FT.md
++++ after/docs/CLIP_Selective_Layer_FT.md
+@@ -29,7 +29,7 @@
+ | Patch Embedding、位置/类别嵌入、块外归一化 | 冻结 |
+ | 最终视觉投影 | 冻结 |
+ | 文本编码器、文本投影、logit scale | 冻结；文本塔在 eval + no_grad 下生成固定特征，之后不常驻客户端 |
+-| 类别提示词 | 固定 `a photo of a {name}.`；无新增可训练分类头 |
++| 类别提示词 | 固定 `This is a dermoscopic image of {class_name}.`；无新增可训练分类头 |
+ 
+ 冻结模块保持 eval；选中 block 在本地训练时为 train。COVIDXR 按客户端类别及顺序
+ 生成固定文本特征；服务器评估不同客户端时临时切换类别，结束后恢复。
+--- before/docs/CLIP_FedSA_LoRA.md
++++ after/docs/CLIP_FedSA_LoRA.md
+@@ -27,7 +27,7 @@
+ | 优化器 | SGD，lr=0.02，momentum=0，weight_decay=0，nesterov=False |
+ | 学习率调度 / 梯度裁剪 | 无 / 无 |
+ | 分类目标 | 分类交叉熵；两侧特征L2归一化，保留预训练BiomedCLIP的固定logit scale |
+-| 图像预处理、文本模板 | 沿用各数据集现有CLIP预处理；`a photo of a {name}.`，文本特征动态计算 |
++| 图像预处理、文本模板 | 沿用各数据集现有CLIP预处理；`This is a dermoscopic image of {class_name}.`，文本特征动态计算 |
+ | 精度 | 非量化，CUDA BF16 autocast，模型和LoRA参数保持FP32 |
+ | 统一训练预算 | batch=32，每轮本地1 epoch，最多200轮，seed默认0 |
+ | 评估选模 | BACC；每5轮验证，X=(G_val+P_val)/2严格最大保存最佳权重；早停独立min_delta=0.001、patience=8、最低50轮 |
+--- before/docs/CLIP_FedAvg_AST.md
++++ after/docs/CLIP_FedAvg_AST.md
+@@ -21,7 +21,7 @@
+ 
+ 视觉侧 packed QKV 拆成六个独立原参数张量，数值初始化来自原权重切片，参数总数和初始化函数不变；不引入 LoRA、Prompt 或 Adapter。文本侧按相应的 BERT 子层映射。分数相同采用官方 OpenAI CLIP 块参数顺序稳定排序。
+ 
+-Patch/词嵌入、位置嵌入、块外归一化、最终视觉/文本投影和 logit_scale 保持冻结。分类始终使用固定模板 `a photo of a {name}.`，但文本特征每个训练 batch 重新编码并保留梯度。输出 logits 固定乘100，和官方代码一致。COVIDXR 各客户端使用自己的类别词表；更换全局评估词表不修改模型参数。
++Patch/词嵌入、位置嵌入、块外归一化、最终视觉/文本投影和 logit_scale 保持冻结。分类始终使用固定模板 `This is a dermoscopic image of {class_name}.`，但文本特征每个训练 batch 重新编码并保留梯度。输出 logits 固定乘100，和官方代码一致。COVIDXR 各客户端使用自己的类别词表；更换全局评估词表不修改模型参数。
+ 
+ 这明确是此前“Selective 仅视觉 Blocks”约束的双塔例外，按本次用户要求保留原算法。不能再将这组比较写成所有 Selective 方法训练位置完全相同。
+ 
+--- before/docs/CLIP_FedAvg_LoRA.md
++++ after/docs/CLIP_FedAvg_LoRA.md
+@@ -25,7 +25,7 @@
+ | 优化器 | AdamW，lr=2e-4，weight_decay=0.01，betas=(0.9,0.999)，eps=1e-8 |
+ | 调度器 | CosineAnnealingLR，eta_min=1e-6，每次本地optimizer.step后更新，无warmup |
+ | 训练图像增强 | 官方RandomResizedCrop(224, scale=(0.08,1), BICUBIC)、随机水平翻转0.5、CLIP均值方差归一化 |
+-| 文本模板 | `a photo of a {name}.`，沿用benchmark类别标签 |
++| 文本模板 | `This is a dermoscopic image of {class_name}.`，沿用benchmark类别标签 |
+ | 参数量 | 221,184，图像塔110,592、文本塔110,592；`0.221M (0.113%)`，分母为完整BiomedCLIP的195,902,721个参数 |
+ 
+ 图像ViT原生将Q/K/V存为一个fused linear；实现为三个独立低秩分支。文本BERT原生具有query/key/value三个linear，分别包装。两种存储方式覆盖相同的三个Attention投影。
+--- before/docs/CLIP_TRIP.md
++++ after/docs/CLIP_TRIP.md
+@@ -1,4 +1,6 @@
+ # TRIP-CLIP：实现、官方依据与 benchmark 适配
++
++> 2026-10-24：保留的历史入口也已采用公共皮肤镜教师文本，删除了旧模板集成。下文官方60模板及其验证描述仅记录原发布代码与此前实现；现有代码与验证见[模板清理记录](audits/clip_text_templates_20261024/README.md)。
+ 
+ > 当前ISIC双骨干FP32版本见[统一Prompt框架](CLIP_UNIFIED_PROMPT.md)：4个专家×16token、统一持久AdamW和公共固定教师文本。本文件保留旧4×4预算及原发布代码的配方依据。
+ 
+--- before/BENCHMARK_PROTOCOL.md
++++ after/BENCHMARK_PROTOCOL.md
+@@ -77,7 +77,7 @@
+ 
+ CLIP TRIP（`tripclip`）：默认4个文本Prompt专家、每个4个Context token，与当前PromptFL的16个token保持相同可训练参数量；可通过`TRIP_EXPERTS=8 TRIP_N_CTX=32`选择官方脚本预算。冻结完整CLIP，只训练专家；读取冻结视觉Transformer的CLS及patch token，以容量约束聚类、固定正交键和Hungarian匹配得到逐图Prompt权重。训练/推理容量系数1/2，60模板零样本教师软交叉熵系数1；官方AdamW lr=5e-4、betas=(0.9,0.98)、eps=1e-7、wd=0.01，每轮重建优化器，lr乘0.8，无实际warmup。按可见训练样本数逐专家聚合，只传专家参数。G/P/U采用实际广播的全局专家，使用BACC；官方脚本附加的历史平均模型不替代本协议全局模型。所有划分采用固定CLIP预处理，留出图像独立路由，不做跨图/跨域拟合。完整来源、记录与适配见[TRIP说明](docs/CLIP_TRIP.md)。
+ 
+-CLIP FedCLIP按PersonalizedFL官方`fedclip/methods/fed_at_clip.py`（commit `441670edb574`）校正训练目标与Adam生命周期：每张图像取其类别文本，保留重复类别，构成B×B图文相似度矩阵，训练loss为图到文/文到图两方向对角交叉熵的平均；跳过B=1的batch。训练loss按实际参与更新的batch平均，全部跳过时记0且不更新；验证/测试仍用类别交叉熵和BACC，因此训练loss与评估loss并非同一目标。Adam默认lr=5e-5、betas=(0.9,0.98)、eps=1e-6、wd=0.2，无调度，每通信轮重置，轮内本地epoch共用状态。直接指定`--alg fedclip`默认使用`biomedclip_fedclip`，显式超参数覆盖会记录在配置中。冻结文本特征在eval+no_grad下缓存，视觉骨干保持eval，仅训练输出特征的Linear→Tanh→Linear→Softmax门控Adapter。继续保留当前`a photo of a {name}.`模板、医学图像增强及可见客户端等权聚合；后者匹配官方发布代码，但与论文公式9的样本加权不同。保存每个客户端的优化器所属轮次；新增训练配置指纹，旧分类loss/随机文本缓存checkpoint不能自动续训为新版。上述设置不代表在医学数据集上已调参至最优。
++CLIP FedCLIP按PersonalizedFL官方`fedclip/methods/fed_at_clip.py`（commit `441670edb574`）校正训练目标与Adam生命周期：每张图像取其类别文本，保留重复类别，构成B×B图文相似度矩阵，训练loss为图到文/文到图两方向对角交叉熵的平均；跳过B=1的batch。训练loss按实际参与更新的batch平均，全部跳过时记0且不更新；验证/测试仍用类别交叉熵和BACC，因此训练loss与评估loss并非同一目标。Adam默认lr=5e-5、betas=(0.9,0.98)、eps=1e-6、wd=0.2，无调度，每通信轮重置，轮内本地epoch共用状态。直接指定`--alg fedclip`默认使用`biomedclip_fedclip`，显式超参数覆盖会记录在配置中。冻结文本特征在eval+no_grad下缓存，视觉骨干保持eval，仅训练输出特征的Linear→Tanh→Linear→Softmax门控Adapter。固定文本统一采用`This is a dermoscopic image of {class_name}.`模板、医学图像增强及可见客户端等权聚合；后者匹配官方发布代码，但与论文公式9的样本加权不同。保存每个客户端的优化器所属轮次；新增训练配置指纹，旧分类loss/随机文本缓存checkpoint不能自动续训为新版。上述设置不代表在医学数据集上已调参至最优。
+ 
+ CLIP FedMedCLIP主入口`fedmedclip`采用完整masked FAM、私有masked MLP与三项联合目标：B×B双向图文对比CE + 私有分类CE + 0.04×双向类别KL（T=2，双向等权）。AdamW采用官方代码默认FAM lr=5e-4、MLP lr=1e-4、betas=(0.9,0.98)、eps=1e-6、wd=0.02，每轮重建且两组lr逐轮乘0.97。仅可见客户端FAM等权聚合，以FP16+zlib编码上下行；阈值完整参与训练、聚合和传输。G/U用服务器FAM，P用广播后FAM与私有MLP的标准熵融合。旧兼容别名和FAM-only消融入口已归档；旧checkpoint不兼容。可学习掩码梯度、标准熵及通信解码模板包含明确修正，论文与代码差异、预处理和复现依据见[FedMedCLIP说明](docs/CLIP_FedMedCLIP.md)。四个入口开启详细记录、每10轮保存最新checkpoint。
+ 

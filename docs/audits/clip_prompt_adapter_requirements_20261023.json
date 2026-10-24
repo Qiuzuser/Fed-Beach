@@ -1,0 +1,1968 @@
+{
+  "recorded_at": "2026-10-23T07:39:28.076338+00:00",
+  "formal_training_launched": false,
+  "runtime_source": {
+    "files_sha256": {
+      "main_clip.py": "2b2144ecfa13f6d36919e4e3db1412b257676e79cf5bc2994eee0245b0884896",
+      "alg/CLIP/unified.py": "d025b58c5dde07d1bc7d08218aefde9b9e0379127c79c3165cc6593eda003c59",
+      "network/CLIP/unified.py": "2e37e38076a953dc6baf5c597f135713742f91098556ac0c9d7ef7ccaea0211a",
+      "network/CLIP/unified_lora.py": "dd23a59ed4422bc73b3f75f9e795ce6ee444e5f58ac38a90c07bb226af10671c",
+      "network/common/pego.py": "0c77d499bff70fa9e7e50771af9846d2513afbd7e52596bcee840e34e231cf9a",
+      "datautil/clip_unified.py": "41329041ccbecd8bfd06c3abdc962f774b88d8c2ac8f027fe2c46b15bd495f8d",
+      "datautil/isic_split.py": "bd3c942bdddc750a9d4676f7940b338a063c9a8f61cc022557e3afdebc98767c",
+      "util/clip_unified_protocol.py": "47885edf3b3c09f824f61a0596d54e195c38b1d9a203dd1a9db88e5da315bd96",
+      "util/clip_unified_metrics.py": "e4e6dd7421db5a44effaf1679063d8c2fe4b18f343a46d5821f0046f61fa7d24",
+      "util/federated_efficiency.py": "597a11f3c726fa729994d0fcd67f58de8a3e14576f3af472d38ac1c69fa3e97e",
+      "util/benchmark_protocol.py": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb",
+      "network/CLIP/unified_prompt.py": "9dbfaef68150773919842c232a7e13af0141af558bb0ee80aa14671802722cd3",
+      "network/common/trip_routing.py": "daf65d8e13373c5fcd3040058dde7df2f2bfaf45f8d7e7191e750bca06047263",
+      "network/CLIP/unified_adapter.py": "2647acfa897ba22a57b14de8d194ba6e4a0895187c524912025e323a53e095ca",
+      "network/CLIP/fedmedclip_mlp.py": "77a8dab3c83b72fa896ba0020a0bc8b4991b6c674403fa3f03c0fef21143ceec",
+      "util/fedmedclip_codec.py": "082d0f872f6098103f7a1b99e4f08e32f13529c087f0f5a1d3486e770e4cab72",
+      "util/generalization_adjustment.py": "de3b6ed72751d07df432a9d4b4dba0739ff43abbc3261926fa4deaf413b285ca"
+    },
+    "sha256": "93000cf2390f2ea0aa1da12f0dd9e9babf303b4a4b5cb8ce44f63a2a9cf6271a"
+  },
+  "configuration_checks": [
+    {
+      "backbone": "biomedclip",
+      "method": "promptfl",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "promptfl",
+        "objective": "G",
+        "selection_metric": "G_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": "CrossEntropyLoss",
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "pgp_mu": 0.0,
+          "trip_alpha": 0.0
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * ceil(client_train_images/batch)",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_steps": "ceil(client_train_images/batch); first_local_epoch_only",
+          "warmup_lr": 1e-05,
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "shallow_text_context_only; original_dual_tower_and_logit_scale_frozen",
+        "lora": null,
+        "text": {
+          "template": "[START] [learned_context] {class_name}. [END] [PAD]",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 256,
+          "cache": "only_frozen_reference; learned_text_reencoded_each_forward",
+          "native_pooling_mask_positions_projection": true,
+          "frozen_reference_template": "This is a dermoscopic image of {class_name}."
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "equal_visible_clients_ctx",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "prompt": {
+          "tokens": 16,
+          "width": 768,
+          "position": "shallow_after_start_before_class",
+          "class_specific": false,
+          "dropout": 0.0,
+          "init": "Normal(0,0.02); paired_direct_context_and_sigma; independent_experts",
+          "original_dropout": false,
+          "native_positions_mask_pooling_projection": true,
+          "pgp": null,
+          "trip": null
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/biomedclip/promptfl/unseen0_seed0"
+    },
+    {
+      "backbone": "biomedclip",
+      "method": "fedpgp",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "fedpgp",
+        "objective": "P",
+        "selection_metric": "P_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": "CrossEntropyLoss",
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "pgp_mu": 1.0,
+          "trip_alpha": 0.0
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * ceil(client_train_images/batch)",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_steps": "ceil(client_train_images/batch); first_local_epoch_only",
+          "warmup_lr": 1e-05,
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "shallow_text_context_only; original_dual_tower_and_logit_scale_frozen",
+        "lora": null,
+        "text": {
+          "template": "[START] [learned_context] {class_name}. [END] [PAD]",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 256,
+          "cache": "only_frozen_reference; learned_text_reencoded_each_forward",
+          "native_pooling_mask_positions_projection": true,
+          "frozen_reference_template": "This is a dermoscopic image of {class_name}."
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "sample_weighted_sigma_only_private_U_V",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "prompt": {
+          "tokens": 16,
+          "width": 768,
+          "position": "shallow_after_start_before_class",
+          "class_specific": false,
+          "dropout": 0.0,
+          "init": "Normal(0,0.02); paired_direct_context_and_sigma; independent_experts",
+          "original_dropout": false,
+          "native_positions_mask_pooling_projection": true,
+          "pgp": {
+            "rank": 4,
+            "mu": 1.0,
+            "temperature": 0.5,
+            "private": [
+              "U",
+              "V"
+            ],
+            "global": "sigma_only",
+            "contrast": "CE([cos(reference,shared),cos(shared,personal)]/temperature,0)",
+            "reference": "frozen_common_class_template",
+            "classification_supervision": "personal_only"
+          },
+          "trip": null
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/biomedclip/fedpgp/unseen0_seed0"
+    },
+    {
+      "backbone": "biomedclip",
+      "method": "tripclip",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "tripclip",
+        "objective": "U",
+        "selection_metric": "G_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": "CrossEntropyLoss",
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "pgp_mu": 0.0,
+          "trip_alpha": 1.0
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * ceil(client_train_images/batch)",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_steps": "ceil(client_train_images/batch); first_local_epoch_only",
+          "warmup_lr": 1e-05,
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "shallow_text_context_only; original_dual_tower_and_logit_scale_frozen",
+        "lora": null,
+        "text": {
+          "template": "[START] [learned_context] {class_name}. [END] [PAD]",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 256,
+          "cache": "only_frozen_reference; learned_text_reencoded_each_forward",
+          "native_pooling_mask_positions_projection": true,
+          "frozen_reference_template": "This is a dermoscopic image of {class_name}."
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "sample_weighted_matching_prompt_experts",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "prompt": {
+          "tokens": 16,
+          "width": 768,
+          "position": "shallow_after_start_before_class",
+          "class_specific": false,
+          "dropout": 0.0,
+          "init": "Normal(0,0.02); paired_direct_context_and_sigma; independent_experts",
+          "original_dropout": false,
+          "native_positions_mask_pooling_projection": true,
+          "pgp": null,
+          "trip": {
+            "experts": 4,
+            "effective_tokens": 16,
+            "stored_vectors": 64,
+            "alpha": 1.0,
+            "temperature": 1.0,
+            "route_tokens": "last_vision_block_before_final_norm_and_projection; CLS_and_patches",
+            "routing": "per_image_capacity_clustering_Hungarian_fixed_orthogonal_keys",
+            "capacity_train": 1.0,
+            "capacity_infer": 2.0,
+            "iterations": 100,
+            "eta": 0.0001,
+            "tol": 0.0001,
+            "teacher": "frozen_same_backbone_common_class_template",
+            "loss": "soft_target_CE; log_KL(teacher||student)_separately",
+            "historical_model_average": false,
+            "text_chunk": 8,
+            "text_activation_checkpointing": true
+          }
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/biomedclip/tripclip/unseen0_seed0"
+    },
+    {
+      "backbone": "biomedclip",
+      "method": "fedclip",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "fedclip",
+        "objective": "G",
+        "selection_metric": "G_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": null,
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "native_contrastive": "symmetric_BxB_pair_CE; repeated_class_texts_retained; no_cross_client_negatives",
+          "fedmedclip_mutual_kl": 0.0
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * eligible_batches_per_epoch",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_lr": 1e-05,
+          "warmup_steps": "first_local_epoch_eligible_batches",
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "visual_output_FAM_and_method_private_classifier; all_original_dual_tower_parameters_frozen",
+        "lora": null,
+        "text": {
+          "template": "This is a dermoscopic image of {class_name}.",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 256,
+          "cache": "frozen_common_template_features",
+          "native_pooling_mask_positions_projection": true
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "sample_weighted_shared_FAM",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true,
+          "singleton_training_batch": "skip_and_report; no_optimizer_or_scheduler_update"
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "adapter": {
+          "width": 512,
+          "dropout": 0.0,
+          "normalization": "native_feature_gating_then_L2",
+          "initialization": "Linear_defaults; paired_FedCLIP_and_GA; same_initial_state_per_client",
+          "fedmedclip": null,
+          "ga": null
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/biomedclip/fedclip/unseen0_seed0"
+    },
+    {
+      "backbone": "biomedclip",
+      "method": "fedmedclip",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "fedmedclip",
+        "objective": "P",
+        "selection_metric": "P_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": "private_CrossEntropyLoss",
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "native_contrastive": "symmetric_BxB_pair_CE; repeated_class_texts_retained; no_cross_client_negatives",
+          "fedmedclip_mutual_kl": 0.04
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * eligible_batches_per_epoch",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_lr": 1e-05,
+          "warmup_steps": "first_local_epoch_eligible_batches",
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "visual_output_FAM_and_method_private_classifier; all_original_dual_tower_parameters_frozen",
+        "lora": null,
+        "text": {
+          "template": "This is a dermoscopic image of {class_name}.",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 256,
+          "cache": "frozen_common_template_features",
+          "native_pooling_mask_positions_projection": true
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "equal_visible_clients_FP16_zlib_shared_FAM",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true,
+          "singleton_training_batch": "skip_and_report; no_optimizer_or_scheduler_update"
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "adapter": {
+          "width": 512,
+          "dropout": 0.0,
+          "normalization": "native_feature_gating_then_L2",
+          "initialization": "Linear_defaults; paired_FedCLIP_and_GA; same_initial_state_per_client",
+          "fedmedclip": {
+            "shared": "masked_FAM",
+            "private": "masked_MLP_and_BN_state",
+            "gradient_estimator": "bounded_STE_abs_score_le_1; forward_threshold_0.01",
+            "mutual_kl": "bidirectional_mean; batch_axis_softmax; T=2; coefficient=.04; no_detach",
+            "P": "entropy_fusion_FAM_scale100_and_private_MLP",
+            "G_U": "shared_FAM_only",
+            "wire_format": "published_FP16_plus_zlib; decoded_parameters_and_compute_FP32"
+          },
+          "ga": null
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/biomedclip/fedmedclip/unseen0_seed0"
+    },
+    {
+      "backbone": "biomedclip",
+      "method": "fedclipga",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "fedclipga",
+        "objective": "U",
+        "selection_metric": "G_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": null,
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "native_contrastive": "symmetric_BxB_pair_CE; repeated_class_texts_retained; no_cross_client_negatives",
+          "fedmedclip_mutual_kl": 0.0
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * eligible_batches_per_epoch",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_lr": 1e-05,
+          "warmup_steps": "first_local_epoch_eligible_batches",
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "visual_output_FAM_and_method_private_classifier; all_original_dual_tower_parameters_frozen",
+        "lora": null,
+        "text": {
+          "template": "This is a dermoscopic image of {class_name}.",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 256,
+          "cache": "frozen_common_template_features",
+          "native_pooling_mask_positions_projection": true
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "GA_dynamic_weights_equal_initialization",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true,
+          "singleton_training_batch": "skip_and_report; no_optimizer_or_scheduler_update"
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "adapter": {
+          "width": 512,
+          "dropout": 0.0,
+          "normalization": "native_feature_gating_then_L2",
+          "initialization": "Linear_defaults; paired_FedCLIP_and_GA; same_initial_state_per_client",
+          "fedmedclip": null,
+          "ga": {
+            "source": "MediaBrain-SJTU/FedDG-GA@8d03a24",
+            "feedback": "visible_validation_BACC_after_minus_before",
+            "centering": false,
+            "initial_weights": "equal_visible_clients",
+            "step_size": 0.2,
+            "step_schedule": "base-(zero_based_round-1)*base/max_rounds",
+            "update": "clip(w-gap/max_abs_gap*step/M,0,1); renormalize; applies_next_round",
+            "guards": "zero_gap_or_zero_mass_keep_previous_weights",
+            "source_adaptation": "accuracy_to_BACC; hardcoded_3_to_visible_client_count; no_extra_round",
+            "feedback_wire_format": "two_little_endian_float64_scores_per_source; 16_bytes_per_round",
+            "validation_role": "algorithm_feedback_and_selection; test_U_excluded"
+          }
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/biomedclip/fedclipga/unseen0_seed0"
+    },
+    {
+      "backbone": "openai_clip",
+      "method": "promptfl",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "promptfl",
+        "objective": "G",
+        "selection_metric": "G_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": "CrossEntropyLoss",
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "pgp_mu": 0.0,
+          "trip_alpha": 0.0
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * ceil(client_train_images/batch)",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_steps": "ceil(client_train_images/batch); first_local_epoch_only",
+          "warmup_lr": 1e-05,
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "shallow_text_context_only; original_dual_tower_and_logit_scale_frozen",
+        "lora": null,
+        "text": {
+          "template": "[START] [learned_context] {class_name}. [END] [PAD]",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 77,
+          "cache": "only_frozen_reference; learned_text_reencoded_each_forward",
+          "native_pooling_mask_positions_projection": true,
+          "frozen_reference_template": "This is a dermoscopic image of {class_name}."
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "equal_visible_clients_ctx",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "prompt": {
+          "tokens": 16,
+          "width": 512,
+          "position": "shallow_after_start_before_class",
+          "class_specific": false,
+          "dropout": 0.0,
+          "init": "Normal(0,0.02); paired_direct_context_and_sigma; independent_experts",
+          "original_dropout": false,
+          "native_positions_mask_pooling_projection": true,
+          "pgp": null,
+          "trip": null
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/openai_clip/promptfl/unseen0_seed0"
+    },
+    {
+      "backbone": "openai_clip",
+      "method": "fedpgp",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "fedpgp",
+        "objective": "P",
+        "selection_metric": "P_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": "CrossEntropyLoss",
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "pgp_mu": 1.0,
+          "trip_alpha": 0.0
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * ceil(client_train_images/batch)",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_steps": "ceil(client_train_images/batch); first_local_epoch_only",
+          "warmup_lr": 1e-05,
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "shallow_text_context_only; original_dual_tower_and_logit_scale_frozen",
+        "lora": null,
+        "text": {
+          "template": "[START] [learned_context] {class_name}. [END] [PAD]",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 77,
+          "cache": "only_frozen_reference; learned_text_reencoded_each_forward",
+          "native_pooling_mask_positions_projection": true,
+          "frozen_reference_template": "This is a dermoscopic image of {class_name}."
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "sample_weighted_sigma_only_private_U_V",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "prompt": {
+          "tokens": 16,
+          "width": 512,
+          "position": "shallow_after_start_before_class",
+          "class_specific": false,
+          "dropout": 0.0,
+          "init": "Normal(0,0.02); paired_direct_context_and_sigma; independent_experts",
+          "original_dropout": false,
+          "native_positions_mask_pooling_projection": true,
+          "pgp": {
+            "rank": 4,
+            "mu": 1.0,
+            "temperature": 0.5,
+            "private": [
+              "U",
+              "V"
+            ],
+            "global": "sigma_only",
+            "contrast": "CE([cos(reference,shared),cos(shared,personal)]/temperature,0)",
+            "reference": "frozen_common_class_template",
+            "classification_supervision": "personal_only"
+          },
+          "trip": null
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/openai_clip/fedpgp/unseen0_seed0"
+    },
+    {
+      "backbone": "openai_clip",
+      "method": "tripclip",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "tripclip",
+        "objective": "U",
+        "selection_metric": "G_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": "CrossEntropyLoss",
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "pgp_mu": 0.0,
+          "trip_alpha": 1.0
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * ceil(client_train_images/batch)",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_steps": "ceil(client_train_images/batch); first_local_epoch_only",
+          "warmup_lr": 1e-05,
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "shallow_text_context_only; original_dual_tower_and_logit_scale_frozen",
+        "lora": null,
+        "text": {
+          "template": "[START] [learned_context] {class_name}. [END] [PAD]",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 77,
+          "cache": "only_frozen_reference; learned_text_reencoded_each_forward",
+          "native_pooling_mask_positions_projection": true,
+          "frozen_reference_template": "This is a dermoscopic image of {class_name}."
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "sample_weighted_matching_prompt_experts",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "prompt": {
+          "tokens": 16,
+          "width": 512,
+          "position": "shallow_after_start_before_class",
+          "class_specific": false,
+          "dropout": 0.0,
+          "init": "Normal(0,0.02); paired_direct_context_and_sigma; independent_experts",
+          "original_dropout": false,
+          "native_positions_mask_pooling_projection": true,
+          "pgp": null,
+          "trip": {
+            "experts": 4,
+            "effective_tokens": 16,
+            "stored_vectors": 64,
+            "alpha": 1.0,
+            "temperature": 1.0,
+            "route_tokens": "last_vision_block_before_final_norm_and_projection; CLS_and_patches",
+            "routing": "per_image_capacity_clustering_Hungarian_fixed_orthogonal_keys",
+            "capacity_train": 1.0,
+            "capacity_infer": 2.0,
+            "iterations": 100,
+            "eta": 0.0001,
+            "tol": 0.0001,
+            "teacher": "frozen_same_backbone_common_class_template",
+            "loss": "soft_target_CE; log_KL(teacher||student)_separately",
+            "historical_model_average": false,
+            "text_chunk": 8,
+            "text_activation_checkpointing": true
+          }
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/openai_clip/tripclip/unseen0_seed0"
+    },
+    {
+      "backbone": "openai_clip",
+      "method": "fedclip",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "fedclip",
+        "objective": "G",
+        "selection_metric": "G_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": null,
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "native_contrastive": "symmetric_BxB_pair_CE; repeated_class_texts_retained; no_cross_client_negatives",
+          "fedmedclip_mutual_kl": 0.0
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * eligible_batches_per_epoch",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_lr": 1e-05,
+          "warmup_steps": "first_local_epoch_eligible_batches",
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "visual_output_FAM_and_method_private_classifier; all_original_dual_tower_parameters_frozen",
+        "lora": null,
+        "text": {
+          "template": "This is a dermoscopic image of {class_name}.",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 77,
+          "cache": "frozen_common_template_features",
+          "native_pooling_mask_positions_projection": true
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "sample_weighted_shared_FAM",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true,
+          "singleton_training_batch": "skip_and_report; no_optimizer_or_scheduler_update"
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "adapter": {
+          "width": 512,
+          "dropout": 0.0,
+          "normalization": "native_feature_gating_then_L2",
+          "initialization": "Linear_defaults; paired_FedCLIP_and_GA; same_initial_state_per_client",
+          "fedmedclip": null,
+          "ga": null
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/openai_clip/fedclip/unseen0_seed0"
+    },
+    {
+      "backbone": "openai_clip",
+      "method": "fedmedclip",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "fedmedclip",
+        "objective": "P",
+        "selection_metric": "P_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": "private_CrossEntropyLoss",
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "native_contrastive": "symmetric_BxB_pair_CE; repeated_class_texts_retained; no_cross_client_negatives",
+          "fedmedclip_mutual_kl": 0.04
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * eligible_batches_per_epoch",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_lr": 1e-05,
+          "warmup_steps": "first_local_epoch_eligible_batches",
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "visual_output_FAM_and_method_private_classifier; all_original_dual_tower_parameters_frozen",
+        "lora": null,
+        "text": {
+          "template": "This is a dermoscopic image of {class_name}.",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 77,
+          "cache": "frozen_common_template_features",
+          "native_pooling_mask_positions_projection": true
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "equal_visible_clients_FP16_zlib_shared_FAM",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true,
+          "singleton_training_batch": "skip_and_report; no_optimizer_or_scheduler_update"
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "adapter": {
+          "width": 512,
+          "dropout": 0.0,
+          "normalization": "native_feature_gating_then_L2",
+          "initialization": "Linear_defaults; paired_FedCLIP_and_GA; same_initial_state_per_client",
+          "fedmedclip": {
+            "shared": "masked_FAM",
+            "private": "masked_MLP_and_BN_state",
+            "gradient_estimator": "bounded_STE_abs_score_le_1; forward_threshold_0.01",
+            "mutual_kl": "bidirectional_mean; batch_axis_softmax; T=2; coefficient=.04; no_detach",
+            "P": "entropy_fusion_FAM_scale100_and_private_MLP",
+            "G_U": "shared_FAM_only",
+            "wire_format": "published_FP16_plus_zlib; decoded_parameters_and_compute_FP32"
+          },
+          "ga": null
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/openai_clip/fedmedclip/unseen0_seed0"
+    },
+    {
+      "backbone": "openai_clip",
+      "method": "fedclipga",
+      "configuration": {
+        "version": "clip_isic_dual_unified_v1",
+        "method": "fedclipga",
+        "objective": "U",
+        "selection_metric": "G_val",
+        "precision": {
+          "parameters": "fp32",
+          "forward_backward": "fp32",
+          "optimizer": "fp32",
+          "amp": false,
+          "tf32": false,
+          "quantized": false
+        },
+        "loss": {
+          "classification": null,
+          "weight": null,
+          "label_smoothing": 0.0,
+          "reduction": "mean",
+          "pego_lambda": 0.0,
+          "native_contrastive": "symmetric_BxB_pair_CE; repeated_class_texts_retained; no_cross_client_negatives",
+          "fedmedclip_mutual_kl": 0.0
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "base_lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client",
+          "weight_decay_scope": "all_trainable_parameters",
+          "state_aggregation": false
+        },
+        "schedule": {
+          "name": "cosine",
+          "eta_min": 0.0,
+          "unit": "client_optimizer_step",
+          "horizon": "max_rounds * local_epochs * eligible_batches_per_epoch",
+          "restart_at_round": false,
+          "warmup": true,
+          "gradient_clipping": false,
+          "warmup_lr": 1e-05,
+          "warmup_steps": "first_local_epoch_eligible_batches",
+          "cosine_horizon": "total_budget_steps_minus_warmup_steps"
+        },
+        "model_scope": "visual_output_FAM_and_method_private_classifier; all_original_dual_tower_parameters_frozen",
+        "lora": null,
+        "text": {
+          "template": "This is a dermoscopic image of {class_name}.",
+          "class_names": [
+            "Melanoma",
+            "Melanocytic nevi",
+            "Basal cell carcinoma",
+            "Actinic keratosis",
+            "Benign keratosis",
+            "Dermatofibroma",
+            "Vascular lesions",
+            "Squamous cell carcinoma"
+          ],
+          "context_length": 77,
+          "cache": "frozen_common_template_features",
+          "native_pooling_mask_positions_projection": true
+        },
+        "logit_scale": "freeze_pretrained_value",
+        "head": "native_normalized_image_text_similarity; no_new_classifier",
+        "preprocessing": {
+          "rgb": true,
+          "size": [
+            224,
+            224
+          ],
+          "resize": "bicubic_antialias",
+          "crop": false,
+          "mean": [
+            0.48145466,
+            0.4578275,
+            0.40821073
+          ],
+          "std": [
+            0.26862954,
+            0.26130258,
+            0.27577711
+          ],
+          "normalize_times": 1,
+          "train_hflip": 0.5,
+          "train_vflip": 0.5,
+          "train_rotate_degrees": 15.0,
+          "rotation_interpolation": "bilinear",
+          "rotation_expand": false,
+          "rotation_fill": [
+            123,
+            117,
+            104
+          ],
+          "brightness": [
+            0.9,
+            1.1
+          ],
+          "contrast": [
+            0.9,
+            1.1
+          ],
+          "evaluation_random_augmentation": false
+        },
+        "randomness": "independent_init_shuffle_augmentation_streams; augmentation_by_seed_round_client_image",
+        "aggregation": "GA_dynamic_weights_equal_initialization",
+        "fedsa_global": null,
+        "bacc": "macro_recall_over_true_present_classes; retain_all_eight_prediction_candidates",
+        "budget": {
+          "rounds": 200,
+          "batch": 32,
+          "local_epochs": 1,
+          "evaluation_interval": 1,
+          "minimum_rounds": 50,
+          "patience": 40,
+          "min_delta_stop_only": 0.001,
+          "checkpoint_every": 10,
+          "keep_last_batch": true,
+          "singleton_training_batch": "skip_and_report; no_optimizer_or_scheduler_update"
+        },
+        "efficiency": {
+          "auxiliary_state": "explicit_fixed_and_private_checkpoint_tensors",
+          "ga_feedback": "two_float64_validation_scores_per_source_per_round; included_once_in_total",
+          "transport_headers": false
+        },
+        "adapter": {
+          "width": 512,
+          "dropout": 0.0,
+          "normalization": "native_feature_gating_then_L2",
+          "initialization": "Linear_defaults; paired_FedCLIP_and_GA; same_initial_state_per_client",
+          "fedmedclip": null,
+          "ga": {
+            "source": "MediaBrain-SJTU/FedDG-GA@8d03a24",
+            "feedback": "visible_validation_BACC_after_minus_before",
+            "centering": false,
+            "initial_weights": "equal_visible_clients",
+            "step_size": 0.2,
+            "step_schedule": "base-(zero_based_round-1)*base/max_rounds",
+            "update": "clip(w-gap/max_abs_gap*step/M,0,1); renormalize; applies_next_round",
+            "guards": "zero_gap_or_zero_mass_keep_previous_weights",
+            "source_adaptation": "accuracy_to_BACC; hardcoded_3_to_visible_client_count; no_extra_round",
+            "feedback_wire_format": "two_little_endian_float64_scores_per_source; 16_bytes_per_round",
+            "validation_role": "algorithm_feedback_and_selection; test_U_excluded"
+          }
+        }
+      },
+      "lr_trials": [
+        0.0001,
+        3e-05,
+        0.00030000000000000003
+      ],
+      "output": "/public/xingyuezhao/research/icml/综述code/result/CLIP/openai_clip/fedclipga/unseen0_seed0"
+    }
+  ],
+  "plans": {
+    "prompt": {
+      "fold_tasks": 36,
+      "training_trials": 108,
+      "methods": [
+        "fedpgp",
+        "promptfl",
+        "tripclip"
+      ]
+    },
+    "adapter": {
+      "fold_tasks": 36,
+      "training_trials": 108,
+      "methods": [
+        "fedclip",
+        "fedclipga",
+        "fedmedclip"
+      ]
+    }
+  },
+  "changes": [
+    "Count both GA validation feedback scalars as float64 wire bytes: 16 bytes per visible client per round; included once in evaluation and total traffic.",
+    "Record extra fixed checkpoint tensor entries and per-client private auxiliary tensor elements/bytes without adding them to trainable Params."
+  ],
+  "tests": {
+    "run": 41,
+    "passed": 41,
+    "skipped": 0,
+    "log": "/tmp/clip_prompt_adapter_final_audit_tests.log",
+    "log_sha256": "807745774dd5e4065862b73a0e2630fc6b352e9ec6ac82e817eb3e1db5ef7c92",
+    "coverage": [
+      "12 backbone/method combinations via small native-architecture fixtures",
+      "Exact resume and private state",
+      "GA payload roundtrip, per-round counting with sparse selection checks, and no duplicate counting after resume",
+      "Prompt and Adapter auxiliary-state sizes",
+      "Warmup/cosine and strict best/early-stop separation",
+      "Existing Full FT/LoRA and launchers"
+    ]
+  },
+  "prior_real_model_evidence": {
+    "prompt": {
+      "audit": "docs/audits/clip_unified_prompt_validation_20261023.json",
+      "sha256": "b80611b6e056098876bd2583ff4c1b20981e509a521c2d4a12b310c6327ae26f",
+      "native_cases": 6,
+      "actual_synthetic_forward_batch": 32,
+      "model_module_unchanged": true
+    },
+    "adapter": {
+      "audit": "docs/audits/clip_unified_adapter_validation_20261023.json",
+      "sha256": "30eccb94a69cb54cace71ced1233f8ba70c4793670fcd736bf8934d1fba6a1ef",
+      "native_cases": 6,
+      "actual_synthetic_forward_batch": 32,
+      "model_module_unchanged": true
+    }
+  },
+  "limitations": [
+    "This pass changes accounting and reporting, not the Prompt/Adapter model modules; previous 12 real-backbone runs and synthetic batch32 checks are referenced rather than rerun.",
+    "No full-budget six-fold performance results were produced."
+  ],
+  "precision_exception": "FedMedCLIP keeps its original FP16+zlib wire format; model computation, stored model parameters and optimizer moments remain FP32.",
+  "prompt_native_dimensions": {
+    "biomedclip": 768,
+    "openai_clip": 512
+  }
+}

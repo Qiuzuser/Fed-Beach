@@ -14,7 +14,7 @@ from unittest.mock import patch
 import torch
 import torch.nn as nn
 
-from alg.fedavglora_vlm import fedavglora_vlm
+from alg.VLM.fedavglora_vlm import fedavglora_vlm
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,7 +48,7 @@ def _load_llava_med():
         'llava.mm_utils': llava_mm_utils,
     }
     spec = importlib.util.spec_from_file_location(
-        '_test_llava_med', ROOT / 'network' / 'llava_med.py')
+        '_test_llava_med', ROOT / 'network' / 'VLM' / 'llava_med.py')
     module = importlib.util.module_from_spec(spec)
     with patch.dict(sys.modules, stubs):
         spec.loader.exec_module(module)
@@ -225,17 +225,6 @@ class FedAvgLoRAArchitectureTests(unittest.TestCase):
                 torch.testing.assert_close(actual.lora_B.grad, official.w_lora_B.grad)
                 self.assertIsNone(actual.linear.weight.grad)
 
-    def test_single_vlm_entry_uses_shared_protocol(self):
-        job = (ROOT / 'run_vlm_benchmark.sh').read_text()
-        required = (
-            'main_vlm.py', 'BATCH=16', 'ITERS=200', 'LOCAL_EPOCHS=1',
-            'EVAL_EVERY=5', 'PATIENCE=8', 'MIN_TRAIN_ROUNDS=50',
-        )
-        for setting in required:
-            self.assertIn(setting, job)
-        self.assertFalse((ROOT / 'slurm' / 'job_vlm_fedlora.sh').exists())
-        self.assertFalse((ROOT / 'slurm' / 'job_vlm.sh').exists())
-        self.assertFalse((ROOT / 'slurm' / 'submit_all_vlm.sh').exists())
 
 
 class TinyVLM(nn.Module):
@@ -298,7 +287,7 @@ class FedAvgLoRAOptimizerTests(unittest.TestCase):
         opts = [alg._make_optimizer(m.parameters()) for m in refs]
         schedules = [torch.optim.lr_scheduler.CosineAnnealingLR(
             opt, 4 * len(loader), eta_min=1e-6) for opt, loader in zip(opts, self.loaders)]
-        from util.train_vlm import train_vlm
+        from util.vlm.training import train_vlm
         for round_idx in range(4):
             for cid in range(2):
                 refs[cid].load_trainable_state_dict(alg.client_adapters[cid])
@@ -330,7 +319,7 @@ class FedAvgLoRAOptimizerTests(unittest.TestCase):
         self.assertEqual(opt.param_groups[0]['lr'], alg.args.lr)
 
     def test_checkpoint_resume_preserves_updates_schedule_and_rng(self):
-        from util.evalandprint_vlm import save_vlm_checkpoint, load_vlm_resume, _last_ckpt
+        from util.vlm.evaluation import save_vlm_checkpoint, load_vlm_resume, _last_ckpt
         alg = cpu_algorithm()
         for cid in range(2):
             alg.client_train(cid, self.loaders[cid], 0)
@@ -373,13 +362,13 @@ class FedAvgLoRAOptimizerTests(unittest.TestCase):
 
     def test_cli_recipe_and_other_method_defaults(self):
         # Parse CLI defaults in isolation.
-        from alg.algs_vlm import VLM_ALGORITHMS
-        registry = types.ModuleType('alg.algs_vlm')
+        from alg.VLM.algs_vlm import VLM_ALGORITHMS
+        registry = types.ModuleType('alg.VLM.algs_vlm')
         registry.get_vlm_algorithm = object
         registry.VLM_ALGORITHMS = VLM_ALGORITHMS
-        spec = importlib.util.spec_from_file_location('_test_main_vlm_lora', ROOT / 'main_vlm.py')
+        spec = importlib.util.spec_from_file_location('_test_main_vlm_lora', ROOT / 'util/vlm/legacy.py')
         main = importlib.util.module_from_spec(spec)
-        with patch.dict(sys.modules, {'alg.algs_vlm': registry}):
+        with patch.dict(sys.modules, {'alg.VLM.algs_vlm': registry}):
             spec.loader.exec_module(main)
         parse_args = main.parse_args
         args = parse_args(['--alg', 'fedavglora_vlm'])

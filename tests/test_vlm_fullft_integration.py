@@ -20,7 +20,7 @@ class RealFullFTGradientTests(unittest.TestCase):
             LlavaMistralConfig, LlavaMistralForCausalLM,
         )
         from llava.model.multimodal_encoder.clip_encoder import CLIPVisionTower
-        from network.llava_med import LLaVAMedModel
+        from network.VLM.llava_med import LLaVAMedModel
 
         cfg = LlavaMistralConfig(
             vocab_size=64, hidden_size=32, intermediate_size=64,
@@ -41,9 +41,9 @@ class RealFullFTGradientTests(unittest.TestCase):
         hf.model.mm_projector = nn.Sequential(nn.Linear(16, 32), nn.GELU(), nn.Linear(32, 32))
         hf.to(dtype=dtype)
         tokenizer = SimpleNamespace(pad_token='<pad>')
-        with patch('network.llava_med.AutoConfig.from_pretrained', return_value=cfg), \
-                patch('network.llava_med.LlavaMistralForCausalLM.from_pretrained', return_value=hf), \
-                patch('network.llava_med.AutoTokenizer.from_pretrained', return_value=tokenizer):
+        with patch('network.VLM.llava_med.AutoConfig.from_pretrained', return_value=cfg), \
+                patch('network.VLM.llava_med.LlavaMistralForCausalLM.from_pretrained', return_value=hf), \
+                patch('network.VLM.llava_med.AutoTokenizer.from_pretrained', return_value=tokenizer):
             wrapper = LLaVAMedModel('unused', mode=mode, torch_dtype=dtype,
                                    gradient_checkpointing=True)
         return wrapper, CLIPVisionTower.forward

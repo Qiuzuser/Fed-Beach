@@ -1,0 +1,138 @@
+{
+  "checked_at": "2026-10-21T00:37:24.197395+08:00",
+  "scope": "Only SLAKE-EN, VQA-RAD, VQA-Med-2019, PathVQA; source download and integrity, no new experimental splits",
+  "datasets": {
+    "SLAKE-EN": {
+      "splits": {
+        "train": {
+          "qa_records": 4919,
+          "referenced_images": 450
+        },
+        "validation": {
+          "qa_records": 1053,
+          "referenced_images": 96
+        },
+        "test": {
+          "qa_records": 1061,
+          "referenced_images": 96
+        }
+      },
+      "qa_records": 7033,
+      "image_files": 642,
+      "referenced_image_files": 642,
+      "missing_images": 0,
+      "decode_errors": 0,
+      "original_split_image_id_overlap": {
+        "train/validation": 0,
+        "train/test": 0,
+        "validation/test": 0
+      },
+      "annotations": "SLAKE/english",
+      "images": "SLAKE/imgs",
+      "action": "reused_existing",
+      "rechecked_this_request": [
+        "image_sha256_against_existing_inventory",
+        "full_image_decode",
+        "annotation_image_references"
+      ]
+    },
+    "VQA-RAD": {
+      "splits": {
+        "train": {
+          "qa_records": 1797,
+          "referenced_images": 313
+        },
+        "test": {
+          "qa_records": 451,
+          "referenced_images": 203
+        }
+      },
+      "qa_records": 2248,
+      "image_files": 315,
+      "referenced_image_files": 314,
+      "missing_images": 0,
+      "decode_errors": 0,
+      "original_split_image_id_overlap": {
+        "train/test": 202
+      },
+      "images_matching_official_sha256": 315,
+      "annotations": "VQA-RAD/source/VQA_RAD Dataset Public.json",
+      "images": "VQA-RAD/images",
+      "action": "reused_existing",
+      "rechecked_this_request": [
+        "image_sha256_against_existing_inventory",
+        "full_image_decode",
+        "annotation_image_references"
+      ]
+    },
+    "VQA-Med-2019": {
+      "splits": {
+        "train": {
+          "qa_records": 12792,
+          "referenced_images": 3200
+        },
+        "validation": {
+          "qa_records": 2000,
+          "referenced_images": 500
+        },
+        "test": {
+          "qa_records": 500,
+          "referenced_images": 500
+        }
+      },
+      "qa_records": 15292,
+      "image_files": 4200,
+      "referenced_image_files": 4200,
+      "missing_images": 0,
+      "decode_errors": 0,
+      "original_split_image_id_overlap": {
+        "train/validation": 0,
+        "train/test": 0,
+        "validation/test": 0
+      },
+      "test_qa_matches_official_after_line_ending_normalization": true,
+      "annotations": "VQA-Med-2019/original",
+      "images": "VQA-Med-2019/original",
+      "action": "reused_existing",
+      "rechecked_this_request": [
+        "image_sha256_against_existing_inventory",
+        "full_image_decode",
+        "annotation_image_references"
+      ]
+    },
+    "PathVQA": {
+      "source": "https://huggingface.co/datasets/flaviagiammarino/path-vqa",
+      "revision": "1685832883334b5bb5beaf4e4b333fdeecaa4ad9",
+      "splits": {
+        "train": {
+          "qa_records": 19654,
+          "image_files": 2599
+        },
+        "validation": {
+          "qa_records": 6259,
+          "image_files": 832
+        },
+        "test": {
+          "qa_records": 6719,
+          "image_files": 858
+        }
+      },
+      "qa_records": 32632,
+      "image_files": 4288,
+      "missing_images": 0,
+      "decode_errors": 0,
+      "original_split_preserved": true,
+      "qa_records_removed_by_this_script": 0,
+      "note": "Upstream mirror removes duplicate QA triplets and normalizes text. Identical image bytes share one file here; all mirror QA records are retained.",
+      "image_bytes_overlap_between_splits": {
+        "train/validation": 1,
+        "train/test": 0,
+        "validation/test": 0
+      },
+      "annotations": "PathVQA/annotations",
+      "images": "PathVQA/images",
+      "action": "downloaded_and_extracted",
+      "source_files_checksum_verified": 15
+    }
+  }
+}

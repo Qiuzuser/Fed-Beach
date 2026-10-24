@@ -6,16 +6,16 @@ import unittest
 
 import torch
 
-from alg.fedsalora_vlm import fedsa_config
+from alg.VLM.fedsalora_vlm import fedsa_config
 from tests.test_vlm_fedsalora import make_algorithm, cli_args
-from util.evalandprint_vlm import _fingerprint, _last_ckpt, load_vlm_resume, save_vlm_checkpoint
-from util.fp32_sgd import FP32MasterSGD
+from util.vlm.evaluation import _fingerprint, _last_ckpt, load_vlm_resume, save_vlm_checkpoint
+from util.vlm.fp32_sgd import FP32MasterSGD
 
 
 class FedSAPrecisionTests(unittest.TestCase):
     def test_sampler_audit_preserves_data_order_and_rng(self):
         from torch.utils.data import DataLoader, TensorDataset
-        from tools.compare_fedsa_precision import AuditedSampler
+        from tools.vlm.compare_fedsa_precision import AuditedSampler
         dataset = TensorDataset(torch.arange(23))
         plain = DataLoader(dataset, batch_size=7, shuffle=True)
         observed = DataLoader(dataset, batch_size=7, shuffle=True)

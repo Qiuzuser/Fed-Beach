@@ -1,0 +1,71 @@
+{
+  "promptfl_vlm/trainable": {
+    "task_loss": 10.41385977608817,
+    "loss_components": {
+      "answer_ce_sum": 72.89701843261719,
+      "answer_tokens": 7,
+      "contrast_sum": 0.0,
+      "contrast_QA": 0,
+      "anchor_kl_sum": 0.0,
+      "student_decoder_calls": 1,
+      "teacher_decoder_calls": 0,
+      "answer_ce": 10.41385977608817,
+      "contrast_per_QA": 0.0,
+      "anchor_kl_per_token": 0.0
+    },
+    "visual_tokens": 876,
+    "soft_prompt_tokens": 16,
+    "generation_tokens": 64,
+    "projector_updated": true,
+    "fixed_reference_unchanged": true,
+    "greedy_matches_native": true,
+    "complete_checkpoint_restored": true,
+    "selection_metric": "G_val"
+  },
+  "fedpgp_vlm/trainable": {
+    "task_loss": 10.413718087332589,
+    "loss_components": {
+      "answer_ce_sum": 72.89602661132812,
+      "answer_tokens": 7,
+      "contrast_sum": 1.3863435983657837,
+      "contrast_QA": 2,
+      "anchor_kl_sum": 0.0,
+      "student_decoder_calls": 2,
+      "teacher_decoder_calls": 1,
+      "answer_ce": 10.413718087332589,
+      "contrast_per_QA": 0.6931717991828918,
+      "anchor_kl_per_token": 0.0
+    },
+    "visual_tokens": 876,
+    "soft_prompt_tokens": 16,
+    "generation_tokens": 64,
+    "projector_updated": true,
+    "fixed_reference_unchanged": true,
+    "greedy_matches_native": true,
+    "complete_checkpoint_restored": true,
+    "selection_metric": "P_val"
+  },
+  "trip_vlm/trainable": {
+    "task_loss": 10.413443429129464,
+    "loss_components": {
+      "answer_ce_sum": 72.89410400390625,
+      "answer_tokens": 7,
+      "contrast_sum": 0.0,
+      "contrast_QA": 0,
+      "anchor_kl_sum": 4.043401531816926e-06,
+      "student_decoder_calls": 1,
+      "teacher_decoder_calls": 1,
+      "answer_ce": 10.413443429129464,
+      "contrast_per_QA": 0.0,
+      "anchor_kl_per_token": 5.776287902595609e-07
+    },
+    "visual_tokens": 876,
+    "soft_prompt_tokens": 16,
+    "generation_tokens": 64,
+    "projector_updated": true,
+    "fixed_reference_unchanged": true,
+    "greedy_matches_native": true,
+    "complete_checkpoint_restored": true,
+    "selection_metric": "G_val"
+  }
+}

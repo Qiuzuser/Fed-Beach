@@ -1,0 +1,67 @@
+{
+  "checked_date": "2026-10-20",
+  "downloaded_dataset_revision": "d1457caea44f57dfe855bcf67e2ec09bb06781e9",
+  "lesion_metadata_sha256": "d93994a8ed201d474de9a7af7e17ec30929cbc4a5220659ecbde17cbe83e9316",
+  "interpretation": "Counts were recomputed from publicly released split manifests, not quoted from the papers. This does not establish whether authors performed additional unreported preprocessing in every experiment.",
+  "feal_selection_evidence": [
+    "https://github.com/JiayiChen815/FEAL/blob/master/main_cls_al.py",
+    "https://github.com/JiayiChen815/FEAL/blob/master/data/dataset.py"
+  ],
+  "entries": [
+    {
+      "name": "FLamby",
+      "source_url": "https://raw.githubusercontent.com/owkin/FLamby/main/flamby/datasets/fed_isic2019/dataset_creation_scripts/train_test_split",
+      "source_sha256": "d0f9d0d0102f60d78b4c5f9f0ef32100881a8e92fe6c38644f980b3eb4e1a86c",
+      "metadata_rows": 23247,
+      "rows_used_by_checked_entry": 23247,
+      "identical_assignment_to_downloaded_FLamby": 23247,
+      "lesion_metadata_missing": 0,
+      "cross_train_test_lesions": 2302,
+      "cross_client_lesions": 9,
+      "center_counts": {
+        "0": 12413,
+        "1": 3954,
+        "2": 3363,
+        "3": 2259,
+        "4": 819,
+        "5": 439
+      }
+    },
+    {
+      "name": "GRACE",
+      "source_url": "https://raw.githubusercontent.com/MediaBrain-SJTU/GPFL-GRACE/main/data/metadata/isic2019_train_test_split",
+      "source_sha256": "d0f9d0d0102f60d78b4c5f9f0ef32100881a8e92fe6c38644f980b3eb4e1a86c",
+      "metadata_rows": 23247,
+      "rows_used_by_checked_entry": 23247,
+      "identical_assignment_to_downloaded_FLamby": 23247,
+      "lesion_metadata_missing": 0,
+      "cross_train_test_lesions": 2302,
+      "cross_client_lesions": 9,
+      "center_counts": {
+        "0": 12413,
+        "1": 3954,
+        "2": 3363,
+        "3": 2259,
+        "4": 819,
+        "5": 439
+      }
+    },
+    {
+      "name": "FEAL",
+      "source_url": "https://raw.githubusercontent.com/JiayiChen815/FEAL/master/data/data_split/FedISIC/train_test_split.csv",
+      "source_sha256": "0b686ed5742b25ce199b9ace28d7fb8fa494ebe65221779460fb6aefa79740b8",
+      "metadata_rows": 23247,
+      "rows_used_by_checked_entry": 21989,
+      "identical_assignment_to_downloaded_FLamby": 21989,
+      "lesion_metadata_missing": 0,
+      "cross_train_test_lesions": 2253,
+      "cross_client_lesions": 9,
+      "center_counts": {
+        "0": 12413,
+        "1": 3954,
+        "2": 3363,
+        "3": 2259
+      }
+    }
+  ]
+}

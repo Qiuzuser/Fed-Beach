@@ -11,11 +11,11 @@ from unittest.mock import patch
 import pandas as pd
 import torch
 
-from datautil.prepare_data import FedISIC2019Dataset, ISIC_LABEL_NAMES
+from datautil.clip.prepare_data import FedISIC2019Dataset, ISIC_LABEL_NAMES
 from tests import test_clip_metrics as fixtures
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.clip_recording import write_run_config, record_training, refresh_curves
-from util.evalandprint import evalandprint, _experiment_fingerprint
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.recording import write_run_config, record_training, refresh_curves
+from util.clip.evaluation import evalandprint, _experiment_fingerprint
 
 
 class CLIPRecordingTests(unittest.TestCase):
@@ -62,7 +62,7 @@ class CLIPRecordingTests(unittest.TestCase):
         algorithm = fixtures.FakeAlgorithm(args, server, client)
         best_metrics = {}
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()), \
-                patch('util.clip_recording.refresh_curves'):
+                patch('util.clip.recording.refresh_curves'):
             checkpoint = str(Path(tmp) / 'run.pth')
             result = evalandprint(args, algorithm, ['tr0', 'tr1', None], ['v0', 'v1', None],
                                   ['t0', 't1', None], checkpoint, [0.] * 3, [0.] * 3,

@@ -1,0 +1,12 @@
+{
+  "retained_script_counts": {
+    "clip": 11,
+    "sam": 4,
+    "vlm": 11,
+    "common": 0
+  },
+  "archived_scripts_verified": 5,
+  "retained_source_files_unchanged": 37,
+  "protected_split_files_unchanged": 36,
+  "formal_training_started": false
+}

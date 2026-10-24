@@ -10,13 +10,13 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from alg.promptfl import _prompt_communication, promptfl
+from alg.CLIP.promptfl import _prompt_communication, promptfl
 from main_leave_one_out import parse_args
-from network.models import BiomedCLIPPromptClassifier
+from network.CLIP.models import BiomedCLIPPromptClassifier
 from tests.test_clip_efficiency import _FakePooler
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.evalandprint import _experiment_fingerprint, _server_eval_for_client, load_resume, save_last_checkpoint
-from util.modelsel import _set_label_space
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.evaluation import _experiment_fingerprint, _server_eval_for_client, load_resume, save_last_checkpoint
+from util.clip.model_selection import _set_label_space
 
 
 class TinyTokenizer:
@@ -50,8 +50,8 @@ def make_model(labels=('alpha', 'beta', 'gamma'), ctx_init=None):
     clip.text.proj = nn.Linear(4, 4)
     clip.text.config = SimpleNamespace(pad_token_id=0)
     clip.logit_scale = nn.Parameter(torch.tensor(.7))
-    with patch('network.models.open_clip.create_model_and_transforms', return_value=(clip, None, None)), \
-            patch('network.models.open_clip.get_tokenizer', return_value=TinyTokenizer()):
+    with patch('network.CLIP.models.open_clip.create_model_and_transforms', return_value=(clip, None, None)), \
+            patch('network.CLIP.models.open_clip.get_tokenizer', return_value=TinyTokenizer()):
         return BiomedCLIPPromptClassifier(len(labels), n_ctx=2, label_names=labels, ctx_init=ctx_init)
 
 
@@ -61,7 +61,7 @@ class CLIPPromptFLTests(unittest.TestCase):
         args.n_clients, args.num_classes, args.unseen_client = 3, 3, 2
         args.label_names = ['alpha', 'beta', 'gamma']
         server = make_model()
-        with patch('alg.promptfl.modelsel', return_value=(
+        with patch('alg.CLIP.promptfl.modelsel', return_value=(
                 server, [copy.deepcopy(server) for _ in range(3)], [.5, .5, 0.])):
             algorithm = promptfl(args)
         loaders = [DataLoader(TensorDataset(torch.randn(n, 4), torch.arange(n) % 3),
@@ -107,7 +107,7 @@ class CLIPPromptFLTests(unittest.TestCase):
             return (0., .5)
 
         alg = SimpleNamespace(server_model=model, server_eval=evaluate)
-        with patch('util.modelsel._build_text_features', side_effect=AssertionError('must use learned prompt')):
+        with patch('util.clip.model_selection._build_text_features', side_effect=AssertionError('must use learned prompt')):
             _server_eval_for_client(args, alg, None, 0)
             self.assertEqual(observed, [('beta',)])
             with patch.object(alg, 'server_eval', side_effect=RuntimeError('evaluation failed')):

@@ -10,12 +10,12 @@ import torch
 import torch._dynamo  # initialize once, outside the sys.modules fixture patches
 from torch import nn
 
-from alg.spider_vlm import spider_vlm, spider_config, lr_scale
-from network.spider_vlm import importance, selection_mask, SpiderAdamW
-from network.selective_vlm import block_index, is_projector
+from alg.VLM.spider_vlm import spider_vlm, spider_config, lr_scale
+from network.VLM.spider_vlm import importance, selection_mask, SpiderAdamW
+from network.VLM.selective_vlm import block_index, is_projector
 from tests.test_vlm_selective_layer import TinySelective, loaders, llava_med
 from tests.test_vlm_fedsalora import cli_args
-from util.evalandprint_vlm import _last_ckpt, _fingerprint, save_vlm_checkpoint, load_vlm_resume
+from util.vlm.evaluation import _last_ckpt, _fingerprint, save_vlm_checkpoint, load_vlm_resume
 
 
 def make_algorithm(dtype=torch.float32):
@@ -25,7 +25,7 @@ def make_algorithm(dtype=torch.float32):
     model = TinySelective(dtype)
     model.mode = 'spider'
     model._apply_mode('spider', 8, 16.)
-    with patch.dict(sys.modules, {'network.llava_med': llava_med}), \
+    with patch.dict(sys.modules, {'network.VLM.llava_med': llava_med}), \
             patch.object(llava_med, 'build_llava_med', return_value=model), \
             patch('torch.cuda.device_count', return_value=1):
         alg = spider_vlm(args)
@@ -145,7 +145,7 @@ class SpiderTests(unittest.TestCase):
             for key, value in model.trainable_state_dict().items():
                 torch.testing.assert_close(value, alg.server_adapter[key], rtol=0, atol=0)
             return 0., .5
-        with patch('alg.base_vlm.eval_vlm', side_effect=evaluate):
+        with patch('alg.VLM.base_vlm.eval_vlm', side_effect=evaluate):
             self.assertEqual(alg.server_eval([]), alg.client_eval(0, []))
         with self.assertRaises(ValueError):
             alg.server_aggre()

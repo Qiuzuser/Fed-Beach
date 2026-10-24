@@ -1,0 +1,475 @@
+{
+  "recorded_at": "2026-10-23T13:08:48.914781+00:00",
+  "method": "Ditto–AdapterSAM†",
+  "cli": "ditto_sam",
+  "formal_benchmark_started": false,
+  "adapter_protocol": "sam_adapter_unified_v2_ditto",
+  "lambda": {
+    "default": 1.0,
+    "option": "--ditto_lambda",
+    "batch_environment": "SAM_DITTO_LAMBDA",
+    "reference": "archive/reference/SAM/code/Adapter/Ditto/run.sh --lam=1",
+    "objective": "L_seg(v_i) + lambda/2 * sum((v_i - stopgrad(round_start_w))**2)",
+    "source_difference": "PyTorch sample code contains an unsquared-norm path; follow user specification, paper Algorithm 1 and TensorFlow squared-L2 gradient."
+  },
+  "source_references": {
+    "paper_sha256": "d23b032d76d9033c641ef475d3c16c97228bcce29bac1e596986bc54a403d8ae",
+    "original_commit": "26d9b29a62f3872dcdf071be08e897607c283bb4",
+    "pytorch_commit": "88ed4737f25a0444aedba1eb55a17a13bb22d7d2"
+  },
+  "implementation_sha256": {
+    "alg/SAM/ditto_sam.py": "f0fd725d7731ae08ddc8eb8b7b66f904a0f9ad30cdfda56d73b69a5624fa012d",
+    "alg/SAM/algs_sam.py": "6b3f123b06644e3f77e02bdb8cc8c1032d3e21e4af1a3e1bc911cd19690ba733",
+    "network/SAM/sam_adapter.py": "61c728d4ea23f586b9a9952e6aa33567331cb603ba1d9a5cc099aa8b589eb341",
+    "main_sam.py": "e420c1431811afc920b91a56448415024a483f246d3b460c2459fbecc1d56787",
+    "util/sam_training_protocol.py": "39150917663a4e5f777dc77caf7a5a89340be0c71c7affa04f9ac82f3e1d38a3",
+    "util/sam_efficiency.py": "5d9a7dc5ce34e1111164424284cf8fa5c8fadb33f0bd8f24120d2820bb8c8e20",
+    "tools/summarize_sam.py": "b996166c5055841fe58a1f763f5ce350f9507db0ffce4884d6e0dedec640c48a",
+    "run_sam_benchmark.sh": "36d51408b9a7e455eb3a933ddf26b4ebf9b2c1fedcf246dd880bbbe42822a30f",
+    "run_sam_adapter_benchmark.sh": "5817802ba23c06a31dde3e0bb51261c424ed9ad775b5c71d2869438dc14486bf",
+    "tests/test_sam_ditto.py": "caa31a3e75cf7d993a5025024442db955d11355c7fc43e8c3f33e9b4d70943ec",
+    "tests/test_sam_unified_adapter.py": "c395819505fdb08294906211599f079849d6eb2c75557634aea626b3be6aa61c",
+    "tests/test_sam_unified_lora.py": "6968792f047badc7035d73190576b10ea5307f0ad021965ba273f0495f1f2092",
+    "docs/SAM_Ditto_Adapter.md": "84280c958cef295209c73d80249ae0afffc64f7004b8798515c798a87d0147cf",
+    "docs/SAM_UNIFIED_ADAPTER.md": "90ee3580baf4498a19afd7ae1697b85024b4837f2c510952414f1c16daa0419d"
+  },
+  "tests": {
+    "passed": 191,
+    "skipped": 0,
+    "groups": [
+      {
+        "command": "OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 python -m unittest discover -s tests -p test_sam*.py -q",
+        "passed": 178
+      },
+      {
+        "command": "OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 python -m unittest tests.test_launcher_protocol -q",
+        "passed": 13
+      }
+    ],
+    "targeted_coverage": [
+      "squared-L2 derivative and detached fixed center",
+      "two independent persistent Adam reference models over three rounds",
+      "sample-weighted aggregation and private parameters do not affect global updates",
+      "tail batches and one full epoch per branch",
+      "private parameters and both optimizer states unchanged by broadcast/evaluation",
+      "checkpoint scope/lambda/client/optimizer/step validation",
+      "interrupted and uninterrupted training matches on SAM and MedSAM layouts",
+      "P_val selection, strict improvements below min_delta, minimum rounds",
+      "full recovery from a newer complete best before periodic last exists",
+      "shared/private/total parameter and branch time/step/image accounting",
+      "old PerAda CLI removed and old records excluded from active summaries"
+    ]
+  },
+  "launcher": {
+    "methods": [
+      "fedavgadapter_sam",
+      "ditto_sam",
+      "feddgga_sam"
+    ],
+    "backbones": [
+      "sam",
+      "medsam"
+    ],
+    "folds_per_method_backbone": 7,
+    "total_tasks": 42,
+    "ditto_tasks": 14,
+    "default_batch": 4,
+    "default_max_rounds": 200,
+    "minimum_rounds": 50,
+    "patience": 40,
+    "evaluation_interval": 1,
+    "checkpoint_interval": 10
+  },
+  "preflight_after_public_data_removal": {
+    "sam": {
+      "model": {
+        "backbone": "sam",
+        "architecture": "vit_b",
+        "checkpoint": "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+        "checkpoint_sha256": "ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912",
+        "input_normalization": "sam",
+        "external_prompts": "none"
+      },
+      "data_split": {
+        "protocol": "nuclei_mixed_group_70_10_20_v2",
+        "assignments_sha256": "2a849d50b35fab5ed66cf0934f38330ea339d389f3889436437d3ca3c463fba7",
+        "manifest": "/public/xingyuezhao/research/icml/综述code/dataset/SAM-Nuclei/splits/mixed_group_70_10_20_seed0_v2/manifest.json",
+        "seed": 0,
+        "level": "mixed_patient_slide_and_image",
+        "patient_disjoint": false,
+        "patient_disjoint_clients": [
+          "MoNuSAC2020",
+          "TNBC",
+          "MoNuSAC2018"
+        ],
+        "limitations": [
+          "PanNuke patient/WSI identity is unavailable; its four clients use image groups, not patient groups.",
+          "Exact image and known participant/slide overlap is checked; unknown crops/near duplicates cannot be ruled out.",
+          "Seven clients represent tissue or dataset domains, not seven hospitals.",
+          "Binary masks support semantic nuclei segmentation, not instance segmentation."
+        ],
+        "labels": {
+          "protocol": "nuclei_binary_semantic_v1",
+          "classes": [
+            "Nucleus"
+          ],
+          "definition": "one binary foreground channel: all annotated nuclei",
+          "empty_policy": "keep empty masks; Dice both empty=1, one empty=0"
+        }
+      },
+      "training_protocol": {
+        "recipe": "sam_unified_v1",
+        "objective": "P",
+        "selection_policy": "objective",
+        "selection_metric": "P_val",
+        "X_definition": "P_val",
+        "base_loss": "bce_with_logits",
+        "pos_weight": 2.0,
+        "loss_reduction": "mean",
+        "optimizer": {
+          "name": "Adam",
+          "lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client_per_branch",
+          "schedule": "none",
+          "warmup": false,
+          "gradient_clipping": false,
+          "state_aggregation": false
+        },
+        "lora_initialization": null,
+        "adapter": {
+          "version": "sam_adapter_unified_v2_ditto",
+          "encoder_positions": 24,
+          "decoder_positions": 6,
+          "structure": "Linear(d,d/4,bias=True)-GELU-Linear(d/4,d,bias=True)",
+          "mlp_scale": 0.5,
+          "other_scale": 1.0,
+          "dropout": 0.0,
+          "extra_normalization": false,
+          "initialization": "nn.Linear defaults; independent positions; paired methods/backbones",
+          "trainable_per_model": 7299461,
+          "client_parameter_copies": 2,
+          "head": "private and upload branches",
+          "aggregation": "sample_weighted_upload_branches",
+          "personal_objective": "BCE + lambda/2 * sum((personal - stopgrad(round_start_global))^2)",
+          "ditto_lambda": 1.0,
+          "local_epochs_per_branch": 1,
+          "branch_order": [
+            "upload",
+            "personal"
+          ],
+          "upload_initialization": "current_global_every_round",
+          "private_initialization": "previous_private_state",
+          "private_broadcast": "retain_private_parameters_and_moments",
+          "server_distillation": false,
+          "additional_datasets": false,
+          "reference": "ICML2021_Algorithm1; TensorFlow_squared_L2_gradient",
+          "G_U_model": "global_adapter_and_head",
+          "P_model": "persistent_private_adapter_and_head_after_broadcast"
+        }
+      },
+      "visible_clients": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unseen": 0
+    },
+    "medsam": {
+      "model": {
+        "backbone": "medsam",
+        "architecture": "vit_b",
+        "checkpoint": "/public/xingyuezhao/research/icml/综述code/checkpoints/medsam_vit_b.pth",
+        "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+        "input_normalization": "medsam",
+        "external_prompts": "none"
+      },
+      "data_split": {
+        "protocol": "nuclei_mixed_group_70_10_20_v2",
+        "assignments_sha256": "2a849d50b35fab5ed66cf0934f38330ea339d389f3889436437d3ca3c463fba7",
+        "manifest": "/public/xingyuezhao/research/icml/综述code/dataset/SAM-Nuclei/splits/mixed_group_70_10_20_seed0_v2/manifest.json",
+        "seed": 0,
+        "level": "mixed_patient_slide_and_image",
+        "patient_disjoint": false,
+        "patient_disjoint_clients": [
+          "MoNuSAC2020",
+          "TNBC",
+          "MoNuSAC2018"
+        ],
+        "limitations": [
+          "PanNuke patient/WSI identity is unavailable; its four clients use image groups, not patient groups.",
+          "Exact image and known participant/slide overlap is checked; unknown crops/near duplicates cannot be ruled out.",
+          "Seven clients represent tissue or dataset domains, not seven hospitals.",
+          "Binary masks support semantic nuclei segmentation, not instance segmentation."
+        ],
+        "labels": {
+          "protocol": "nuclei_binary_semantic_v1",
+          "classes": [
+            "Nucleus"
+          ],
+          "definition": "one binary foreground channel: all annotated nuclei",
+          "empty_policy": "keep empty masks; Dice both empty=1, one empty=0"
+        }
+      },
+      "training_protocol": {
+        "recipe": "sam_unified_v1",
+        "objective": "P",
+        "selection_policy": "objective",
+        "selection_metric": "P_val",
+        "X_definition": "P_val",
+        "base_loss": "bce_with_logits",
+        "pos_weight": 2.0,
+        "loss_reduction": "mean",
+        "optimizer": {
+          "name": "Adam",
+          "lr": 0.0001,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.0,
+          "lifecycle": "persistent_per_client_per_branch",
+          "schedule": "none",
+          "warmup": false,
+          "gradient_clipping": false,
+          "state_aggregation": false
+        },
+        "lora_initialization": null,
+        "adapter": {
+          "version": "sam_adapter_unified_v2_ditto",
+          "encoder_positions": 24,
+          "decoder_positions": 6,
+          "structure": "Linear(d,d/4,bias=True)-GELU-Linear(d/4,d,bias=True)",
+          "mlp_scale": 0.5,
+          "other_scale": 1.0,
+          "dropout": 0.0,
+          "extra_normalization": false,
+          "initialization": "nn.Linear defaults; independent positions; paired methods/backbones",
+          "trainable_per_model": 7299461,
+          "client_parameter_copies": 2,
+          "head": "private and upload branches",
+          "aggregation": "sample_weighted_upload_branches",
+          "personal_objective": "BCE + lambda/2 * sum((personal - stopgrad(round_start_global))^2)",
+          "ditto_lambda": 1.0,
+          "local_epochs_per_branch": 1,
+          "branch_order": [
+            "upload",
+            "personal"
+          ],
+          "upload_initialization": "current_global_every_round",
+          "private_initialization": "previous_private_state",
+          "private_broadcast": "retain_private_parameters_and_moments",
+          "server_distillation": false,
+          "additional_datasets": false,
+          "reference": "ICML2021_Algorithm1; TensorFlow_squared_L2_gradient",
+          "G_U_model": "global_adapter_and_head",
+          "P_model": "persistent_private_adapter_and_head_after_broadcast"
+        }
+      },
+      "visible_clients": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unseen": 0
+    }
+  },
+  "native_gpu_validation": {
+    "purpose": "native SAM/MedSAM Ditto correctness; not a formal benchmark",
+    "rounds": 2,
+    "batch": 1,
+    "clients": 2,
+    "samples_per_client": 1,
+    "cases": [
+      {
+        "backbone": "sam",
+        "model_identity": {
+          "backbone": "sam",
+          "architecture": "vit_b",
+          "checkpoint": "/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth",
+          "checkpoint_sha256": "ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912",
+          "input_normalization": "sam",
+          "external_prompts": "none"
+        },
+        "data_split": "/public/xingyuezhao/research/icml/综述code/dataset/SAM-Nuclei/splits/mixed_group_70_10_20_seed0_v2/manifest.json",
+        "samples": {
+          "0": "Adrenal_gland1031.npy",
+          "1": "Esophagus1001.npy"
+        },
+        "adapter_count": 30,
+        "branch_parameters": 7299461,
+        "frozen_tensors_verified": 313,
+        "paired_initialization": true,
+        "optimizer_moments_fp32_steps_two": true,
+        "parameter_scope_and_private_broadcast_verified": true,
+        "efficiency": {
+          "completed_rounds": 2,
+          "trainable_params": 14598922,
+          "total_params": 108334394,
+          "reference_params": 93735472,
+          "params": "14.6M(15.57%)",
+          "upload_bytes": 116791376,
+          "download_bytes": 116791376,
+          "comm_bytes": 233582752,
+          "evaluation_upload_bytes": 0,
+          "evaluation_download_bytes": 0,
+          "client_peak_cuda_bytes": {
+            "0": 8432687852,
+            "1": 8432687852
+          },
+          "peak_cuda_bytes": 8432687852,
+          "client_parameter_copies": 2,
+          "trainable_params_per_model": 7299461,
+          "parameter_breakdown": {
+            "shared_global_parameters": 7299461,
+            "private_parameters_per_client": 7299461,
+            "client_total_trainable_parameters": 14598922,
+            "inference_trainable_parameters": 7299461,
+            "communicated_parameters_per_client_per_direction": 7299461
+          },
+          "branch_training": {
+            "0": {
+              "steps": {
+                "upload": 2,
+                "personal": 2
+              },
+              "images": {
+                "upload": 2,
+                "personal": 2
+              },
+              "seconds": {
+                "upload": 3.338646911084652,
+                "personal": 2.0744954720139503
+              }
+            },
+            "1": {
+              "steps": {
+                "upload": 2,
+                "personal": 2
+              },
+              "images": {
+                "upload": 2,
+                "personal": 2
+              },
+              "seconds": {
+                "upload": 1.7143337838351727,
+                "personal": 2.052777446806431
+              }
+            }
+          }
+        }
+      },
+      {
+        "backbone": "medsam",
+        "model_identity": {
+          "backbone": "medsam",
+          "architecture": "vit_b",
+          "checkpoint": "/public/xingyuezhao/research/icml/综述code/checkpoints/medsam_vit_b.pth",
+          "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+          "input_normalization": "medsam",
+          "external_prompts": "none"
+        },
+        "data_split": "/public/xingyuezhao/research/icml/综述code/dataset/SAM-Nuclei/splits/mixed_group_70_10_20_seed0_v2/manifest.json",
+        "samples": {
+          "0": "Adrenal_gland1031.npy",
+          "1": "Esophagus1001.npy"
+        },
+        "adapter_count": 30,
+        "branch_parameters": 7299461,
+        "frozen_tensors_verified": 313,
+        "paired_initialization": true,
+        "optimizer_moments_fp32_steps_two": true,
+        "parameter_scope_and_private_broadcast_verified": true,
+        "efficiency": {
+          "completed_rounds": 2,
+          "trainable_params": 14598922,
+          "total_params": 108334394,
+          "reference_params": 93735472,
+          "params": "14.6M(15.57%)",
+          "upload_bytes": 116791376,
+          "download_bytes": 116791376,
+          "comm_bytes": 233582752,
+          "evaluation_upload_bytes": 0,
+          "evaluation_download_bytes": 0,
+          "client_peak_cuda_bytes": {
+            "0": 8430596844,
+            "1": 8430596844
+          },
+          "peak_cuda_bytes": 8430596844,
+          "client_parameter_copies": 2,
+          "trainable_params_per_model": 7299461,
+          "parameter_breakdown": {
+            "shared_global_parameters": 7299461,
+            "private_parameters_per_client": 7299461,
+            "client_total_trainable_parameters": 14598922,
+            "inference_trainable_parameters": 7299461,
+            "communicated_parameters_per_client_per_direction": 7299461
+          },
+          "branch_training": {
+            "0": {
+              "steps": {
+                "upload": 2,
+                "personal": 2
+              },
+              "images": {
+                "upload": 2,
+                "personal": 2
+              },
+              "seconds": {
+                "upload": 1.7200887203216553,
+                "personal": 2.02519029378891
+              }
+            },
+            "1": {
+              "steps": {
+                "upload": 2,
+                "personal": 2
+              },
+              "images": {
+                "upload": 2,
+                "personal": 2
+              },
+              "seconds": {
+                "upload": 1.7016782388091087,
+                "personal": 2.0421187840402126
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "removal_record": "docs/audits/sam_ditto_removal_20261023.json",
+  "removed_paths_verified": {
+    "alg/SAM/perada_sam.py": true,
+    "datautil/public_sam.py": true,
+    "/public/xingyuezhao/research/icml/public_data/cifar10": true
+  },
+  "logs_sha256": {
+    "/tmp/sam_ditto_full_regression.log": "c29270bdb5969e121e0d6522081d3e17d8901e7503587da67c7ba95009964b8b",
+    "/tmp/sam_ditto_launcher_validation.log": "dbdcf023be9a2f399887c6f80c16353d6fc7cb8e908cdf754ef47c136dc7d1a3",
+    "/tmp/sam_ditto_native_validation.log": "a4417d17314962d0c1e7494bf7ba02565257e8b52789d17fbbfe40e2771b15b0",
+    "/tmp/verify_sam_ditto_native.py": "42776c781b2012bc7cf21123f3d1c3fdf25804ce169b0a5be3e87c4f30403952",
+    "/tmp/sam_ditto_plan.jsonl": "4cee05aad2f8594868bccd1eaf5a8989a8606482ebbcced2b37537a433a6652f",
+    "/tmp/sam_ditto_preflight_sam.log": "0281474f52de507217d7dfc151bdf25191ec0c97621238897aed0262359c4a57",
+    "/tmp/sam_ditto_preflight_medsam.log": "716524156f6b9f63841123fab87f8ce1c695724b10e52720b52dbc44a0bfa505"
+  },
+  "limits": [
+    "Native GPU check uses actual pretrained weights and one real Nuclei training image from each of two visible clients, two rounds, batch1.",
+    "GPU check is bounded by available memory; it is not a formal batch4 memory/convergence result.",
+    "Default lambda1 is a recorded source-run reference, not a Nuclei-tuned optimum.",
+    "Historical reference repositories, papers and experiment result snapshots are not active algorithms and remain available for traceability."
+  ]
+}

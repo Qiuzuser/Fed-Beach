@@ -1,0 +1,428 @@
+{
+  "version": "clip_isic_dual_unified_v1",
+  "recorded_at": "2026-10-23T06:31:17.798874+00:00",
+  "formal_experiments_launched": false,
+  "current_source": {
+    "files_sha256": {
+      "main_clip.py": "308ace608b2cbb9887cbbb4f5421f27a8ae5d8d569a874c0c0a8e20c62823f64",
+      "alg/CLIP/unified.py": "214413bc4ede588fe398bed5228032ce93970263ff8951ef02d7683b3e81ec87",
+      "network/CLIP/unified.py": "b514ac49b5d5a1d75f2dad0449c20a88af1bcdc4be4c79492690f92582be7d4c",
+      "network/CLIP/unified_lora.py": "dd23a59ed4422bc73b3f75f9e795ce6ee444e5f58ac38a90c07bb226af10671c",
+      "network/common/pego.py": "0c77d499bff70fa9e7e50771af9846d2513afbd7e52596bcee840e34e231cf9a",
+      "datautil/clip_unified.py": "41329041ccbecd8bfd06c3abdc962f774b88d8c2ac8f027fe2c46b15bd495f8d",
+      "datautil/isic_split.py": "bd3c942bdddc750a9d4676f7940b338a063c9a8f61cc022557e3afdebc98767c",
+      "util/clip_unified_protocol.py": "87f0fbcee268ee4c9a0a1a3e0a6016fd2b4c73cb81f50c4a7c0ce45ecbe49170",
+      "util/clip_unified_metrics.py": "e4e6dd7421db5a44effaf1679063d8c2fe4b18f343a46d5821f0046f61fa7d24",
+      "util/federated_efficiency.py": "77bd8db54dacffa3406431aba1331d91328db438d45894ffd00973b4b0302699",
+      "util/benchmark_protocol.py": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb",
+      "network/CLIP/unified_prompt.py": "9dbfaef68150773919842c232a7e13af0141af558bb0ee80aa14671802722cd3",
+      "network/common/trip_routing.py": "daf65d8e13373c5fcd3040058dde7df2f2bfaf45f8d7e7191e750bca06047263"
+    },
+    "sha256": "056c33ac732a6b56df7339bd49bc4394709d5c4ce4efd9378e85da84ec42e620"
+  },
+  "methods": [
+    "promptfl",
+    "fedpgp",
+    "tripclip"
+  ],
+  "backbones": [
+    "biomedclip",
+    "openai_clip"
+  ],
+  "tests": {
+    "combined_unified_and_launchers": {
+      "run": 31,
+      "passed": 31
+    },
+    "legacy_clip": {
+      "run": 142,
+      "passed": 135,
+      "skipped": 7
+    },
+    "final_prompt_and_launchers_after_metadata_update": {
+      "run": 21,
+      "passed": 21
+    },
+    "distinct_tests": 173,
+    "distinct_passed": 166,
+    "distinct_skipped": 7,
+    "skip_reason": "Existing optional official source repositories / opt-in legacy CLIP-AST GPU smoke"
+  },
+  "native_cases": [
+    {
+      "backbone": "biomedclip",
+      "method": "promptfl",
+      "returncode": 0,
+      "seconds": 21.170082569122314,
+      "output": "/tmp/clip_prompt_gpu_v1/biomedclip/promptfl",
+      "log": "/tmp/clip_prompt_gpu_v1/biomedclip_promptfl.log",
+      "federated_rounds": 3,
+      "visible_clients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "heldout_client": 5,
+      "federated_actual_max_batch": 2,
+      "batch32_synthetic_forward_backward": {
+        "backbone": "biomedclip",
+        "method": "promptfl",
+        "actual_forward_batch": 32,
+        "finite_loss": true,
+        "gradient_scope_checked": true,
+        "parameter_gradient_optimizer_dtype": "float32",
+        "peak_allocated_bytes": 1658789888,
+        "components": {
+          "classification": 3.817399024963379,
+          "contrastive": 0.0,
+          "debias_ce": 0.0,
+          "debias_kl": 0.0,
+          "regularization": 0.0,
+          "total": 3.817399024963379
+        }
+      },
+      "shared_parameters": 12288,
+      "private_parameters_per_client": 0,
+      "trainable_parameters": 12288,
+      "checkpoint_round_and_selection_checked": true,
+      "optimizer_fp32_steps_and_warmup_checked": true,
+      "logical_communication_checked": true,
+      "private_state_and_fixed_keys_checked": true,
+      "code_sha256_at_execution": "fd1f97298d8e1ca6e6642b9a14662a2e46b40e4c3fced9f494ede3d453560ca0",
+      "later_changed_files": [
+        "util/federated_efficiency.py"
+      ]
+    },
+    {
+      "backbone": "biomedclip",
+      "method": "fedpgp",
+      "returncode": 0,
+      "seconds": 22.902288913726807,
+      "output": "/tmp/clip_prompt_gpu_v1/biomedclip/fedpgp",
+      "log": "/tmp/clip_prompt_gpu_v1/biomedclip_fedpgp.log",
+      "federated_rounds": 3,
+      "visible_clients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "heldout_client": 5,
+      "federated_actual_max_batch": 2,
+      "batch32_synthetic_forward_backward": {
+        "backbone": "biomedclip",
+        "method": "fedpgp",
+        "actual_forward_batch": 32,
+        "finite_loss": true,
+        "gradient_scope_checked": true,
+        "parameter_gradient_optimizer_dtype": "float32",
+        "peak_allocated_bytes": 2432321536,
+        "components": {
+          "classification": 3.8251333236694336,
+          "contrastive": 1.2320573329925537,
+          "debias_ce": 0.0,
+          "debias_kl": 0.0,
+          "regularization": 1.2320573329925537,
+          "total": 5.057190895080566
+        }
+      },
+      "shared_parameters": 12288,
+      "private_parameters_per_client": 3136,
+      "trainable_parameters": 15424,
+      "checkpoint_round_and_selection_checked": true,
+      "optimizer_fp32_steps_and_warmup_checked": true,
+      "logical_communication_checked": true,
+      "private_state_and_fixed_keys_checked": true,
+      "code_sha256_at_execution": "fd1f97298d8e1ca6e6642b9a14662a2e46b40e4c3fced9f494ede3d453560ca0",
+      "later_changed_files": [
+        "util/federated_efficiency.py"
+      ]
+    },
+    {
+      "backbone": "biomedclip",
+      "method": "tripclip",
+      "returncode": 0,
+      "seconds": 27.06823492050171,
+      "output": "/tmp/clip_prompt_gpu_v1/biomedclip/tripclip",
+      "log": "/tmp/clip_prompt_gpu_v1/biomedclip_tripclip.log",
+      "federated_rounds": 3,
+      "visible_clients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "heldout_client": 5,
+      "federated_actual_max_batch": 2,
+      "batch32_synthetic_forward_backward": {
+        "backbone": "biomedclip",
+        "method": "tripclip",
+        "actual_forward_batch": 32,
+        "finite_loss": true,
+        "gradient_scope_checked": true,
+        "parameter_gradient_optimizer_dtype": "float32",
+        "peak_allocated_bytes": 2056053760,
+        "components": {
+          "classification": 3.1472623348236084,
+          "contrastive": 0.0,
+          "debias_ce": 3.194424867630005,
+          "debias_kl": 1.339371919631958,
+          "regularization": 3.194424867630005,
+          "total": 6.341687202453613
+        }
+      },
+      "shared_parameters": 49152,
+      "private_parameters_per_client": 0,
+      "trainable_parameters": 49152,
+      "checkpoint_round_and_selection_checked": true,
+      "optimizer_fp32_steps_and_warmup_checked": true,
+      "logical_communication_checked": true,
+      "private_state_and_fixed_keys_checked": true,
+      "code_sha256_at_execution": "fd1f97298d8e1ca6e6642b9a14662a2e46b40e4c3fced9f494ede3d453560ca0",
+      "later_changed_files": [
+        "util/federated_efficiency.py"
+      ]
+    },
+    {
+      "backbone": "openai_clip",
+      "method": "promptfl",
+      "returncode": 0,
+      "seconds": 15.294869184494019,
+      "output": "/tmp/clip_prompt_gpu_v1/openai_clip/promptfl",
+      "log": "/tmp/clip_prompt_gpu_v1/openai_clip_promptfl.log",
+      "federated_rounds": 3,
+      "visible_clients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "heldout_client": 5,
+      "federated_actual_max_batch": 2,
+      "batch32_synthetic_forward_backward": {
+        "backbone": "openai_clip",
+        "method": "promptfl",
+        "actual_forward_batch": 32,
+        "finite_loss": true,
+        "gradient_scope_checked": true,
+        "parameter_gradient_optimizer_dtype": "float32",
+        "peak_allocated_bytes": 951177728,
+        "components": {
+          "classification": 2.206312656402588,
+          "contrastive": 0.0,
+          "debias_ce": 0.0,
+          "debias_kl": 0.0,
+          "regularization": 0.0,
+          "total": 2.206312656402588
+        }
+      },
+      "shared_parameters": 8192,
+      "private_parameters_per_client": 0,
+      "trainable_parameters": 8192,
+      "checkpoint_round_and_selection_checked": true,
+      "optimizer_fp32_steps_and_warmup_checked": true,
+      "logical_communication_checked": true,
+      "private_state_and_fixed_keys_checked": true,
+      "code_sha256_at_execution": "fd1f97298d8e1ca6e6642b9a14662a2e46b40e4c3fced9f494ede3d453560ca0",
+      "later_changed_files": [
+        "util/federated_efficiency.py"
+      ]
+    },
+    {
+      "backbone": "openai_clip",
+      "method": "fedpgp",
+      "returncode": 0,
+      "seconds": 16.43998622894287,
+      "output": "/tmp/clip_prompt_gpu_v1/openai_clip/fedpgp",
+      "log": "/tmp/clip_prompt_gpu_v1/openai_clip_fedpgp.log",
+      "federated_rounds": 3,
+      "visible_clients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "heldout_client": 5,
+      "federated_actual_max_batch": 2,
+      "batch32_synthetic_forward_backward": {
+        "backbone": "openai_clip",
+        "method": "fedpgp",
+        "actual_forward_batch": 32,
+        "finite_loss": true,
+        "gradient_scope_checked": true,
+        "parameter_gradient_optimizer_dtype": "float32",
+        "peak_allocated_bytes": 1112096256,
+        "components": {
+          "classification": 2.211252450942993,
+          "contrastive": 1.0681660175323486,
+          "debias_ce": 0.0,
+          "debias_kl": 0.0,
+          "regularization": 1.0681660175323486,
+          "total": 3.279418468475342
+        }
+      },
+      "shared_parameters": 8192,
+      "private_parameters_per_client": 2112,
+      "trainable_parameters": 10304,
+      "checkpoint_round_and_selection_checked": true,
+      "optimizer_fp32_steps_and_warmup_checked": true,
+      "logical_communication_checked": true,
+      "private_state_and_fixed_keys_checked": true,
+      "code_sha256_at_execution": "fd1f97298d8e1ca6e6642b9a14662a2e46b40e4c3fced9f494ede3d453560ca0",
+      "later_changed_files": [
+        "util/federated_efficiency.py"
+      ]
+    },
+    {
+      "backbone": "openai_clip",
+      "method": "tripclip",
+      "returncode": 0,
+      "seconds": 18.08560848236084,
+      "output": "/tmp/clip_prompt_gpu_v1/openai_clip/tripclip",
+      "log": "/tmp/clip_prompt_gpu_v1/openai_clip_tripclip.log",
+      "federated_rounds": 3,
+      "visible_clients": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "heldout_client": 5,
+      "federated_actual_max_batch": 2,
+      "batch32_synthetic_forward_backward": {
+        "backbone": "openai_clip",
+        "method": "tripclip",
+        "actual_forward_batch": 32,
+        "finite_loss": true,
+        "gradient_scope_checked": true,
+        "parameter_gradient_optimizer_dtype": "float32",
+        "peak_allocated_bytes": 972754432,
+        "components": {
+          "classification": 2.267118453979492,
+          "contrastive": 0.0,
+          "debias_ce": 1.684981346130371,
+          "debias_kl": 0.7717223763465881,
+          "regularization": 1.684981346130371,
+          "total": 3.9520998001098633
+        }
+      },
+      "shared_parameters": 32768,
+      "private_parameters_per_client": 0,
+      "trainable_parameters": 32768,
+      "checkpoint_round_and_selection_checked": true,
+      "optimizer_fp32_steps_and_warmup_checked": true,
+      "logical_communication_checked": true,
+      "private_state_and_fixed_keys_checked": true,
+      "code_sha256_at_execution": "fd1f97298d8e1ca6e6642b9a14662a2e46b40e4c3fced9f494ede3d453560ca0",
+      "later_changed_files": [
+        "util/federated_efficiency.py"
+      ]
+    }
+  ],
+  "native_case_count": 6,
+  "native_fedpgp_search": {
+    "backbone": "biomedclip",
+    "trials": 3,
+    "total_rounds": 9,
+    "criterion": "P_val",
+    "tests_after_selection": 1,
+    "resume_did_not_repeat_test": true,
+    "cost_reports_shared_private_parameters": true,
+    "code_sha256": "056c33ac732a6b56df7339bd49bc4394709d5c4ce4efd9378e85da84ec42e620"
+  },
+  "snapshot_validation": {
+    "snapshot": "/tmp/clip_prompt_snapshot_lzft42ex/code",
+    "files_sha256": {
+      "alg/CLIP/unified.py": "214413bc4ede588fe398bed5228032ce93970263ff8951ef02d7683b3e81ec87",
+      "datautil/clip_unified.py": "41329041ccbecd8bfd06c3abdc962f774b88d8c2ac8f027fe2c46b15bd495f8d",
+      "datautil/isic_split.py": "bd3c942bdddc750a9d4676f7940b338a063c9a8f61cc022557e3afdebc98767c",
+      "main_clip.py": "308ace608b2cbb9887cbbb4f5421f27a8ae5d8d569a874c0c0a8e20c62823f64",
+      "network/CLIP/__init__.py": "0241b6ca5685c0d372ff621c8b3e78e242e1f9e6c6959379bf510d1c0e553427",
+      "network/CLIP/unified.py": "b514ac49b5d5a1d75f2dad0449c20a88af1bcdc4be4c79492690f92582be7d4c",
+      "network/CLIP/unified_lora.py": "dd23a59ed4422bc73b3f75f9e795ce6ee444e5f58ac38a90c07bb226af10671c",
+      "network/CLIP/unified_prompt.py": "9dbfaef68150773919842c232a7e13af0141af558bb0ee80aa14671802722cd3",
+      "network/__init__.py": "dd12a4004811d28646c51c42b5ceadc4e9731399dbe86d0eb876e0d17de66206",
+      "network/common/__init__.py": "6d2d31f3a3ea9a102dd65af6ee15f422ee9910031ebeadfe47e0c6572494243e",
+      "network/common/pego.py": "0c77d499bff70fa9e7e50771af9846d2513afbd7e52596bcee840e34e231cf9a",
+      "network/common/trip_routing.py": "daf65d8e13373c5fcd3040058dde7df2f2bfaf45f8d7e7191e750bca06047263",
+      "run_clip_lora_benchmark.sh": "2e78c1e1ca8ad149660e1cf762e45d1dd09c23ac658b84e6ba391b3781cffc85",
+      "run_clip_prompt_benchmark.sh": "8b3d915a88a1890745bf6ef133229f7872fa31ed6844aa92df075b1bb50f26be",
+      "tools/run_clip_unified.py": "03fef555904dacb02f1711338db07a8c983e0d18f6887549d7e516b27123f1b2",
+      "tools/summarize_clip_unified.py": "e3773821e7cb583aa78591b04978211e5c6cad226ec4c9cb851e623bfba6e2ae",
+      "util/benchmark_protocol.py": "6b1c33e321ce6f028c7b60b7c68135e5b6d3fca4154ab6871e22bde437ef0dbb",
+      "util/clip_unified_metrics.py": "e4e6dd7421db5a44effaf1679063d8c2fe4b18f343a46d5821f0046f61fa7d24",
+      "util/clip_unified_protocol.py": "87f0fbcee268ee4c9a0a1a3e0a6016fd2b4c73cb81f50c4a7c0ce45ecbe49170",
+      "util/federated_efficiency.py": "77bd8db54dacffa3406431aba1331d91328db438d45894ffd00973b4b0302699"
+    },
+    "fold_experiments": 36,
+    "lr_trials": 108,
+    "preflight": [
+      {
+        "backbone": "biomedclip",
+        "validation_only": true,
+        "visible_clients": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "heldout": {
+          "client": 0,
+          "images": 12364
+        }
+      },
+      {
+        "backbone": "openai_clip",
+        "validation_only": true,
+        "visible_clients": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "heldout": {
+          "client": 0,
+          "images": 12364
+        }
+      }
+    ],
+    "shell_all_is_prompt_only": true
+  },
+  "reference_files": {
+    "PromptFL_utils": {
+      "url": "https://raw.githubusercontent.com/PEILab-Federated-Learning/PromptFL/da401e7896d2df5e4a794a58f37d108c5d05237b/utils.py",
+      "sha256": "7d5f71bf5a6ce6e965f0a96fc3bcd15c9335091222105e2016f7e8c7408b1bf8"
+    },
+    "FedPGP_trainer": {
+      "path": "archive/reference/SAM/code/Prompt/FedPGP/trainers/fedpgp.py",
+      "sha256": "18ea8a332feeb79ad4ec81c25e228c1258ee7fe161e4fe0e61522f36342c1af2"
+    },
+    "TRIP_router": {
+      "path": "archive/reference/SAM/code/Prompt/TRIP/utils/generate_weights_multi.py",
+      "sha256": "b705104104d02ef1fb4d18f08f239863ecdbb79e81ea4efee03980c49f3b4198"
+    }
+  },
+  "logs": {
+    "/tmp/clip_prompt_native_probe.log": "918eb7443e862fca801cdd898504bcc772a96dbb53c3de09968b7852c2f7013e",
+    "/tmp/clip_prompt_gpu_validation.log": "e834afc8f43f1ef5a6d4eda534a9b469b59575288fd0aa133cf4603d7b12feb9",
+    "/tmp/clip_prompt_combined_tests.log": "bf982943fae20f7d6c9fd6f866a5862acd84bc3c9fa1d220889b1799e512cc51",
+    "/tmp/clip_prompt_final_tests.log": "0895ea2866b6f4e45289a486add53eaad88f8be2df3871696377a7355ee45c7e",
+    "/tmp/clip_prompt_legacy_tests.log": "3a5cf7435c0d6100bf56c36120c75c1f480c96a934d1af0765c316a1df3ccc42",
+    "/tmp/clip_prompt_snapshot_validation.log": "c45c4d9dfd0ee46a41e026dd024c74bab5f4a06900a1a569c6d6fcd7cef8b71b",
+    "/tmp/clip_prompt_native_search.log": "d85a680f67edaf41f61c89b88b70d0807c46c2c85cf8105afeb34503c0c8fa22"
+  },
+  "limits": [
+    "Federated correctness runs cap each source train/validation/test set and heldout test set to two images, for three rounds.",
+    "Actual batch32 forward/backward uses synthetic images; it verifies batch/gradient/memory execution, not dataset accuracy or full-run resource usage.",
+    "The six native-case runs preceded the addition of shared/private parameter fields to efficiency metadata. Training/model core is unchanged; final Prompt tests and native FedPGP search cover the updated fields."
+  ]
+}

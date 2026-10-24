@@ -11,10 +11,10 @@ from types import SimpleNamespace
 import torch
 from torch import nn
 
-from alg.promptfl_vlm import promptfl_vlm, promptfl_config
+from alg.VLM.promptfl_vlm import promptfl_vlm, promptfl_config
 from tests.test_vlm_fedavglora import llava_med, DummyHFModel
 from tests.test_vlm_fedsalora import cli_args
-from util.evalandprint_vlm import _fingerprint, _last_ckpt, save_vlm_checkpoint, load_vlm_resume
+from util.vlm.evaluation import _fingerprint, _last_ckpt, save_vlm_checkpoint, load_vlm_resume
 
 
 class TinyPrompt(llava_med.LLaVAMedModel):

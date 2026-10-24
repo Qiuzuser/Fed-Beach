@@ -1,341 +1,130 @@
 # Fed-Beach
 
-Personalized Federated Learning benchmark for CLIP-based medical image classification, built on [PersonalizedFL](https://github.com/microsoft/PersonalizedFL) and extended for BiomedCLIP.
+用于医学任务的联邦微调实验框架，统一比较 CLIP、SAM 和 VLM 的全参数微调，以及 LoRA、Prompt、Adapter、Selective 四类参数高效微调方法。
 
-## Features
+每个骨干包含一个全参数基线和12个PEFT方法；每种PEFT范式分别选择一个全局、个性化、泛化方法。各方法均报告 G/P/U/O，方法分组不限制其评价范围。
 
-- Leave-one-out evaluation on **Fed-ISIC2019**, **Fed-GDR**, **Camelyon17**, and **Fed-COVID-XR**
-- VLM evaluation on SLAKE (six clients), with VQA-RAD as the unseen domain
-- Metrics: **A_G** (global), **A_P** (personalized), **A_U** (unseen), **Ō** (overall)
-- Non-quantized BiomedCLIP and LLaVA-Med with BF16 fine-tuning
-- Resume, early stopping, checkpoint saving, and loss-curve plotting
+## 当前实验范围
 
-## Implemented Methods
-
-The CLIP benchmark retains **13 methods**: FedAvg full fine-tuning as the
-baseline, plus the following four families.
-
-| Fine-tuning family | Global | P | U |
+| 实验 | 骨干 | 数据与客户端 | 指标 |
 |---|---|---|---|
-| LoRA | FedLoRA | FedSA-LoRA | FedAvg + PEGO-CLIP† |
-| Prompt | PromptFL | FedPGP | TRIP-CLIP |
-| Adapter | FedCLIP | FedMedCLIP | FedAvg + CLIP-Adapter† |
-| Selective | Selective Layer FT | FedSelect | FedAvg + CLIP-AST† |
+| CLIP八分类 | BiomedCLIP ViT-B/16＋PubMedBERT、OpenAI CLIP ViT-B/16 | Fed-ISIC2019，23,170张图像，6个来源/设备客户端 | BACC |
+| SAM二值语义分割 | SAM ViT-B、MedSAM ViT-B | Nuclei_1024，887张图像，7个组织/数据集客户端 | Dice（DSC） |
+| VLM医学问答 | LLaVA-Med v1.5-Mistral-7B、LLaVA v1.6-Mistral-7B（NeXT） | SLAKE-EN、VQA-RAD、VQA-Med 2019、PathVQA，57,173条QA，4个来源客户端 | Normalized EM：All/Open/Closed |
 
-PEGO is the published spelling of the method called FEGO in the experiment plan.
-† denotes a federated adaptation. Column labels specify benchmark grouping;
-every method is evaluated on G/P/U/O, and a U label does not imply that the
-original paper proposed a federated domain-generalization method.
-CLI names and model mappings are in [the method roster](docs/CLIP_METHODS.md).
+固定划分约为7∶1∶2，按客户端留一；每折仅使用可见客户端的训练集与验证集。数据数量、分组限制、跨来源重叠排除和准备方式见 [dataset/README.md](dataset/README.md)。
 
-The VLM benchmark also retains **13 methods**: FedAvg full fine-tuning
-(`fedavg_vlm`) plus the following twelve methods.
+## 统一实验入口
 
-| Fine-tuning family | Global | P | U |
-|---|---|---|---|
-| LoRA | FedAvg + LoRA | FedSA-LoRA-LLaVA† | FedAvg + PEGO-LLaVA† |
-| Prompt | PromptFL-LLaVA | FedPGP-LLaVA† | TRIP-LLaVA† |
-| Adapter | FedDAT-LLaVA† | C2A-LLaVA | FedSDAF-LLaVA† |
-| Selective | Selective Layer FT-LLaVA† | SubFLOT‡-LLaVA† | FedAvg + SPIDER‡ |
-
-CLI names, reproduction notes and cleanup compatibility are in
-[the VLM method roster](docs/VLM_METHODS.md).
-Current H20 runs and FedSA comparisons use `VLM_new/`; see
-[VLM experiment artifacts](docs/VLM_ARTIFACTS.md) for result locations and retention rules.
-
-## Quick Start
-
-The current experiment contract is documented in [BENCHMARK_PROTOCOL.md](BENCHMARK_PROTOCOL.md).
-New runs use `CLIP_v3/` and `VLM_v3/`; historical results keep their original protocol.
-
-There are exactly five experiment launchers:
-
-| Experiment | Launcher | Folds |
+| Shell入口 | 骨干 | Python训练入口 |
 |---|---|---|
-| Fed-ISIC2019 | `run_isic_benchmark.sh` | 6 |
-| Fed-GDR | `run_gdr_benchmark.sh` | 6 |
-| Camelyon17 | `run_camelyon17_benchmark.sh` | 5 |
-| Fed-COVID-XR (QU / GZ / UMontreal / RSNA) | `run_covidxr_benchmark.sh` | 4 |
-| SLAKE → VQA-RAD | `run_vlm_benchmark.sh` | Fixed unseen dataset |
+| `run_biomedclip_benchmark.sh` | BiomedCLIP | `main_clip.py` |
+| `run_openai_clip_benchmark.sh` | OpenAI CLIP | `main_clip.py` |
+| `run_sam_benchmark.sh` | SAM ViT-B | `main_sam.py` |
+| `run_medsam_benchmark.sh` | MedSAM | `main_sam.py` |
+| `run_llava_med_benchmark.sh` | LLaVA-Med | `main_vlm.py` |
+| `run_llava_next_benchmark.sh` | LLaVA-NeXT | `main_vlm.py` |
+
+每个Shell入口固定一个骨干，可选择 `all`、`lora`、`prompt`、`adapter`、`selective`、具体方法，以及全部或单个留出折。`full_lora`选择全参数基线与三个LoRA方法。VLM只有一个Python训练入口，由方法注册表选择具体实现。
+
+先预览任务，以下命令不启动训练：
 
 ```bash
-# CLIP: GPU IDs, method selection, unseen client (all are optional)
-bash run_isic_benchmark.sh 0,1 all all
-bash run_gdr_benchmark.sh 0 fedavglora all
-bash run_camelyon17_benchmark.sh 1 fedselect 2
-bash run_covidxr_benchmark.sh 0,1 all all
-
-# COVID-XR requires the audited fixed split; see docs/COVIDXR_SPLIT.md.
-
-# VLM: GPU IDs, method selection
-bash run_vlm_benchmark.sh 0 all
-bash run_vlm_benchmark.sh 0,1,2,3 fedavglora_vlm
-
-# List method names and configuration variables without launching training
-bash run_isic_benchmark.sh --help
-bash run_vlm_benchmark.sh --help
+bash run_biomedclip_benchmark.sh 0 all all --plan_only
+bash run_openai_clip_benchmark.sh 1 all all --plan_only
+SAM_PLAN_ONLY=1 bash run_sam_benchmark.sh 0 all all
+SAM_PLAN_ONLY=1 bash run_medsam_benchmark.sh 1 all all
+bash run_llava_med_benchmark.sh 0 all all --plan_only
+bash run_llava_next_benchmark.sh 1 all all --plan_only
 ```
 
-CLIP `all` runs exactly these 13 methods; each can also be selected by its CLI
-name. The former `extended` selection and retired method aliases are no longer
-accepted. `fedmedclip` is the complete masked FAM + private MLP implementation;
-historical simplified/full checkpoints cannot resume under the corrected recipe.
-See [FedMedCLIP reproduction choices](docs/CLIP_FedMedCLIP.md), [PEGO settings and adaptation](docs/CLIP_FedAvg_PEGO.md) and
-[TRIP settings and adaptation](docs/CLIP_TRIP.md).
-[CLIP-AST settings and adaptation](docs/CLIP_FedAvg_AST.md) preserves selection in
-both encoders, adds an explicitly accounted search phase, and uses sample-weighted
-FedAvg on the shared selected parameters. Run `bash run_isic_benchmark.sh 0 clipast all`
-(or another CLIP dataset launcher). VLM `all` runs its
-13 selected methods. Rerun the same command to resume compatible
-checkpoints; separate resume scripts are unnecessary.
+CLIP和VLM默认采用0.3×、1×、3×三档学习率搜索，仅依据可见validation选择候选。SAM统一入口按方法配置运行；每个骨干默认13方法×7折。任务计划会列出实际训练参数和输出位置。
 
-COVID-XR uses one fixed, audited four-source manifest for all methods and training
-seeds. Raw images are unchanged; CT, ambiguous labels and matched QU copies
-are excluded by manifest, preserving original-source patient groups. Missing
-classes or unresolved QU patient identities block strict
-patient-isolated training. See [the data audit protocol](docs/COVIDXR_SPLIT.md).
+数据、模型权重及运行环境准备完整后，移除 `--plan_only` 或 `SAM_PLAN_ONLY=1` 即可执行。完整参数见各入口的 `--help` 和 [VLM启动说明](docs/VLM_LAUNCHERS.md)。
 
-Selective Layer FT now implements the paper's dynamic client-specific block
-selection (`lastkblocks` is only the legacy CLI identifier). Only original visual
-Transformer block parameters can update; the text classifier and everything
-outside those blocks stay frozen. SGD, selection defaults, official-code fixes,
-probe costs and the required fresh output directory for historical runs are
-documented in [Selective Layer FT reproduction](docs/CLIP_Selective_Layer_FT.md).
+## 方法与协议
 
-FedSelect now partitions original visual block parameters into shared/private
-coordinates, with official SGD lr=0.05 and full private/shared LocalAlt passes.
-Its one cycle per round makes **two data passes**, explicitly recorded as a
-budget exception. See [FedSelect reproduction](docs/CLIP_FedSelect.md) for
-mask semantics, server G/U construction and incompatible historical Adapter runs.
+| 范式 | CLIP | SAM / MedSAM | VLM |
+|---|---|---|---|
+| LoRA | [统一LoRA框架](docs/CLIP_UNIFIED_LORA.md) | [统一LoRA框架](docs/SAM_UNIFIED_LORA.md) | [全参数与LoRA框架](docs/VLM_UNIFIED_FULL_LORA.md) |
+| Prompt | [统一Prompt框架](docs/CLIP_UNIFIED_PROMPT.md) | [统一Prompt框架](docs/SAM_UNIFIED_PROMPT.md) | [统一Prompt框架](docs/VLM_UNIFIED_PROMPT.md) |
+| Adapter | [统一Adapter框架](docs/CLIP_UNIFIED_ADAPTER.md) | [统一Adapter框架](docs/SAM_UNIFIED_ADAPTER.md) | [统一Adapter框架](docs/VLM_UNIFIED_ADAPTER.md) |
+| Selective | [统一Selective框架](docs/CLIP_UNIFIED_SELECTIVE.md) | [统一Selective框架](docs/SAM_UNIFIED_SELECTIVE.md) | [统一Selective框架](docs/VLM_UNIFIED_SELECTIVE.md) |
 
-VLM full FedAvg trains the CLIP vision encoder, projector, and complete Mistral
-LLM, using the CoVFT full-FT baseline's AdamW recipe and sample-weighted FedAvg.
-Historical frozen-vision checkpoints are incompatible; see [VLM FedAvg](docs/VLM_FedAvg.md).
+CLI名称及完整方法表：[CLIP](docs/CLIP_METHODS.md)、[SAM](docs/SAM_METHODS.md)、[VLM](docs/VLM_METHODS.md)。其中 † / ‡ 表示本文实验中的方法适配，具体改动见对应框架文档。
 
-VLM FedAvg+LoRA freezes CLIP, trains LoRA on all Mistral Q/K/V/O and
-gate/up/down projections, and fully trains the projector. It transfers the
-requested CLIP-LoRA recipe (alpha=1, dropout=0.25, AdamW with cosine
-decay), with rank=16 as requested for the PEGO parameter-budget comparison,
-to VQA, with sample-weighted A/B aggregation and independent resumable
-client optimizer states. See [VLM FedAvg+LoRA](docs/VLM_FedAvg_LoRA.md)
-for the source, adaptation choices, and checkpoint compatibility.
+公共约定：
 
-FedSA-LoRA-LLaVA† uses the same seven projection locations with the official
-FedSA LLM recipe: SGD lr=0.005, r=8, alpha=16, dropout=0.05. A and the full
-projector are sample-weighted; B stays private during training. Evaluation
-uploads and arithmetically averages visible clients' B for G/U, without
-overwriting private B. See [VLM FedSA-LoRA](docs/VLM_FedSA_LoRA.md).
+- CLIP和SAM采用非量化FP32，关闭AMP/TF32；VLM采用非量化BF16计算，可训练主参数、累积梯度、优化器状态及敏感归约保持FP32，关闭TF32。
+- G评价全局模型在可见客户端测试集上的宏平均；P评价聚合、广播后的客户端模型并保留方法规定的私有状态；U评价全局模型在留出客户端全部数据上的表现；O=(G+P+U)/3。
+- G/U方法依据G_val选模，P方法依据P_val选模。测试集与U不参与调参或选模，各能力使用同一最佳检查点。
+- 最多200轮，每轮验证，至少50轮；40次验证未超过独立早停参考值加0.001则早停。任意严格验证新高立即保存最佳完整状态，平局保留较早轮；每10轮及结束时保存最新状态。
+- 本地通常每轮1个完整epoch；CLIP batch=32，SAM batch=4，VLM micro-batch=2、梯度累积64次。方法特有的损失、聚合、私有参数和优化器生命周期按各自协议保留。
+- 结果同时记录最佳轮与实际停止轮、训练参数量、通信量、显存峰值，以及各折G/P/U/O；最终跨留出折取平均。
 
-FedAvg + PEGO-LLaVA† (`fedpego_vlm`) freezes CLIP and the original Mistral
-weights, adding four rank-four groups to all seven Mistral projections and
-fully training the projector. It extends the official Preserve/Diversify
-penalties to all seven locations and averages each group's A/B separately,
-plus the projector. The source recipe uses Adam lr=5e-4, lambda=1e-3,
-unit scaling, no LoRA dropout and no scheduler. Exact tiled regularization
-limits intermediate memory; the full 7B training cost has not been measured.
-See [VLM PEGO settings, adaptation and tests](docs/VLM_FedAvg_PEGO.md).
+精度细节见 [数值精度协议](docs/NUMERICAL_PRECISION_PROTOCOL.md)。CLIP固定分类与冻结参考文本统一为 `This is a dermoscopic image of {class_name}.`；可学习Prompt保留各方法的上下文构造。VLM使用官方 `mistral_instruct` 与统一短答指令，见 [生成协议](docs/VLM_GENERATION_PROTOCOL.md)。
 
-PromptFL-LLaVA† (`promptfl_vlm`) freezes CLIP, the projector and all original
-Mistral parameters, training only 16 input soft tokens. It uses the official
-PromptFL SGD recipe (lr=1e-3, momentum=0.9, wd=5e-4), one constant warmup
-epoch at 1e-5, epoch-wise cosine decay and equal client averaging. The BF16
-backbone receives a BF16 view of FP32 master prompts; client momentum,
-schedulers and RNG state resume independently. Historical AdamW checkpoints
-are incompatible. See [VLM PromptFL reproduction](docs/VLM_PromptFL.md).
+## 环境、数据和模型准备
 
-FedPGP-LLaVA† (`fedpgp_vlm`) also freezes the projector and both original
-encoders. Its input prompt follows the image tokens: a shared 16-token prompt
-plus private rank-four factors. Only the shared prompt is sample-weighted
-and broadcast; G/U use the shared prompt and P retains the local factors.
-The official SGD/contrastive recipe is adapted to pre-answer LLM features,
-with a frozen no-soft-prompt reference. This feature adaptation and the
-choice to freeze the projector are explicit in [VLM FedPGP](docs/VLM_FedPGP.md).
+CLIP/SAM与VLM分别使用匹配的Python/PyTorch环境。CLIP的当前补充依赖位于 `requirements-clip-unified.txt`，需配合已有PyTorch、torchvision及科学计算/数据处理依赖；旧 `requirements.txt` 和 `requirements-clip.txt` 记录历史环境。
 
-TRIP-LLaVA† (`trip_vlm`) freezes CLIP, the complete projector, and Mistral.
-Only a bank of 4 input prompt experts with 4 tokens each is trained, matching
-PromptFL's current 16-token parameter budget. Frozen CLIP tokens drive capacity
-clustering and Hungarian matching to static orthogonal keys. Training uses
-answer CE plus the requested `KL(prompt || frozen base)` VQA anchor, and the
-official per-round AdamW reset with lr=5e-4 and gamma=0.8. Each expert is
-sample-weighted and broadcast; G/P/U use the same bank. The reverse KL, budget,
-and use of the broadcast model instead of the script's auxiliary Beta/EMA model
-are explicit adaptations in [VLM TRIP](docs/VLM_TRIP.md).
-
-FedDAT-LLaVA† (`feddat_vlm`) freezes CLIP and the original Mistral parameters,
-training the complete projector and shared/private ReLU adapters after each FFN.
-The official reduction factor16 gives width256 for Mistral-7B. Training uses
-three forwards and two sequential updates per batch, per-round AdamW reset
-(lr=1e-4, betas=(0.9,0.98), wd=0.01), and the source warmup/linear schedule.
-Only the shared adapter/projector are averaged equally; client round-start
-teacher copies are retained and checkpointed separately. G/U use the shared
-branch; P uses the DAT branch. The paper/image KL direction differs from the
-released function; this choice and all LLaVA adaptations are documented in
-[VLM FedDAT](docs/VLM_FedDAT.md). Historical FedDAT checkpoints are incompatible.
-
-C2A-LLaVA† (`c2a_vlm`, w/o label embedding) freezes CLIP and the original
-Mistral weights. One shared factorized hypernetwork generates a bottleneck
-adapter after every FFN; the projector is fully trained. Image/question
-prefixes supply context, excluding all gold answers. Hypernetwork parameters
-and the projector are averaged by training QA count. The official code recipe
-uses r=16, embedding size8, factor size32, and per-round AdamW lr=3e-4,
-wd=0.01 with no scheduler. G/P use the same broadcast model and input batches;
-context-dependent adapters require no private model state. Causal conditioning,
-batched generation and paper/code differences are explicit in
-[VLM C2A](docs/VLM_C2A.md).
-
-FedSDAF-LLaVA† (`fedsdaf_vlm`) trains shared invariant and private aware GELU
-adapters after every Mistral FFN, plus the full projector. CLIP and original
-Mistral weights remain frozen. Source reduction4 gives width1024; source SGD
-uses lr=1e-3, momentum0.9, wd=5e-4 and persistent StepLR. Four forwards alternate
-two answer-token CE+KL updates per batch. Paper Eq.6 sample-weighted averaging
-replaces the source's defective zero-delta server step; shared SCAFFOLD controls
-are corrected and counted in communication. DA remains private, G/U use DI,
-and P uses broadcast DI with local DA. This is an explicit paper/code adaptation,
-not the released GA extension; defaults, costs and differences are documented in
-[VLM FedSDAF](docs/VLM_FedSDAF.md).
-
-Selective Layer FT-LLaVA† (`selectivelayer_vlm`) dynamically selects original
-Mistral decoder blocks from source-client training gradients. CLIP, embeddings,
-final norm and lm_head stay frozen; the full projector always trains. Each block
-is sample-weighted over its selecting clients, then the updated union is broadcast
-to all clients. Source defaults use SGD lr=0.01, no momentum/decay, one selected
-block and reselection each round. The source default lambda=0 disables the joint
-agreement penalty; nonzero `--sel_balance` enables it. Full-block gradient probing
-adds a training-data pass and can require substantial memory, despite the small
-SGD budget. Defaults versus the paper's QA settings, source fixes, communication
-and resume behavior are documented in [VLM Selective Layer FT](docs/VLM_Selective_Layer_FT.md).
-
-SubFLOT‡-LLaVA† (`subflot_vlm`) follows the supplied structured adaptation:
-compact OT distances between global and historical weights select original
-attention/MLP modules under a parameter budget (default 5% of the LLM, plus the
-full projector). CLIP, embeddings, all RMSNorms and lm_head remain frozen.
-Source proximal SGD uses lr=0.01, mu=0.5 and global/history mixing alpha=0.5.
-Modules are averaged over their selecting clients; personalized dispatches
-after aggregation define P, while G/U use the canonical global model.
-This replaces neuron pruning/OTA and retains the full 7B forward path.
-Global-union synchronization and personalized anchors are both counted in
-communication. Sources, SAR coefficient differences and the reconstruction
-choices are documented in [VLM SubFLOT](docs/VLM_SubFLOT.md).
-
-FedAvg + SPIDER‡ (`spider_vlm`) trains the original last two decoder blocks
-and full projector, with CLIP and all other parameters frozen. Each AdamW
-step uses the source's cumulative-gradient importance mask and immutable
-pretrained anchor; all candidate tensors are sample-weighted by FedAvg.
-LLM/projector learning rates are 2e-4/2e-5. Source-code defaults, the paper's
-different gradient-momentum description, FP32 master updates, dense
-communication accounting and the federated adaptation are documented in
-[VLM SPIDER](docs/VLM_SPIDER.md).
-
-CLIP uses one serial task queue per GPU, distributing method/fold pairs across
-GPUs. VLM runs methods sequentially: PEFT distributes clients over the listed
-GPUs; full FedAvg trains clients serially on the first listed GPU.
-An omitted GPU argument uses `CUDA_VISIBLE_DEVICES`, or GPU 0 if unset.
-
-Activate the appropriate Python environment first, or set `CLIP_PYTHON` /
-`VLM_PYTHON` to an interpreter path. CLIP defaults to `/data/zlh/databases/`;
-set `CLIP_DATA_ROOT` to the parent of `fed-isic2019/`, `FedGDR/`,
-`camelyon17_v1.0/`, or `FL-COVID-XR/` as appropriate. VLM paths use `VLM_DATA_ROOT`
-and `VLM_MODEL`. Output roots and seeds are configurable via `CLIP_SAVE_DIR`,
-`CLIP_SEED`, `VLM_SAVE_DIR`, and `VLM_SEED`.
-
-Camelyon17 now requires a fixed patient-disjoint split targeting 80/10/10.
-Prepare it once with `python tools/prepare_camelyon17_split.py --root /data/zlh/databases/camelyon17_v1.0`.
-All methods, seeds and folds reuse this audited manifest; old image-level split
-checkpoints are incompatible. See [preparation and leakage checks](docs/CAMELYON17_SPLIT.md).
-Its launcher uses the separate output root `CLIP_v3/Camelyon17_patient_80_10_10/`.
-
-GDRBench keeps each source's official `train.txt` intact and splits `crossval.txt`
-into stratified validation/test halves (approximately 80/10/10 overall).
-The split seed is fixed at 0, independent of training seeds and held-out folds.
-The held-out domain uses all its images for U. Old split checkpoints are incompatible;
-the default output root is `CLIP_v3/GDR_official_train_crossval_halves/`.
-See [counts, provenance and split limitations](docs/GDR_SPLIT.md).
-
-All launchers use 200 maximum rounds, one local epoch by default (CLIP FedSelect
-uses the two-pass LocalAlt exception above), evaluation every five
-rounds, patience eight, and at least 50 training rounds. Batch size is 32 for CLIP
-and 16 for VLM. Method-specific optimizer settings remain in the algorithms and
-learning rates/structural settings in each launcher.
-Slurm can submit these same scripts directly with cluster-specific `sbatch`
-resource options. The environment setup
-utility is at `tools/setup_vlm_env.sh`; the optional GPU diagnostic is at
-`tests/test_parallel_gpu.sh`. Historical upload scripts are archived.
-
-For the prepared H20 VLM environment, run `source tools/activate_vlm_env.sh`.
-See [environment, local weights and offline GPU verification](docs/VLM_ENVIRONMENT.md)
-for the pinned dependencies, compatibility settings and required dataset layout.
-Run `python -u tools/run_vlm_suite.py --root VLM_new --gpu 0` in that environment
-to queue the nine LoRA/Prompt/Adapter methods with per-method artifacts and live
-summary tables. See [suite usage and recording policy](docs/VLM_ENVIRONMENT.md#九方法实验队列).
-
-## Results
-
-CLIP logs and per-fold outputs are under each launcher's `CLIP_v3/` dataset
-directory (GDR and Camelyon17 use the split-specific roots above).
-Each launcher refreshes `results.md` and `results.html` in its output directory
-after its selected tasks finish successfully. The VLM benchmark launcher defaults
-to `VLM_v3/`; the nine-method suite defaults to `VLM_new/<algorithm>/` and refreshes
-`results.md`, `results.csv`, and `results.json` in `VLM_new/` during training.
-Historical root-level `results_*.md` / `results_*.html` reports are preserved in
-`archive/reports/`. Raw experiment directories and checkpoints remain in place.
+VLM固定依赖及环境准备入口为：
 
 ```bash
-# Read-only progress and scores, or refresh periodically
-python tools/aggregate_results.py --save_dir CLIP_v3/ISIC --folds 6 --print
-python tools/aggregate_results.py --save_dir CLIP_v3/ISIC --folds 6 --watch --interval 10
-
-# Write reports inside the selected dataset output directory
-python tools/aggregate_results.py --save_dir CLIP_v3/ISIC --folds 6
+bash tools/vlm/setup_vlm_unified_env.sh
 ```
 
-The result tool distinguishes final result files from CSV-only observations;
-CSV existence does not prove that a process is running. See the current
-[usage guide](docs/USAGE_GUIDE.md) and [leave-one-domain-out guide](docs/LEAVE_ONE_OUT_README.md).
+该脚本默认使用Python 3.10，在 `.venv-vlm-unified/` 安装 `requirements-vlm-unified.txt`。两种VLM骨干沿用各自固定版本的官方实现，资产准备工具记录代码版本和权重校验值。
 
-## Tests and archive
+数据与模型准备工具：
 
 ```bash
-python -m unittest discover -s tests -t . -q
-# Alternatively, when pytest is installed:
-python -m pytest
+python tools/clip/prepare_isic2019_split.py --help
+python tools/clip/prepare_clip_unified_models.py --help
+python tools/sam/prepare_nuclei_split.py --help
+python tools/sam/verify_sam_labels.py --help
+.venv-vlm-unified/bin/python tools/vlm/prepare_vlm_data.py --help
+.venv-vlm-unified/bin/python tools/vlm/prepare_vlm_unified_assets.py --help
 ```
 
-Current CPU regression tests are in `tests/`. They exercise small fixtures and
-mock launcher commands without downloading models or running real experiments.
-The CPU VLM fixtures substitute GPU-only dependencies; GPU optimizer execution
-is outside these tests. Default discovery excludes archived scripts.
+数据路径、模型权重路径及Python解释器可通过入口参数或环境变量指定。SAM示例变量为 `SAM_DATA_ROOT`、`SAM_SPLIT_DIR`、`SAM_CHECKPOINT`、`MEDSAM_CHECKPOINT`、`SAM_PYTHON`；CLIP与VLM变量见入口帮助。
 
-[archive/README.md](archive/README.md) records the migration and replacements.
-Archived files retain their original bytes; `archive/manifest.json` records
-source paths, archive paths and SHA-256 checksums. They are historical records,
-not supported experiment entry points.
+Git保存代码、说明、来源/校验信息、固定划分元数据和选定的结果报告。原始图像/数组、Parquet、压缩包、完整VQA记录、模型权重、运行快照和原始预测由 `.gitignore` 排除。VLM完整问答清单需从本地来源数据准备，不能仅凭仓库中的manifest直接训练。
 
-The [2026-09-24 CLIP cleanup archive](archive/retired_clip_20260924/README.md)
-preserves retired method files and pre-cleanup snapshots of shared files.
-The [2026-09-25 VLM cleanup archive](archive/retired_vlm_20260925/README.md)
-preserves seven retired algorithms and the pre-cleanup VLM model snapshot.
-Datasets, raw results and checkpoints remain in their original locations.
+## 结果与验证
 
-## Project Structure
+当前入口默认将输出写到 `result/CLIP/`、`result/SAM/`、`result/VLM/` 的相应协议、骨干和方法目录；可使用输出路径选项覆盖。详细汇总命令见 [tools/README.md](tools/README.md)。
 
-```
-alg/           # Federated learning algorithms
-network/       # Model definitions (BiomedCLIP and LLaVA-Med)
-datautil/      # Dataset loading and preprocessing
-util/          # Training, evaluation, model selection
-tools/         # Result aggregation, monitoring, plotting, environment setup
-tests/         # Current regression tests and optional GPU diagnostic
-docs/          # Current guides and annotated parameter reference
-archive/       # Legacy tools, original reference code, historical reports
-CLIP/          # Experiment outputs (weights/logs excluded from git)
-CLIP_v3/       # Current CLIP protocol outputs
-VLM_v3/        # Current VLM protocol outputs
+数据隔离、训练/聚合、私有状态和断点恢复测试位于 `tests/`。下面是可独立使用小型数据与模型夹具的基础检查：
+
+```bash
+# 在CLIP/SAM环境中
+python -m unittest tests.test_isic_split tests.test_nuclei_sam tests.test_sam_main tests.test_clip_unified -q
+
+# 在VLM环境中
+.venv-vlm-unified/bin/python -m pytest tests/test_vlm_data_split.py tests/test_vlm_main.py tests/test_vlm_launchers.py -q
 ```
 
-## Citation
+完整测试还包含依赖本地资产、参考仓库或显式启用CUDA的检查，需准备相应资源。验证记录保存在 [docs/audits/](docs/audits/)；功能测试结果不代表完整数据集实验性能。
 
-If you use this codebase, please cite the original PersonalizedFL toolkit and the respective method papers.
+## 项目结构
 
-## License
+```text
+alg/             # CLIP / SAM / VLM联邦训练与聚合
+network/         # CLIP / SAM / VLM模型及common组件
+datautil/        # clip / sam / vlm / common数据加载与划分
+util/            # clip / sam / vlm / common协议、指标与辅助工具
+tools/           # clip / sam / vlm / common准备、调度与汇总命令
+dataset/         # 数据说明、来源与固定划分元数据
+tests/           # 回归、集成与可选资产检查
+docs/            # 方法说明、实验协议与验证记录
+main_clip.py     # 当前CLIP单次训练入口
+main_sam.py      # 当前SAM单次训练入口
+main_vlm.py      # 当前VLM单次训练入口
+```
 
-Based on Microsoft PersonalizedFL. See original repository for license details.
+各目录的README说明模块分工。仍有实际调用的历史ISIC入口及VLM精度对照辅助保留；历史源码、参考仓库和旧运行快照在本地 `archive/` 与运行目录中保存，不随Git提交。
+
+## 引用与许可
+
+项目基于 [Microsoft PersonalizedFL](https://github.com/microsoft/PersonalizedFL) 扩展。使用相关方法时请引用其原始论文；方法说明中记录论文与参考实现。许可证见 [LICENSE](LICENSE)。

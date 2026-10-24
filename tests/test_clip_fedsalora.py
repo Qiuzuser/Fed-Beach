@@ -9,12 +9,12 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from alg.fedsalora import _salora_communication, fedsalora
+from alg.CLIP.fedsalora import _salora_communication, fedsalora
 from main_leave_one_out import parse_args
-from network.lora import LoRALinear, inject_lora
+from network.common.lora import LoRALinear, inject_lora
 from tests.test_clip_efficiency import _FakeVisual, _FakeTextTransformer
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.evalandprint import _experiment_fingerprint, load_resume, save_last_checkpoint
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.evaluation import _experiment_fingerprint, load_resume, save_last_checkpoint
 
 
 class TinyFedSAModel(nn.Module):
@@ -33,7 +33,7 @@ class CLIPFedSATests(unittest.TestCase):
         args.n_clients, args.num_classes, args.unseen_client = 3, 2, 2
         args.dataset = 'tiny'
         server = TinyFedSAModel()
-        with patch('alg.fedsalora.modelsel', return_value=(
+        with patch('alg.CLIP.fedsalora.modelsel', return_value=(
                 server, [copy.deepcopy(server) for _ in range(3)], [.5, .5, 0.])):
             algorithm = fedsalora(args)
         loaders = [DataLoader(TensorDataset(torch.randn(n, 4), torch.arange(n) % 2),

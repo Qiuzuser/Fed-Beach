@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools.aggregate_results import collect
-from tools.run_clip_suite import AdoptedProcess, matching_completed, migrate_flat_fedavg, resolved_arguments, stem
-from util.evalandprint import _experiment_metadata
+from tools.clip.aggregate_results import collect
+from tools.clip.run_clip_suite import AdoptedProcess, matching_completed, migrate_flat_fedavg, resolved_arguments, stem
+from util.clip.evaluation import _experiment_metadata
 
 
 class ISICSuiteTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class ISICSuiteTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Cannot verify'):
                 AdoptedProcess({'pid': process.pid, 'command': command + ['different-run']})
             process.communicate(timeout=5)
-            with patch('tools.run_clip_suite.matching_completed', return_value=True):
+            with patch('tools.clip.run_clip_suite.matching_completed', return_value=True):
                 self.assertEqual(adopted.poll(), 0)
             self.assertFalse(task['exit_code_observed'])
         finally:
@@ -33,11 +33,16 @@ class ISICSuiteTests(unittest.TestCase):
             process.stdin.close()
             process.stdout.close()
 
-    def test_completed_fold_requires_matching_recipe_and_both_weights(self):
+    @patch('datautil.clip.isic_split.load_split', return_value=(None, {
+        'protocol': 'isic2019_lesion_content_70_10_20_v2',
+        'assignments_sha256': 'fixed-audited-membership'}, None))
+    def test_completed_fold_requires_matching_recipe_and_both_weights(self, _split):
         with tempfile.TemporaryDirectory() as tmp:
             task = {'command': ['python', '-u', 'main_leave_one_out.py', '--alg', 'fedavg',
                                  '--save_path', tmp, '--unseen_client_id', '0', '--record_details']}
             args = resolved_arguments(task)
+            args.dataset_split_protocol = 'isic2019_lesion_content_70_10_20_v2'
+            args.dataset_split_fingerprint = 'fixed-audited-membership'
             base = stem(task)
             result = {key: .5 for key in ('A_G', 'A_P', 'A_U', 'O_bar', 'best_round', 'stopped_round')}
             Path(str(base) + '_result.json').write_text(json.dumps(result))
@@ -46,6 +51,16 @@ class ISICSuiteTests(unittest.TestCase):
             for suffix in ('.pth', '_last.pth', '_result.txt'):
                 Path(str(base) + suffix).write_text('fixture')
             self.assertTrue(matching_completed(task))
+            config_path = Path(str(base) + '_config.json')
+            current_config = config_path.read_text()
+            stale = json.loads(current_config)
+            stale['arguments']['dataset_split_protocol'] = 'isic2019_lesion_content_70_10_20_v1'
+            stale['experiment_metadata'] = _experiment_metadata(
+                type(args)(**stale['arguments']))
+            config_path.write_text(json.dumps(stale))
+            with self.assertRaisesRegex(ValueError, 'different configuration'):
+                matching_completed(task)
+            config_path.write_text(current_config)
             task['command'] += ['--lr', '.987']
             with self.assertRaisesRegex(ValueError, 'different configuration'):
                 matching_completed(task)

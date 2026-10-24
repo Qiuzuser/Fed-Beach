@@ -1,3 +1,5 @@
+> 本文保留legacy实现与来源说明；当前双骨干v2配置、优化器和选模规则以[统一框架](VLM_UNIFIED_PROMPT.md)为准。
+
 # PromptFL-LLaVA†：输入 Soft Prompt 与官方训练配方
 
 方法入口为 `promptfl_vlm`。原有微调位置符合本项目要求，但优化器、初始化、调度及断点状态存在偏差；现已修正。† 表示将 PromptFL 的 CLIP 分类算法适配到 LLaVA-Med 生成式 VQA，原 PromptFL 论文没有提出这个 LLaVA 版本。
@@ -69,8 +71,8 @@ normalized EM-ACC、O=(G+P+U)/3、验证X严格新高选模、独立min_delta早
 每个客户端每轮Prompt单向传输为 `16×4096×4=262,144 bytes`（256 KiB），上下行合计512 KiB。记录累计到实际停止轮；基座初始化分发、本地checkpoint写盘、生成通信不计入该训练通信口径。Memory为各客户端训练阶段PyTorch peak allocated的最大值，仍包含冻结模型与激活，不应把“小Prompt参数量”理解为“不需要7B基座显存”。
 
 ```bash
-VLM_SAVE_DIR=./VLM_v3/promptfl_sgd_v1 \
-  bash run_vlm_benchmark.sh 0 promptfl_vlm
+# 当前原生统一配方；仅打印计划。完整用法见VLM_LAUNCHERS.md
+bash run_llava_med_benchmark.sh 0 promptfl_vlm all --plan_only
 ```
 
 使用已配置的LLaVA-Med环境，或通过 `VLM_PYTHON` 指定解释器。还可设置 `VLM_MODEL`、`VLM_DATA_ROOT`、`VLM_SEED`。此次修正未启动正式训练。

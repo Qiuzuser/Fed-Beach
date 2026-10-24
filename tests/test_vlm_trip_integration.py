@@ -6,8 +6,8 @@ from unittest.mock import patch
 import torch
 from torch.nn import functional as F
 
-from alg.trip_vlm import train_trip_vlm
-from network.trip_vlm import reverse_kl
+from alg.VLM.trip_vlm import train_trip_vlm
+from network.VLM.trip_vlm import reverse_kl
 from tests import test_vlm_fullft_integration as fixtures
 
 
@@ -78,7 +78,7 @@ class RealTRIPTests(unittest.TestCase):
                 reference = F.cross_entropy(student_logits, target) + reverse_kl(student_logits, teacher_logits)
                 reference_grad = torch.autograd.grad(reference, model.trip_prompt.experts)[0]
                 with patch.object(model, '_encode_train', side_effect=self.encoded), \
-                        patch('network.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)), \
+                        patch('network.VLM.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)), \
                         patch.object(hf.model, '_gradient_checkpointing_func',
                                      wraps=hf.model._gradient_checkpointing_func) as checkpoint_calls:
                     parts = model.forward_trip_objective(images, ['long', 'short'], ['a', 'b'], 'cpu', chunk_tokens=1)
@@ -127,8 +127,8 @@ class RealTRIPTests(unittest.TestCase):
                     full = torch.cat((full, model.hf_model.model.embed_tokens(token[:, None])), dim=1)
                     mask = torch.cat((mask, torch.ones(1, 1, dtype=mask.dtype)), dim=1)
                 with patch.object(model, '_build_prompt', return_value='fixture'), \
-                        patch('network.llava_med.tokenizer_image_token', return_value=ids[0]), \
-                        patch('network.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)), \
+                        patch('network.VLM.llava_med.tokenizer_image_token', return_value=ids[0]), \
+                        patch('network.VLM.llava_med.process_images', side_effect=lambda ims, *a: torch.stack(ims)), \
                         patch.object(model.trip_prompt, 'route', wraps=model.trip_prompt.route) as router:
                     actual = model.generate_answers(images[:1], ['q'], 'cpu', max_new_tokens=4)
                 self.assertEqual(actual, [model.tokenizer.decode(reference)])

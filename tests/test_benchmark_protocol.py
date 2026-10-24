@@ -17,23 +17,21 @@ from unittest.mock import patch
 import torch
 from torch import nn
 
-from util.traineval import test as clip_test
-from alg.fedsalora import fedsalora
-from alg.fedsalora_vlm import fedsalora_vlm
-from alg.algs_vlm import VLM_ALGORITHMS, get_vlm_algorithm
-from alg.fedselect import _local_alt, _MaskLocalAltSGD
-from datautil.prepare_data_vlm import _load_slake_split
+from util.clip.training import test as clip_test
+from alg.CLIP.fedsalora import fedsalora
+from alg.VLM.fedsalora_vlm import fedsalora_vlm
+from alg.VLM.algs_vlm import VLM_ALGORITHMS, get_vlm_algorithm
 from main_leave_one_out import run_single_experiment
 # Load the existing CPU metric fixtures.
 from tests import test_clip_metrics as clip_tests
 from tests import test_vlm_metrics as vlm_tests
-from main_vlm import _parallel_train_round, parse_args as vlm_args
+from util.vlm.legacy import _parallel_train_round, parse_args as vlm_args
 from tests.test_clip_metrics import FakeAlgorithm as ClipAlgorithm
 from tests.test_vlm_metrics import FakeAlgorithm as VLMAlgorithm
-from util.clip_efficiency import CLIPEfficiencyTracker
-from util.evalandprint import evalandprint, load_resume, _efficiency_columns
-from util.evalandprint_vlm import evalandprint_vlm, load_vlm_resume, _fingerprint
-from tools.aggregate_results import _parse_metrics_csv, _parse_result_txt
+from util.clip.efficiency import CLIPEfficiencyTracker
+from util.clip.evaluation import evalandprint, load_resume, _efficiency_columns
+from util.vlm.evaluation import evalandprint_vlm, load_vlm_resume, _fingerprint
+from tools.clip.aggregate_results import _parse_metrics_csv, _parse_result_txt
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,14 +41,14 @@ class BenchmarkProtocolTests(unittest.TestCase):
     def test_vlm_cli_registry_and_checkpoint_compatibility_after_cleanup(self):
         expected = {
             'fedavg_vlm', 'fedavglora_vlm', 'fedsalora_vlm', 'fedpego_vlm',
-            'promptfl_vlm', 'fedpgp_vlm', 'trip_vlm', 'feddat_vlm', 'c2a_vlm',
-            'fedsdaf_vlm', 'selectivelayer_vlm', 'subflot_vlm', 'spider_vlm',
+            'promptfl_vlm', 'fedpgp_vlm', 'trip_vlm', 'selectivelayer_vlm', 'spider_vlm',
         }
         self.assertEqual(set(VLM_ALGORITHMS), expected)
         self.assertEqual(len(VLM_ALGORITHMS), len(expected))
         historical_defaults = {
             'n_prefix_tokens': 20, 'prompt_layer_list': None, 'fedselect_frac': .25,
             'fedselect_probe': 2, 'surgical_n_layers': 8,
+            'adapter_size': 64, 'dat_alpha': .5, 'dat_beta': .5,
         }
         for method in expected:
             with self.subTest(method=method):
@@ -67,7 +65,7 @@ class BenchmarkProtocolTests(unittest.TestCase):
 
     def test_vlm_cli_rejects_retired_methods_and_options(self):
         for method in ('zeroshot_vlm', 'ffalora_vlm', 'fedpeptao_vlm', 'llmadapter_vlm',
-                       'bitfit_vlm', 'fedselect_vlm', 'surgicalft_vlm'):
+                       'bitfit_vlm', 'fedselect_vlm', 'surgicalft_vlm', 'subflot_vlm', 'feddat_vlm', 'c2a_vlm', 'fedsdaf_vlm'):
             with self.subTest(method=method), contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit) as raised:
                     vlm_args(['--alg', method])
@@ -76,7 +74,9 @@ class BenchmarkProtocolTests(unittest.TestCase):
                     get_vlm_algorithm(method)
         for name, value in (('n_prefix_tokens', '20'), ('prompt_layer_list', '0'),
                             ('fedselect_frac', '.25'), ('fedselect_probe', '2'),
-                            ('surgical_n_layers', '8')):
+                            ('surgical_n_layers', '8'), ('subflot_budget_ratio', '.05'), ('adapter_size', '64'), ('dat_alpha', '.5'),
+                            ('dat_beta', '.5'), ('dat_temperature', '3'), ('dat_schedule_epochs', '15'),
+                            ('dat_reduction_factor', '16'), ('c2a_task_dim', '8'), ('c2a_con_dim', '32')):
             with self.subTest(option=name), contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit) as raised:
                     vlm_args(['--' + name, value])
@@ -187,8 +187,7 @@ class BenchmarkProtocolTests(unittest.TestCase):
         self.assertEqual(metrics['deployed_total_params'], 12)
 
     def test_vlm_reports_final_costs_with_best_checkpoint_scores(self):
-        import main_vlm
-
+        from util.vlm import legacy as main_vlm
         class Loader(str):
             dataset = [None]
 
@@ -217,7 +216,7 @@ class BenchmarkProtocolTests(unittest.TestCase):
             with patch.object(main_vlm, 'parse_args', return_value=args), \
                     patch.object(main_vlm, 'N_VLM_CLIENTS', 2), \
                     patch.object(main_vlm, 'CLIENT_NAMES', ['A', 'B']), \
-                    patch.object(main_vlm, 'fed_slake_vlm', side_effect=data), \
+                    patch.object(main_vlm, 'fed_vqa_vlm', side_effect=data), \
                     patch.object(main_vlm, 'get_vlm_algorithm', return_value=lambda _: alg), \
                     patch.object(main_vlm, '_parallel_train_round', side_effect=train), \
                     patch.object(main_vlm, '_plot_loss_curve'):
@@ -226,7 +225,7 @@ class BenchmarkProtocolTests(unittest.TestCase):
             self.assertIn('Best round: 5', text)
             self.assertIn('Actual training rounds: 10', text)
             self.assertIn('Comm. total:               300.00 B', text)
-            best = torch.load(Path(tmp) / f'fedavglora_vlm_r{args.lora_r}_seed0.pth', weights_only=False)
+            best = torch.load(Path(tmp) / f'fedavglora_vlm_r{args.lora_r}_seed0_unseen0.pth', weights_only=False)
             self.assertEqual(best['efficiency']['communication_bytes'], 150)
 
     def test_fedsa_collects_only_visible_b_once_per_evaluation(self):
@@ -249,7 +248,7 @@ class BenchmarkProtocolTests(unittest.TestCase):
         self.assertEqual(alg.server_model.lora_B.item(), 3.)
         self.assertEqual(alg.client_model[0].lora_B.item(), 2.)
         self.assertEqual(alg.client_model[2].lora_B.item(), 4.)
-        with patch('alg.fedsalora.test', return_value=(0., .5)), \
+        with patch('alg.CLIP.fedsalora.test', return_value=(0., .5)), \
                 patch.object(alg, 'prepare_global_evaluation', wraps=alg.prepare_global_evaluation) as prepare:
             for _ in range(5):
                 alg.server_eval(None)
@@ -278,15 +277,6 @@ class BenchmarkProtocolTests(unittest.TestCase):
         self.assertEqual(alg.server_adapter['lora_B'].item(), 3.)
         self.assertEqual(alg.client_adapters[0]['lora_B'].item(), 2.)
 
-    def test_slake_keeps_both_languages(self):
-        rows = [{'q_lang': language, 'location': 'Lung', 'modality': 'X-Ray',
-                 'img_name': 'image.jpg', 'question': question, 'answer': answer}
-                for language, question, answer in [('en', 'Normal?', 'yes'),
-                                                    ('zh', '正常吗？', '是')]]
-        clients = _load_slake_split(rows, '/unused', 'train')
-        self.assertEqual(len(clients[0]), 2)
-        self.assertEqual(clients[0][1]['answer'], '是')
-
     def test_local_training_is_one_complete_pass_and_failures_propagate(self):
         args = vlm_args([])
         self.assertEqual((args.iters, args.local_epochs, args.batch), (200, 1, 16))
@@ -304,37 +294,6 @@ class BenchmarkProtocolTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'cannot be aggregated'):
                 _parallel_train_round(alg, [[]], 0, 1)
 
-        class Loader(list):
-            passes = 0
-
-            def __iter__(self):
-                self.passes += 1
-                return super().__iter__()
-
-        model = nn.Linear(1, 2)
-        loader = Loader([(torch.ones(2, 1), torch.tensor([0, 1]))] * 3)
-        masks = {name: torch.zeros_like(p) for name, p in model.named_parameters()}
-        opt = _MaskLocalAltSGD(model.parameters(), masks, lr=.1)
-        with patch.object(opt, 'step', wraps=opt.step) as step:
-            _local_alt(model, nn.CrossEntropyLoss(), opt, loader, 'cpu')
-        # FedSelect preserves official LocalAlt: one private + one shared pass.
-        self.assertEqual(loader.passes, 2)
-        self.assertEqual(step.call_count, 6)
-
-    def test_unified_vlm_launcher_arguments_without_training(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            stub = Path(tmp) / 'python-stub'
-            stub.write_text(f'#!{sys.executable}\nimport json,sys\nprint(json.dumps(sys.argv[1:]))\n')
-            stub.chmod(0o700)
-            env = dict(os.environ, VLM_PYTHON=str(stub), VLM_SAVE_DIR=tmp)
-            result = subprocess.run(['bash', 'run_vlm_benchmark.sh', '0', 'all'],
-                                    cwd=ROOT, env=env, capture_output=True, text=True, check=True)
-            calls = [json.loads(line) for line in result.stdout.splitlines()]
-            self.assertEqual(len(calls), 13)
-        for args in calls:
-            for flag, expected in {'iters': '200', 'local_epochs': '1', 'batch': '16',
-                                   'eval_every': '5', 'patience': '8', 'min_train_rounds': '50'}.items():
-                self.assertEqual(args[args.index('--' + flag) + 1], expected)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,14 @@
+{
+  "current_entry": "main_vlm.py",
+  "removed_entries": [
+    "main_vlm_adapter.py",
+    "main_vlm_prompt.py",
+    "main_vlm_selective.py",
+    "main_vlm_unified.py"
+  ],
+  "legacy_compatibility_module": "util/vlm_legacy.py",
+  "legacy_has_cli": false,
+  "native_registry": "util/vlm_registry.py",
+  "recipes_unchanged": 26,
+  "formal_training_started": false
+}

@@ -14,10 +14,10 @@ from torch import nn
 
 from tests.test_vlm_fedavglora import llava_med
 from tests.test_vlm_metrics import FakeAlgorithm
-from alg.fedavg_vlm import fedavg_vlm, fullft_config, _cosine_warmup_scale
-from main_vlm import parse_args
-from util.evalandprint_vlm import _fingerprint, save_vlm_checkpoint, load_vlm_resume
-from util.train_vlm import train_vlm
+from alg.VLM.fedavg_vlm import fedavg_vlm, fullft_config, _cosine_warmup_scale
+from util.vlm.legacy import parse_args
+from util.vlm.evaluation import _fingerprint, save_vlm_checkpoint, load_vlm_resume
+from util.vlm.training import train_vlm
 
 
 class TinyVisionTower(nn.Module):
@@ -204,7 +204,7 @@ class FullFTTests(unittest.TestCase):
                     patch.object(algorithm, '_finish_memory_tracking'), \
                     patch.object(algorithm, '_record_download'), \
                     patch.object(algorithm, '_record_upload'), \
-                    patch('alg.fedavg_vlm.train_vlm', side_effect=training):
+                    patch('alg.VLM.fedavg_vlm.train_vlm', side_effect=training):
                 algorithm.client_train(0, [None, None], rnd)
 
         for rnd in (0, 1, 2):

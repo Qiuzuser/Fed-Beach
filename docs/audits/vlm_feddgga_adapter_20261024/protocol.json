@@ -1,0 +1,126 @@
+{
+  "version": "vlm_mistral_adapter_fp32_v1",
+  "method": "feddgga_vlm",
+  "backbone": "llava_med",
+  "seed": 0,
+  "selection_policy": "balanced",
+  "selection_metric": "balanced_val",
+  "precision": {
+    "quantized": false,
+    "autocast": "bf16",
+    "trainable_master": "fp32",
+    "gradients": "fp32",
+    "adam_moments": "fp32",
+    "loss_reductions": "fp32",
+    "tf32": false
+  },
+  "budget": {
+    "rounds": 200,
+    "micro_batch": 2,
+    "accumulation": 64,
+    "effective_batch": 128,
+    "local_epochs": 1,
+    "eval_every": 1,
+    "checkpoint_every": 10,
+    "min_rounds": 50,
+    "patience": 40,
+    "min_delta_stop_only": 0.001,
+    "smoke_samples": 0
+  },
+  "optimizer": {
+    "name": "AdamW",
+    "lr": 5e-05,
+    "projector_lr": 2e-05,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.0,
+    "clip_norm": 1.0,
+    "lifecycle": "persistent_per_client",
+    "state_device": "model",
+    "schedule": "3_percent_warmup_cosine_over_cumulative_client_optimizer_steps",
+    "adapter_lr": 5e-05
+  },
+  "loss": {
+    "answer_and_eos_only": true,
+    "reduction": "sum_answer_CE / accumulated_valid_answer_tokens",
+    "template_boundary_whitespace_supervised": false,
+    "pego_lambda": 0.0,
+    "auxiliary": null
+  },
+  "scope": "all_32_mistral_FFN_output_bottleneck_adapters_plus_full_pretrained_projector",
+  "lora": null,
+  "sequence": {
+    "max_length": 4096,
+    "overflow": "raise_with_sample_id_no_truncation",
+    "reserve_generation_tokens": 64,
+    "template": "official_mistral_instruct",
+    "short_answer_en": "Answer the question using a single word or phrase.",
+    "short_answer_zh": "请用一个词或简短短语回答问题。"
+  },
+  "image_processing": "native; Med square padding centered deterministically; NeXT AnyRes spatial_unpad",
+  "communication_accounting": "FP32 Adapter+Projector upload/broadcast plus two FP64 GA scores per visible client/round; initial deployment excluded",
+  "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "num_return_sequences": 1,
+    "max_new_tokens": 64,
+    "repetition_penalty": 1.0,
+    "no_repeat_ngram_size": 0,
+    "stop": "eos_or_64_new_tokens",
+    "evaluation_context": "one_QA_at_a_time"
+  },
+  "aggregation": "GA_dynamic_weights_shared_by_all_Adapter_and_Projector_tensors",
+  "adapter": {
+    "count": 32,
+    "hidden_size": 4096,
+    "bottleneck_size": 256,
+    "activation": "Tanh",
+    "bias": false,
+    "extra_layer_norm": false,
+    "scale": 1.0,
+    "input_dropout": 0.05,
+    "placement": "after_FFN_down_proj_before_decoder_outer_residual",
+    "residual": "u=FFN(RMSNorm(x)); y=x+u+up(tanh(down(dropout(u))))",
+    "initialization": "both projections Normal(0,0.02); neither zero-initialized",
+    "initialization_alignment": "method/client-independent CPU generator; same seed gives identical factors",
+    "dropout_lifecycle": "enabled only in adapters during local training; disabled in all evaluations/generation",
+    "compute": "upstream FP32 dropout input; BF16 autocast linear projections; FP32 master parameters",
+    "reference": {
+      "repository": "https://github.com/AGI-Edgerunners/LLM-Adapters",
+      "commit": "816657208af4db747803f87ba40a4c71383fed7a",
+      "source_file": "peft/src/peft/tuners/bottleneck.py",
+      "source_sha256": "4d437331f23d51e4318ffeb61606c2308e183e4a7bc4705bd5c21a9cb17efc25",
+      "paper": "https://arxiv.org/abs/2304.01933",
+      "paper_sha256": "42e5adc38d4a762077a7060d3c6b6d84d03c1fca132e3ab2581ef3c1245eac7f",
+      "placement_reference": "https://aclanthology.org/2024.findings-acl.598/",
+      "variant": "output_adapter after each Mistral FFN down_proj; user-specified recipe"
+    }
+  },
+  "evaluation_models": "G/P/U use the broadcast global Adapter+Projector; P=G",
+  "ga": {
+    "state_version": "vlm_adapter_ga_released_accuracy_v1",
+    "base_step_size": 0.2,
+    "initial_weights": "equal across visible clients; not multiplied by train QA counts",
+    "feedback": "All Normalized EM on identical visible validation QA, local before aggregation and global after broadcast",
+    "update": "gap=global-local; next=normalize(clip(weight-gap/max(abs(gap))*step/M,0,1))",
+    "step_schedule": "base_step-(zero_based_round-1)*base_step/max_rounds",
+    "timing": "round t feedback changes weights for round t+1; no second aggregation",
+    "degenerate_feedback": "zero gap, zero step, or zero clipped sum retains previous weights",
+    "reference_variant": "released accuracy branch: raw gaps, no mean centering; differs from paper Eq.(3)",
+    "validation_selection": "common macro X=(G_val+P_val)/2; never GA-weighted validation selection",
+    "additional_cost": "one local validation pass/client/round; reuse common G_val as post-aggregation feedback",
+    "reference": {
+      "paper": "https://openaccess.thecvf.com/content/CVPR2023/html/Zhang_Federated_Domain_Generalization_With_Generalization_Adjustment_CVPR_2023_paper.html",
+      "paper_sha256": "1998930fd13c8198c135dd76e478d720813c1458982730ba750458b831981ea3",
+      "repository": "https://github.com/MediaBrain-SJTU/FedDG-GA",
+      "commit": "8d03a24a2af2155dc0b8978afacfdb659146bf62",
+      "source_file": "utils/weight_adjust.py",
+      "source_sha256": "d696b3d8cf7b181b9cafe29811b2e2c40b7c54c4d51b3a613276d9aedb754292",
+      "training_file": "algorithms/fedavg/train_pacs_GA.py",
+      "training_sha256": "068196b152de5064535aa8145de671510119e87e6c51f7fa831310dfae23875a"
+    }
+  }
+}

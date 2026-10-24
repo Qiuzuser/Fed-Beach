@@ -1,0 +1,680 @@
+{
+  "version": "vlm_mistral_adapter_fp32_v2",
+  "groups": 24,
+  "training_candidates": 72,
+  "execute": false,
+  "plan": [
+    {
+      "backbone": "llava_med",
+      "method": "fedavgadapter_vlm",
+      "fold": 0,
+      "objective": "G",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen0_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 0 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen0_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 0 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen0_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 0 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen0_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_med",
+      "method": "fedavgadapter_vlm",
+      "fold": 1,
+      "objective": "G",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen1_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 1 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen1_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 1 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen1_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 1 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen1_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_med",
+      "method": "fedavgadapter_vlm",
+      "fold": 2,
+      "objective": "G",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen2_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 2 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen2_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 2 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen2_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 2 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen2_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_med",
+      "method": "fedavgadapter_vlm",
+      "fold": 3,
+      "objective": "G",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen3_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 3 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen3_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 3 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen3_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg fedavgadapter_vlm --unseen 3 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/fedavgadapter_vlm/unseen3_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_med",
+      "method": "ditto_vlm",
+      "fold": 0,
+      "objective": "P",
+      "selection_metric": "P_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen0_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 0 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen0_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 0 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen0_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 0 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen0_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_med",
+      "method": "ditto_vlm",
+      "fold": 1,
+      "objective": "P",
+      "selection_metric": "P_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen1_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 1 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen1_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 1 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen1_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 1 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen1_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_med",
+      "method": "ditto_vlm",
+      "fold": 2,
+      "objective": "P",
+      "selection_metric": "P_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen2_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 2 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen2_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 2 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen2_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 2 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen2_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_med",
+      "method": "ditto_vlm",
+      "fold": 3,
+      "objective": "P",
+      "selection_metric": "P_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen3_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 3 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen3_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 3 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen3_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg ditto_vlm --unseen 3 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/ditto_vlm/unseen3_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_med",
+      "method": "feddgga_vlm",
+      "fold": 0,
+      "objective": "U",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen0_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 0 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen0_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 0 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen0_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 0 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen0_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_med",
+      "method": "feddgga_vlm",
+      "fold": 1,
+      "objective": "U",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen1_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 1 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen1_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 1 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen1_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 1 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen1_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_med",
+      "method": "feddgga_vlm",
+      "fold": 2,
+      "objective": "U",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen2_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 2 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen2_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 2 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen2_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 2 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen2_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_med",
+      "method": "feddgga_vlm",
+      "fold": 3,
+      "objective": "U",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen3_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 3 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen3_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 3 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen3_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_med --alg feddgga_vlm --unseen 3 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_med/feddgga_vlm/unseen3_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-med-v1.5-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA-Med' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "fedavgadapter_vlm",
+      "fold": 0,
+      "objective": "G",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen0_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 0 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen0_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 0 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen0_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 0 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen0_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "fedavgadapter_vlm",
+      "fold": 1,
+      "objective": "G",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen1_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 1 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen1_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 1 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen1_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 1 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen1_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "fedavgadapter_vlm",
+      "fold": 2,
+      "objective": "G",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen2_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 2 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen2_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 2 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen2_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 2 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen2_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "fedavgadapter_vlm",
+      "fold": 3,
+      "objective": "G",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen3_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 3 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen3_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 3 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen3_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg fedavgadapter_vlm --unseen 3 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/fedavgadapter_vlm/unseen3_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "ditto_vlm",
+      "fold": 0,
+      "objective": "P",
+      "selection_metric": "P_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen0_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 0 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen0_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 0 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen0_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 0 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen0_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "ditto_vlm",
+      "fold": 1,
+      "objective": "P",
+      "selection_metric": "P_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen1_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 1 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen1_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 1 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen1_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 1 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen1_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "ditto_vlm",
+      "fold": 2,
+      "objective": "P",
+      "selection_metric": "P_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen2_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 2 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen2_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 2 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen2_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 2 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen2_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "ditto_vlm",
+      "fold": 3,
+      "objective": "P",
+      "selection_metric": "P_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen3_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 3 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen3_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 3 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen3_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg ditto_vlm --unseen 3 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/ditto_vlm/unseen3_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "feddgga_vlm",
+      "fold": 0,
+      "objective": "U",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen0_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 0 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen0_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 0 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen0_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 0 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen0_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "feddgga_vlm",
+      "fold": 1,
+      "objective": "U",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen1_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 1 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen1_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 1 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen1_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 1 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen1_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "feddgga_vlm",
+      "fold": 2,
+      "objective": "U",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen2_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 2 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen2_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 2 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen2_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 2 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen2_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    },
+    {
+      "backbone": "llava_next",
+      "method": "feddgga_vlm",
+      "fold": 3,
+      "objective": "U",
+      "selection_metric": "G_val",
+      "output": "/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen3_seed0",
+      "candidates": [
+        {
+          "lr_multiplier": 0.3,
+          "adapter_lr": 1.5e-05,
+          "projector_lr": 6e-06,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 3 --seed 0 --lr 1.5e-05 --projector_lr 6e-06 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen3_seed0/lr0.3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 1.0,
+          "adapter_lr": 5e-05,
+          "projector_lr": 2e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 3 --seed 0 --lr 5e-05 --projector_lr 2e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen3_seed0/lr1' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        },
+        {
+          "lr_multiplier": 3.0,
+          "adapter_lr": 0.00015000000000000001,
+          "projector_lr": 6.000000000000001e-05,
+          "command": ".venv-vlm-unified/bin/python main_vlm_adapter.py --backbone llava_next --alg feddgga_vlm --unseen 3 --seed 0 --lr 0.00015000000000000001 --projector_lr 6.000000000000001e-05 --output '/public/xingyuezhao/research/icml/综述code/result/VLM/vlm_mistral_adapter_fp32_v2/llava_next/feddgga_vlm/unseen3_seed0/lr3' --data_root '/public/xingyuezhao/research/icml/综述code/dataset/VLM' --model_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/llava-v1.6-mistral-7b' --vision_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/clip-vit-large-patch14-336' --source_path '/public/xingyuezhao/research/icml/综述code/checkpoints/VLM/sources/LLaVA' --selection_policy objective --resume --ditto_lambda 1.0 --ga_step_size 0.2 --defer_test"
+        }
+      ]
+    }
+  ]
+}
