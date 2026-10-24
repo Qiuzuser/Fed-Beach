@@ -12,6 +12,9 @@ class FederatedCosts:
         self.reference_parameters=method.model.reference_params
         self.shared_parameters=sum(p.numel() for p in method.shared.values())
         self.private_parameters={c:sum(p.numel() for p in state.values()) for c,state in method.private.items()}
+        expert_shape=tuple(method.model.ctx.shape) if method.args.alg=='tripclip' else ()
+        self.prompt_experts=expert_shape[0] if expert_shape else 0
+        self.expert_parameters=method.model.ctx.numel() if expert_shape else 0
         self.rounds=0
         self.training_upload=self.training_download=self.evaluation_upload=self.evaluation_download=0
         self.ga_feedback_upload=self.ga_feedback_download=0
@@ -69,6 +72,9 @@ class FederatedCosts:
           'reference_parameters':self.reference_parameters,
           'shared_trainable_parameters':self.shared_parameters,
           'private_trainable_parameters_per_client':dict(self.private_parameters),
+          'prompt_experts':self.prompt_experts,
+          'expert_trainable_parameters':self.expert_parameters,
+          'expert_parameters_per_expert':self.expert_parameters//self.prompt_experts if self.prompt_experts else 0,
           'fixed_auxiliary_state':copy.deepcopy(self.fixed_auxiliary),
           'fixed_auxiliary_tensor_bytes':sum(item['bytes'] for item in self.fixed_auxiliary.values()),
           'private_auxiliary_state_per_client':copy.deepcopy(self.private_auxiliary),

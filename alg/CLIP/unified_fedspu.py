@@ -60,7 +60,13 @@ class UnifiedFedSPUCLIP(UnifiedFederatedCLIP):
     def global_model(self):self.load(self.shared);return self.model
     def personal_model(self,client):self.load_client(client);return self.model
     def payloads(self,evaluation=False):
-        return {c:(0,0) for c in self.weights} if evaluation else self.exchange.payloads()
+        if evaluation:
+            # P already contains the server values at the next training mask.
+            # Reconstruct a temporary G model by downloading its complement;
+            # the client keeps its private history and the mask is already known.
+            size=4*(self.selector.candidate_count-self.selector.active_count)
+            return {c:(0,size) for c in self.weights}
+        return self.exchange.payloads()
 
     def parameter_activity(self):
         return {**self.exchange.activity(),'optimizer':'AdamW_on_packed_active_coordinates',

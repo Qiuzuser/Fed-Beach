@@ -236,6 +236,12 @@ class PromptFederationTests(unittest.TestCase):
                         if name=='tripclip':
                             self.assertEqual(stats['fixed_auxiliary_state']['route_keys']['elements'],4*16)
                             self.assertEqual(stats['fixed_auxiliary_tensor_bytes'],(4*16+8*8)*4)
+                            self.assertEqual(stats['prompt_experts'],4)
+                            self.assertEqual(stats['expert_trainable_parameters'],stats['shared_trainable_parameters'])
+                            self.assertEqual(stats['expert_parameters_per_expert'],
+                                             restored['method']['shared']['ctx'][0].numel())
+                        else:
+                            self.assertEqual(stats['expert_trainable_parameters'],0)
 
     def test_prompt_launch_plan_does_not_change_full_lora_group(self):
         args=SimpleNamespace(method='prompt',backbones='both',fold='all',output_root=Path('/unused'),seed=0,

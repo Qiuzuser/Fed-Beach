@@ -147,6 +147,11 @@ def recipe(args):
                    'checkpoint_every': args.checkpoint_every, 'keep_last_batch': True},
         'efficiency': {'auxiliary_state':'explicit_fixed_and_private_checkpoint_tensors',
                        'ga_feedback':'two_float64_validation_scores_per_source_per_round; included_once_in_total',
+                       'global_validation_distribution':'FedSA: upload_private_B_and_download_temporary_mean_B; '
+                           'FedSPU: download_complement_of_post_broadcast_mask; other_methods_reuse_broadcast',
+                       'expert_parameters':'report_separately_as_subset_of_shared_trainable_parameters',
+                       'initial_base_distribution':False,
+                       'final_test':'offline_best_checkpoint_replay; no_repeated_model_transfer',
                        'transport_headers':False},
     }
     if args.alg in LORA_METHODS:

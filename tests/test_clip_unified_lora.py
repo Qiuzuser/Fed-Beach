@@ -112,8 +112,9 @@ class UnifiedLoRAFrameworkTests(unittest.TestCase):
             shared_bytes = sum(p.numel() * p.element_size() for p in method.shared.values())
             private_bytes = sum(p.numel() * p.element_size() for p in method.private[0].values())
             result = costs.snapshot()
-            self.assertEqual(result['communication_bytes'], 2 * 2 * (2 * shared_bytes + private_bytes))
+            self.assertEqual(result['communication_bytes'], 2 * 2 * (2 * shared_bytes + 2 * private_bytes))
             self.assertEqual(result['evaluation_upload_bytes'], 4 * private_bytes)
+            self.assertEqual(result['evaluation_download_bytes'], 4 * private_bytes)
             self.assertEqual(result['trainable_parameters'], method.model.lora_summary['trainable_parameters'])
 
     def test_factor_layout_is_saved_with_complete_best_state_and_result(self):

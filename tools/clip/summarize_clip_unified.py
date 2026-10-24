@@ -23,7 +23,8 @@ def summarize(root,seed=0):
         groups.setdefault((record['backbone'],record['alg']),[]).append(record)
     lines=['# CLIP统一双骨干实验','',
         'G/U方法以G_val选模，P方法以P_val选模；每行G/P/U/O来自同一选定checkpoint。',
-        '只汇总完整数据的已完成折；标准差为六个留出域之间的总体标准差。','',
+        '只汇总完整数据的已完成折；不足6折时仅为阶段性统计，6/6才是最终六折均值。',
+        '标准差为当前已完成留出域之间的总体标准差。','',
         '| 骨干 | 方法 | 完成折 | G | P | U | O | 最佳轮 | 停止轮 | Params | Comm至最佳(GiB) | 峰值显存(GiB) |',
         '|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|']
     for backbone in BACKBONES:

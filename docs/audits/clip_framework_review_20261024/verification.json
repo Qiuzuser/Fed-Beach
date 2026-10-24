@@ -1,0 +1,33 @@
+{
+  "base_commit": "59741ead75fe66c78edab850dbc44bf4bdca1778",
+  "regression": {
+    "passed": 82,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 88.684
+  },
+  "native_model_checks": {
+    "backbones": 2,
+    "methods_per_backbone": 13,
+    "combinations_passed": 26,
+    "device": "cpu",
+    "precision": "fp32",
+    "weights": "local checksum-pinned pretrained assets",
+    "forward_batch_size": 1,
+    "full_training_started": false
+  },
+  "dataset": {
+    "images": 23170,
+    "train": 16219,
+    "validation": 2317,
+    "test": 4634,
+    "held_out_folds_verified": 6
+  },
+  "fixes": [
+    "FedSA global-validation temporary mean B download accounting",
+    "FedSPU global-validation complement download accounting after partial broadcast",
+    "Explicit TRIP expert parameter breakdown",
+    "Incomplete fold summaries marked as provisional"
+  ],
+  "validation_command": "OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 .venv-clip-unified/bin/python -m unittest tests.test_clip_unified_lora tests.test_clip_unified_prompt tests.test_clip_unified_adapter tests.test_clip_unified_selective tests.test_clip_fedspu tests.test_clip_unified tests.test_benchmark_protocol tests.test_isic_split tests.test_clip_launchers -q"
+}

@@ -205,8 +205,12 @@ class UnifiedFederatedCLIP:
 
     def payloads(self, evaluation=False):
         if evaluation:
-            return {c:(sum(t.numel()*t.element_size() for t in self.private[c].values()) if self.args.alg=='fedsalora' else 0,0)
-                    for c in self.weights}
+            # Shared A is already broadcast. G validation also needs the
+            # temporary mean B at every source client, without replacing its
+            # private B used by P or the next local update.
+            sizes = {c:sum(t.numel()*t.element_size() for t in self.private[c].values())
+                     if self.args.alg=='fedsalora' else 0 for c in self.weights}
+            return {c:(size,size) for c,size in sizes.items()}
         if self.args.alg=='fedmedclip':
             return {c:(self.wire_upload[c],self.wire_download) for c in self.weights}
         size = sum(t.numel()*t.element_size() for t in self.shared.values())

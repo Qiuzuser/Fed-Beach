@@ -1,0 +1,218 @@
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume biomedclip/promptfl unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Resume biomedclip/fedpgp unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume biomedclip/tripclip unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Resume openai_clip/promptfl unseen=5 after round 1
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 P_val=0.000000 *best; bad=0
+Round 2 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 P_val=0.000000 *best; bad=0
+Resume openai_clip/fedpgp unseen=5 after round 1
+Round 2 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Resume openai_clip/tripclip unseen=5 after round 1
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume biomedclip/fedclip unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Resume biomedclip/fedmedclip unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume biomedclip/fedclipga unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Resume openai_clip/fedclip unseen=5 after round 1
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 P_val=0.000000 *best; bad=0
+Round 2 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 P_val=0.000000 *best; bad=0
+Resume openai_clip/fedmedclip unseen=5 after round 1
+Round 2 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Resume openai_clip/fedclipga unseen=5 after round 1
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume biomedclip/lastkblocks unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Resume biomedclip/fedspu unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume biomedclip/clipast unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Resume openai_clip/lastkblocks unseen=5 after round 1
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 P_val=0.000000 *best; bad=0
+Round 2 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 P_val=0.000000 *best; bad=0
+Resume openai_clip/fedspu unseen=5 after round 1
+Round 2 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 G_val=0.000000 *best; bad=0
+Resume openai_clip/clipast unseen=5 after round 1
+Round 2 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 G_val=0.000000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Resume biomedclip/fedspu unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 P_val=0.200000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 P_val=0.000000 *best; bad=0
+Round 2 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=2
+Round 1 G_val=0.000000 P_val=0.000000 P_val=0.000000 *best; bad=0
+Resume openai_clip/fedspu unseen=5 after round 1
+Round 2 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=1
+Round 3 G_val=0.000000 P_val=0.000000 P_val=0.000000; bad=2
+Round 1 G_val=0.100000 P_val=0.800000 P_val=0.800000 *best; bad=0
+Round 1 G_val=0.900000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Round 1 G_val=0.900000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume biomedclip/fedavg unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume biomedclip/fedavglora unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.400000 P_val=0.400000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.400000 P_val=0.400000; bad=1
+Round 3 G_val=0.200000 P_val=0.400000 P_val=0.400000; bad=2
+Round 1 G_val=0.200000 P_val=0.400000 P_val=0.400000 *best; bad=0
+Resume biomedclip/fedsalora unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.400000 P_val=0.400000; bad=1
+Round 3 G_val=0.200000 P_val=0.400000 P_val=0.400000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume biomedclip/fedpego unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume openai_clip/fedavg unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume openai_clip/fedavglora unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.400000 P_val=0.400000 *best; bad=0
+Round 3 G_val=0.200000 P_val=0.400000 P_val=0.400000; bad=1
+Round 1 G_val=0.200000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Resume openai_clip/fedsalora unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.400000 P_val=0.400000 *best; bad=0
+Round 3 G_val=0.200000 P_val=0.400000 P_val=0.400000; bad=1
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.200000 P_val=0.200000 G_val=0.200000 *best; bad=0
+Resume openai_clip/fedpego unseen=5 after round 1
+Round 2 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=1
+Round 3 G_val=0.200000 P_val=0.200000 G_val=0.200000; bad=2
+Round 1 G_val=0.400000 P_val=0.800000 P_val=0.800000 *best; bad=0
+Round 1 G_val=0.900000 P_val=0.200000 P_val=0.200000 *best; bad=0
+Round 1 G_val=0.500000 P_val=0.700000 P_val=0.700000 *best; bad=0
+Round 1 G_val=0.500000 P_val=0.500000 G_val=0.500000 *best; bad=0
+Round 2 G_val=0.500400 P_val=0.500400 G_val=0.500400 *best; bad=1
+Round 3 G_val=0.500800 P_val=0.500800 G_val=0.500800 *best; bad=2
+Round 4 G_val=0.400000 P_val=0.400000 G_val=0.400000; bad=3
+Round 5 G_val=0.400000 P_val=0.400000 G_val=0.400000; bad=4
+ [train] round=1 client=C0 GPU=0 started
+ [train] round=1 client=C0 loss=0.000000 elapsed=0.0s
+ [train] round=1 client=C1 GPU=0 started
+ [train] round=1 client=C1 loss=0.000000 elapsed=0.0s
+ [train] round=1 client=C0 GPU=0 started
+----------------------------------------------------------------------
+Ran 82 tests in 88.684s
+
+OK

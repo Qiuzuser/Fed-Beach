@@ -146,6 +146,36 @@ class SelectiveModelTests(unittest.TestCase):
 
 
 class SelectiveFederationTests(unittest.TestCase):
+    def test_fedspu_global_validation_download_reconstructs_global_without_changing_P(self):
+        for backbone in ('biomedclip', 'openai_clip'):
+            for fraction in (.5, 1.):
+                with self.subTest(backbone=backbone, fraction=fraction):
+                    args = args_for('fedspu', backbone, '--spu_neuron_fraction', str(fraction))
+                    method = build_federated_method(args, {0: 2, 1: 4}, model_for(args))
+                    for client in method.weights:
+                        masks = method.selector.masks(method.exchange.masks[client])
+                        update = {n: torch.where(masks[n], value + client + 1., value)
+                                  for n, value in method.shared.items()}
+                        method.exchange.collect(client, update)
+                    method.aggregate()
+                    before = copy.deepcopy(method.private)
+                    expected_download = {}
+                    for client in method.weights:
+                        method.personal_model(client)
+                        reconstructed = method.trainable_state()
+                        masks = method.selector.masks(method.exchange.masks[client])
+                        packet = {n: value[~masks[n]].clone() for n, value in method.shared.items()}
+                        expected_download[client] = sum(t.numel() * t.element_size() for t in packet.values())
+                        for name, value in packet.items():
+                            reconstructed[name][~masks[name]] = value
+                        assert_state(self, reconstructed, method.shared)
+                        self.assertEqual(method.payloads(evaluation=True)[client], (0, expected_download[client]))
+                    assert_state(self, before, method.private)
+                    costs = FederatedCosts(method)
+                    costs.communication(method.payloads(evaluation=True), evaluation=True)
+                    self.assertEqual(costs.snapshot()['evaluation_download_bytes'], sum(expected_download.values()))
+                    self.assertEqual(bool(sum(expected_download.values())), fraction < 1.)
+
     def test_layer_probe_does_not_update_weights_or_steps_and_matches_independent_gradients(self):
         args = args_for()
         method = build_federated_method(args, {0: 3}, model_for(args))
