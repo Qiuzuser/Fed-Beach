@@ -82,6 +82,14 @@ last另外包含完整最佳状态、早停计数、CPU/CUDA/NumPy/Python随机�
   按可见validation宏平均Dice选一个头；同分选择编号较小者，G/U共用该头。
   平均B和所选H不回写客户端私有状态，也不改变客户端Adam状态。
 - FedSA构造G/U所需B/H传输单独记录为评估通信；训练载荷只含A。
+  每客户端上传本地B/H，下载临时平均B及其余5个候选H；本地H可直接复用。
+  选定头复用于G/U，不再次下载，也不覆盖客户端私有状态。
+
+通信统计版本为`sam_distributed_evaluation_comm_v2`：按FP32载荷计训练上传、广播及
+分布式G评估所需的额外参数传输。已广播的共享参数不重复计数；FedSPU另计未广播的全局
+编码器补集，GA另计每客户端每轮两个FP64反馈分数。初始骨干部署、普通报告指标及检查点I/O不计入。
+这是串行模拟器对应的逻辑通信量，不是实测网卡流量。
+旧版集中评估的Comm.不可与新口径混合汇总，历史产物不回写。
 
 ## 启动和结果
 
@@ -100,6 +108,8 @@ SAM_PLAN_ONLY=1 bash run_sam_benchmark.sh 0,1 lora all
 默认结果：`result/SAM/nuclei_70_10_20/sam_unified_v1/{sam,medsam}/<method>/`。
 骨干由脚本名称固定；完整选项见[统一入口](SAM_METHODS.md)。
 结构、损失、优化配方、选模策略和权重身份进入指纹及目录保护；不接受旧配方断点续训新协议。
+结果和断点额外记录SAM模型、方法、数据及训练实现的源码SHA256；不同实现的结果不混合汇总。
+新口径与旧目录身份不匹配时，使用新的`SAM_SAVE_DIR`；旧实验可用其固定代码快照继续。
 统一LoRA入口拒绝误传旧SGD/AdamW学习率、dropout或调度参数。
 
 ```bash
@@ -116,3 +126,7 @@ python tools/sam/summarize_sam.py --dataset nuclei \
 独立客户端Adam连续性、断点恢复、FedSA私有状态隔离和选头、真实ViT-B参数预算与初始化对齐、56任务计划。
 两个真实骨干×三种LoRA均完成两轮GPU短流程，batch4、每集合最多4张；这不代表正式实验成绩。
 检查结果归档于 [sam_unified_lora_validation_20261022.json](audits/sam_unified_lora_validation_20261022.json)。
+
+2026-10-24再次复核公共流程和全部四类范式，补齐分布式G评估通信、GA反馈及源码身份。
+两个真实骨干共26组CPU前向、七折数据、182项入口计划及193个回归测试项核查记录见
+[SAM框架复核](audits/sam_framework_review_20261024/README.md)。本次未启动新的正式训练。

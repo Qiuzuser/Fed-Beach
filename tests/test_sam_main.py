@@ -168,7 +168,7 @@ class SummaryAndLauncherTests(unittest.TestCase):
         row = next(line for line in md.splitlines()
                    if line.startswith('| FedAvg (Full FT) | 93.6M(99.85%) |'))
         cells = [c.strip() for c in row.strip('|').split('|')]
-        self.assertEqual(cells[2:9], ['2/4', '40.0±10.0', '80.0±10.0', '40.00±10.00 GiB',
+        self.assertEqual(cells[2:9], ['2/4（阶段统计）', '40.0±10.0', '80.0±10.0', '40.00±10.00 GiB',
                                       '80.00±10.00 GiB', '36.00±0.00 GiB', '0.8500±0.0500'])
 
     def test_launcher_plan_uses_the_protocol(self):

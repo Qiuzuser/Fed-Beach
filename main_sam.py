@@ -223,6 +223,8 @@ def parse_args(argv=None):
             parser.error(f'--unseen_client_id must be all or 0..{len(spec["clients"]) - 1}')
     if args.eval_every < 1 or args.checkpoint_every < 1 or args.min_delta < 0:
         parser.error('--eval_every/--checkpoint_every must be positive and --min_delta non-negative')
+    if args.iters < 1 or (is_unified(args) and args.iters > 200):
+        parser.error('Unified SAM communication budget must be 1..200 rounds')
     if not np.isfinite(args.seg_pos_weight) or args.seg_pos_weight <= 0 or args.smoke_samples < 1:
         parser.error('--seg_pos_weight must be finite/positive and --smoke_samples must be positive')
     return args
@@ -279,6 +281,8 @@ def guard_output_identity(args):
                 'input_normalization': model['input_normalization']}
     if is_unified(args) or args.selection_policy != 'balanced':
         identity['training_protocol'] = training_metadata(args)
+    if is_unified(args):
+        identity['implementation_sha256'] = model['implementation_sha256']
     path = os.path.join(args.save_path, '_benchmark_identity.json')
     import fcntl
     os.makedirs(args.save_path, exist_ok=True)
@@ -614,7 +618,7 @@ def run_single_experiment(args, unseen):
             improved = False
             if is_due(round_num, args.iters, args.eval_every):
                 if hasattr(method, 'evaluation_payloads'):
-                    # 评估前客户端上传构造全局模型所需的私有参数（如 FedSA-LoRA 的 B），计入通信量
+                    # 评估所需的额外上传/全局参数下载，训练广播已覆盖的参数不重复计费。
                     tracker.record_evaluation(method.evaluation_payloads())
                 metrics = apply_selection(
                     evaluate_round(method, val_loaders, test_loaders, unseen_loader, device), args)

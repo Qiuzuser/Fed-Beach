@@ -4,6 +4,7 @@ import math
 import torch
 
 UNIFIED_VERSION = 'sam_unified_v1'
+COMMUNICATION_VERSION = 'sam_distributed_evaluation_comm_v2'
 LORA_METHODS = ('fedavglora_sam', 'fedsalora_sam', 'fedpego_sam')
 PROMPT_METHODS = ('fedvpt_sam', 'fedpgp_sam', 'trip_sam')
 PROMPT_VERSION = 'sam_prompt_unified_v1'
@@ -124,6 +125,15 @@ def training_metadata(args):
         'lora_initialization': ('kaiming_uniform_a_sqrt5; B=0; paired rank16/groups4x4'
                                 if lora else None),
     }
+    if unified:
+        metadata['communication'] = {
+            'version': COMMUNICATION_VERSION, 'parameter_dtype': 'float32',
+            'scope': 'training_upload_broadcast_and_extra_distributed_G_evaluation',
+            'fedsa': 'upload_private_B_H; download_mean_B_and_other_candidate_heads',
+            'fedspu': 'download_global_encoder_complement_of_partial_broadcast',
+            'ga': 'two_float64_validation_scores_per_client_per_round',
+            'excludes': ['initial_backbone_deployment', 'ordinary_reporting_metrics', 'checkpoint_IO'],
+        }
     if prompt:
         metadata['prompt'] = {
             'version': PROMPT_VERSION, 'encoder_positions': 12, 'encoder_dim': 768,

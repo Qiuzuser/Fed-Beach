@@ -1,0 +1,1001 @@
+[
+  {
+    "method": "fedavg_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 93596645,
+    "active_parameters": 93596645,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "X_definition": "G_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": "method_specific",
+      "lora_initialization": null,
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      }
+    }
+  },
+  {
+    "method": "fedavglora_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 684037,
+    "active_parameters": 684037,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "X_definition": "G_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false
+      },
+      "lora_initialization": "kaiming_uniform_a_sqrt5; B=0; paired rank16/groups4x4",
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      }
+    },
+    "target_projections": 38
+  },
+  {
+    "method": "fedsalora_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 684037,
+    "active_parameters": 684037,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "X_definition": "P_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false
+      },
+      "lora_initialization": "kaiming_uniform_a_sqrt5; B=0; paired rank16/groups4x4",
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      }
+    },
+    "target_projections": 38
+  },
+  {
+    "method": "fedpego_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 684037,
+    "active_parameters": 684037,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "X_definition": "G_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false
+      },
+      "lora_initialization": "kaiming_uniform_a_sqrt5; B=0; paired rank16/groups4x4",
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      }
+    },
+    "target_projections": 38
+  },
+  {
+    "method": "fedvpt_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 75781,
+    "active_parameters": 75781,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "X_definition": "G_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false
+      },
+      "lora_initialization": null,
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      },
+      "prompt": {
+        "version": "sam_prompt_unified_v1",
+        "encoder_positions": 12,
+        "encoder_dim": 768,
+        "decoder_positions": 1,
+        "decoder_dim": 256,
+        "effective_tokens": 8,
+        "initialization": "Normal(0,0.02); paired VPT/sigma; independent private factors and experts",
+        "head": "shared",
+        "dropout": 0.0
+      }
+    },
+    "encoder_positions": 12,
+    "decoder_positions": 1,
+    "effective_tokens": 8
+  },
+  {
+    "method": "fedpgp_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 114085,
+    "active_parameters": 114085,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "X_definition": "P_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false
+      },
+      "lora_initialization": null,
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      },
+      "prompt": {
+        "version": "sam_prompt_unified_v1",
+        "encoder_positions": 12,
+        "encoder_dim": 768,
+        "decoder_positions": 1,
+        "decoder_dim": 256,
+        "effective_tokens": 8,
+        "initialization": "Normal(0,0.02); paired VPT/sigma; independent private factors and experts",
+        "head": "shared",
+        "dropout": 0.0
+      }
+    },
+    "encoder_positions": 12,
+    "decoder_positions": 1,
+    "effective_tokens": 8
+  },
+  {
+    "method": "trip_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 303109,
+    "active_parameters": 303109,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "X_definition": "G_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false
+      },
+      "lora_initialization": null,
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      },
+      "prompt": {
+        "version": "sam_prompt_unified_v1",
+        "encoder_positions": 12,
+        "encoder_dim": 768,
+        "decoder_positions": 1,
+        "decoder_dim": 256,
+        "effective_tokens": 8,
+        "initialization": "Normal(0,0.02); paired VPT/sigma; independent private factors and experts",
+        "head": "shared",
+        "dropout": 0.0,
+        "experts": 4,
+        "tokens_per_expert": 8,
+        "cluster_iters": 100,
+        "eta": 0.0001,
+        "tol": 0.0001,
+        "temperature": 1.0,
+        "teacher": "matching frozen backbone; no learned prompts",
+        "debias": "unweighted Bernoulli KL(teacher||student); soft BCE gradient equivalent"
+      }
+    },
+    "encoder_positions": 12,
+    "decoder_positions": 1,
+    "effective_tokens": 8
+  },
+  {
+    "method": "fedavgadapter_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 7299461,
+    "active_parameters": 7299461,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "X_definition": "G_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false
+      },
+      "lora_initialization": null,
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      },
+      "adapter": {
+        "version": "sam_adapter_unified_v2_ditto",
+        "encoder_positions": 24,
+        "decoder_positions": 6,
+        "structure": "Linear(d,d/4,bias=True)-GELU-Linear(d/4,d,bias=True)",
+        "mlp_scale": 0.5,
+        "other_scale": 1.0,
+        "dropout": 0.0,
+        "extra_normalization": false,
+        "initialization": "nn.Linear defaults; independent positions; paired methods/backbones",
+        "trainable_per_model": 7299461,
+        "client_parameter_copies": 1,
+        "head": "shared",
+        "aggregation": "sample_weighted"
+      }
+    },
+    "adapter_modules": 30,
+    "client_parameter_copies": 1
+  },
+  {
+    "method": "ditto_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 7299461,
+    "active_parameters": 7299461,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "X_definition": "P_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client_per_branch",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false
+      },
+      "lora_initialization": null,
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      },
+      "adapter": {
+        "version": "sam_adapter_unified_v2_ditto",
+        "encoder_positions": 24,
+        "decoder_positions": 6,
+        "structure": "Linear(d,d/4,bias=True)-GELU-Linear(d/4,d,bias=True)",
+        "mlp_scale": 0.5,
+        "other_scale": 1.0,
+        "dropout": 0.0,
+        "extra_normalization": false,
+        "initialization": "nn.Linear defaults; independent positions; paired methods/backbones",
+        "trainable_per_model": 7299461,
+        "client_parameter_copies": 2,
+        "head": "private and upload branches",
+        "aggregation": "sample_weighted_upload_branches",
+        "personal_objective": "BCE + lambda/2 * sum((personal - stopgrad(round_start_global))^2)",
+        "ditto_lambda": 1.0,
+        "local_epochs_per_branch": 1,
+        "branch_order": [
+          "upload",
+          "personal"
+        ],
+        "upload_initialization": "current_global_every_round",
+        "private_initialization": "previous_private_state",
+        "private_broadcast": "retain_private_parameters_and_moments",
+        "server_distillation": false,
+        "additional_datasets": false,
+        "reference": "ICML2021_Algorithm1; TensorFlow_squared_L2_gradient",
+        "G_U_model": "global_adapter_and_head",
+        "P_model": "persistent_private_adapter_and_head_after_broadcast"
+      }
+    },
+    "adapter_modules": 30,
+    "client_parameter_copies": 2
+  },
+  {
+    "method": "feddgga_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 7299461,
+    "active_parameters": 7299461,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "X_definition": "G_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false
+      },
+      "lora_initialization": null,
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      },
+      "adapter": {
+        "version": "sam_adapter_unified_v2_ditto",
+        "encoder_positions": 24,
+        "decoder_positions": 6,
+        "structure": "Linear(d,d/4,bias=True)-GELU-Linear(d/4,d,bias=True)",
+        "mlp_scale": 0.5,
+        "other_scale": 1.0,
+        "dropout": 0.0,
+        "extra_normalization": false,
+        "initialization": "nn.Linear defaults; independent positions; paired methods/backbones",
+        "trainable_per_model": 7299461,
+        "client_parameter_copies": 1,
+        "head": "shared",
+        "aggregation": "GA_feedback_next_round_weights",
+        "ga_step_size": 0.2,
+        "ga_feedback": "visible validation Dice before and after aggregation",
+        "ga_initial_weights": "equal",
+        "ga_weight_schedule": "d-(round_idx-1)*d/max_rounds"
+      }
+    },
+    "adapter_modules": 30,
+    "client_parameter_copies": 1
+  },
+  {
+    "method": "fedavglateft_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 46499301,
+    "active_parameters": 46499301,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "G",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "X_definition": "G_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false,
+        "implementation": "torch.optim.Adam",
+        "step_policy": "fixed_active_tensors; all_coordinates_share_actual_update_count"
+      },
+      "lora_initialization": null,
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      },
+      "selective": {
+        "version": "sam_lateft_v1",
+        "last_k": 6,
+        "selection": "fixed_last_k_complete_original_encoder_blocks",
+        "mask_lifecycle": "fixed_shared",
+        "aggregation": "sample_weighted_FedAvg",
+        "framework_version": "sam_selective_unified_v1",
+        "encoder_candidates": "blocks[0:12]",
+        "encoder_candidate_parameters": 85147136,
+        "always_active": "effective_mask_decoder_and_task_head",
+        "always_active_parameters": 3925733,
+        "decoder_selection": false,
+        "iou_token": "trainable",
+        "iou_prediction_head": "frozen",
+        "fixed_frozen": [
+          "patch_embedding",
+          "absolute_position_embedding",
+          "neck",
+          "prompt_encoder"
+        ],
+        "forward_graph": "complete; gradients pass through frozen modules",
+        "new_trainable_modules": "task_head_only",
+        "inactive_local_updates": "parameters_moments_and_counts_unchanged",
+        "selection_data": "visible_client_training_only",
+        "parameter_budget": "method_specific; report_actual_active_coordinates"
+      }
+    },
+    "encoder_candidates": 85147136,
+    "always_active": 3925733
+  },
+  {
+    "method": "fedspu_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 89072869,
+    "active_parameters": 46494689,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "P",
+      "selection_policy": "objective",
+      "selection_metric": "P_val",
+      "X_definition": "P_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false,
+        "implementation": "MaskedAdam",
+        "step_policy": "per_coordinate_active_updates"
+      },
+      "lora_initialization": null,
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      },
+      "selective": {
+        "version": "sam_fedspu_v1",
+        "mask_mapping": "sam_fedspu_neuron_endpoints_v1",
+        "encoder_candidates": "blocks[0:12]",
+        "target_encoder_fraction": 0.5,
+        "always_active": "effective_mask_decoder_and_task_head",
+        "aggregation": "sample_weighted_over_active_contributors",
+        "broadcast": "next_round_mask_at_previous_round_end",
+        "client_exit_es": false,
+        "framework_version": "sam_selective_unified_v1",
+        "encoder_candidate_parameters": 85147136,
+        "always_active_parameters": 3925733,
+        "decoder_selection": false,
+        "iou_token": "trainable",
+        "iou_prediction_head": "frozen",
+        "fixed_frozen": [
+          "patch_embedding",
+          "absolute_position_embedding",
+          "neck",
+          "prompt_encoder"
+        ],
+        "forward_graph": "complete; gradients pass through frozen modules",
+        "new_trainable_modules": "task_head_only",
+        "inactive_local_updates": "parameters_moments_and_counts_unchanged",
+        "selection_data": "visible_client_training_only",
+        "parameter_budget": "method_specific; report_actual_active_coordinates"
+      }
+    },
+    "encoder_candidates": 85147136,
+    "always_active": 3925733,
+    "neuron_fraction": 0.7080078125,
+    "active_encoder": 42568956
+  },
+  {
+    "method": "fedavggps_sam",
+    "model": {
+      "backbone": "medsam",
+      "architecture": "vit_b",
+      "checkpoint": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/checkpoints/medsam_vit_b.pth",
+      "checkpoint_sha256": "34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74",
+      "input_normalization": "medsam",
+      "external_prompts": "none",
+      "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5"
+    },
+    "enabled_gradient_parameters": 88943333,
+    "active_parameters": 4091621,
+    "reference_parameters": 93735472,
+    "native_forward_shape": [
+      1,
+      1,
+      256,
+      256
+    ],
+    "native_forward_finite": true,
+    "recipe": {
+      "recipe": "sam_unified_v1",
+      "objective": "U",
+      "selection_policy": "objective",
+      "selection_metric": "G_val",
+      "X_definition": "G_val",
+      "base_loss": "bce_with_logits",
+      "pos_weight": 2.0,
+      "loss_reduction": "mean",
+      "optimizer": {
+        "name": "Adam",
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.0,
+        "lifecycle": "persistent_per_client",
+        "schedule": "none",
+        "warmup": false,
+        "gradient_clipping": false,
+        "state_aggregation": false,
+        "implementation": "FixedMaskAdam",
+        "step_policy": "per_active_coordinate; inactive_implicit_zero"
+      },
+      "lora_initialization": null,
+      "communication": {
+        "version": "sam_distributed_evaluation_comm_v2",
+        "parameter_dtype": "float32",
+        "scope": "training_upload_broadcast_and_extra_distributed_G_evaluation",
+        "fedsa": "upload_private_B_H; download_mean_B_and_other_candidate_heads",
+        "fedspu": "download_global_encoder_complement_of_partial_broadcast",
+        "ga": "two_float64_validation_scores_per_client_per_round",
+        "excludes": [
+          "initial_backbone_deployment",
+          "ordinary_reporting_metrics",
+          "checkpoint_IO"
+        ]
+      },
+      "selective": {
+        "version": "sam_fedavg_gps_v1",
+        "encoder_candidates": "blocks[0:12]",
+        "k": 1,
+        "selection": "per_neuron_topk_abs_signed_source_training_mean_gradient",
+        "selection_epochs_per_client": 1,
+        "selection_updates": 0,
+        "mask_lifecycle": "fixed_shared",
+        "encoder_norm_and_position": "frozen",
+        "encoder_linear_bias": "dense",
+        "always_active": "effective_mask_decoder_and_task_head",
+        "aggregation": "sample_weighted_FedAvg",
+        "framework_version": "sam_selective_unified_v1",
+        "encoder_candidate_parameters": 85147136,
+        "always_active_parameters": 3925733,
+        "decoder_selection": false,
+        "iou_token": "trainable",
+        "iou_prediction_head": "frozen",
+        "fixed_frozen": [
+          "patch_embedding",
+          "absolute_position_embedding",
+          "neck",
+          "prompt_encoder"
+        ],
+        "forward_graph": "complete; gradients pass through frozen modules",
+        "new_trainable_modules": "task_head_only",
+        "inactive_local_updates": "parameters_moments_and_counts_unchanged",
+        "selection_data": "visible_client_training_only",
+        "parameter_budget": "method_specific; report_actual_active_coordinates"
+      }
+    },
+    "encoder_candidates": 85147136,
+    "always_active": 3925733
+  }
+]

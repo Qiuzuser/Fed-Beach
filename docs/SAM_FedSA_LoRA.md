@@ -1,5 +1,11 @@
 # SAM FedSA-LoRA-SAM† 核对
 
+当前Nuclei双骨干实验以[SAM统一LoRA框架](SAM_UNIFIED_LORA.md)为准：单通道H，
+38处Q/V、684,037个训练参数，dropout=0，持久客户端Adam；P_val选轮。
+G/U临时等权平均B，并按可见validation选择一个未平均的私有H。
+新版评估通信包含B/H上传、平均B及其余候选H下载；私有模型不被覆盖。
+下文的SGD、两通道头、平均H和集中评估通信为legacy历史配置，不用于当前正式实验。
+
 本方法是 FedSA-LoRA（Guo et al., *Selective Aggregation for Low-Rank Adaptation in Federated Learning*, ICLR 2025）
 迁移到零提示 SAM 的版本（`--alg fedsalora_sam`）。† 表示这是对原方法的适配，不是原样复现。
 

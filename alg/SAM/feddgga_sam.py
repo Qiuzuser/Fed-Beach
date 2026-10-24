@@ -179,6 +179,13 @@ class FedDGGASAM(FedAvgSAM):
                          last_components=self.last_components, last_ga_stats=self.last_ga_stats)
         return state
 
+    def communication_payloads(self):
+        payloads = super().communication_payloads()
+        if is_unified(self.args):
+            # Two FP64 validation scores drive GA's server-side weight update.
+            payloads = {c: (up + 16, down) for c, (up, down) in payloads.items()}
+        return payloads
+
     def load_state_dict(self, state):
         if set(state['client_weights']) != set(self.client_weights):
             raise ValueError('GA checkpoint has different visible clients')

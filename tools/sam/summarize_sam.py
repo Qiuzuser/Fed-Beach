@@ -63,9 +63,9 @@ def _check_model_protocols(records):
     for record in records:
         model = record.get('model') or {}
         identities.add((model.get('backbone', 'sam'), model.get('checkpoint_sha256'),
-                        model.get('input_normalization', 'unit')))
+                        model.get('input_normalization', 'unit'), model.get('implementation_sha256')))
     if len(identities) > 1:
-        raise ValueError('Cannot mix backbones, checkpoint weights or normalization in one results table')
+        raise ValueError('Cannot mix backbones, checkpoint weights, normalization or implementation versions in one results table')
 
 
 def _check_training_protocols(records):
@@ -89,9 +89,10 @@ def _check_training_protocols(records):
         identities.add((protocol.get('recipe', 'legacy'),
                         protocol.get('selection_policy', 'balanced'),
                         protocol.get('base_loss', 'method_specific_legacy'),
-                        protocol.get('pos_weight')))
+                        protocol.get('pos_weight'),
+                        (protocol.get('communication') or {}).get('version')))
     if len(identities) > 1:
-        raise ValueError('Cannot mix training recipes, base losses or selection policies in one results table')
+        raise ValueError('Cannot mix training recipes, base losses, selection policies or communication versions in one results table')
     if len(prompt_versions) > 1:
         raise ValueError('Cannot mix Prompt recipe versions in one results table')
     if len(adapter_versions) > 1:
@@ -229,6 +230,7 @@ def build_markdown(results, progress, title, n_folds, client_names=None, class_n
                          f'{r["O_bar"]:.4f} |')
 
     lines += ['', f'## 汇总（mean ± std over completed folds）', '',
+              f'仅完成全部{n_folds}折的行是正式留一均值；未完成的行标注为阶段统计。', '',
               '| Method | Params | #Folds | Best Round | Actual Rounds | Comm. (to best) | Comm. (to stop) '
               '| Memory (client max) | A_G | A_P | A_U | O |',
               '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
@@ -238,7 +240,8 @@ def build_markdown(results, progress, title, n_folds, client_names=None, class_n
             lines.append(f'| {name} | - | 0/{n_folds} | - | - | - | - | - | - | - | - | - |')
             continue
         lines.append(
-            f'| {name} | {params_cell(folds)} | {len(folds)}/{n_folds} | '
+            f'| {name} | {params_cell(folds)} | {len(folds)}/{n_folds}'
+            f'{"（阶段统计）" if len(folds) != n_folds else ""} | '
             f'{mean_std([r["best_round"] for r in folds], 1)} | '
             f'{mean_std([r["stopped_round"] for r in folds], 1)} | '
             f'{bytes_cell([r["efficiency_at_best"]["comm_bytes"] for r in folds])} | '

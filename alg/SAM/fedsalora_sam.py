@@ -68,9 +68,21 @@ class FedSALoRASAM(FedAvgSAM):
     # 训练通信沿用 FedAvgSAM.communication_payloads：global_state 只含 A，所以每轮只上传、下载 A
 
     def evaluation_payloads(self):
-        """每次评估前各可见客户端上传一次 B 和输出头，用于构造全局模型；集中模拟评估不计下载。"""
-        return {c: (sum(v.numel() * v.element_size() for v in state.values()), 0)
-                for c, state in self.private_states.items()}
+        """Temporary B/H transfers for distributed G validation/test.
+
+        Each client uploads its private B/H, receives mean B and the other
+        candidate heads for validation selection. Its own head is already
+        available. The selected head is reused for G; no private state changes.
+        Historical centralized accounting remains isolated under legacy.
+        """
+        sizes = {c: {n: v.numel() * v.element_size() for n, v in state.items()}
+                 for c, state in self.private_states.items()}
+        heads = {c: sum(size for n, size in values.items() if n.startswith('head.'))
+                 for c, values in sizes.items()}
+        return {c: (sum(values.values()),
+                    sum(size for n, size in values.items() if '.lora_B' in n)
+                    + sum(heads.values()) - heads[c] if self.persist_optimizer else 0)
+                for c, values in sizes.items()}
 
     def _private_mean(self):
         """各可见客户端私有参数（B 与输出头）的算术平均。"""

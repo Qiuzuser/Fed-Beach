@@ -1,0 +1,215 @@
+...================================================================================
+Unseen client 3 (PanNuke3Uterus)
+================================================================================
+Label task: nuclei_binary_semantic_v1; channels=['Nucleus']; model={'backbone': 'sam', 'architecture': 'vit_b', 'checkpoint': '/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth', 'checkpoint_sha256': 'ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912', 'input_normalization': 'sam', 'external_prompts': 'none'}
+Training protocol: {'recipe': 'legacy', 'objective': 'P', 'selection_policy': 'balanced', 'selection_metric': 'balanced_val', 'X_definition': 'balanced_val', 'base_loss': 'method_specific_legacy', 'pos_weight': None, 'loss_reduction': 'mean', 'optimizer': 'method_specific', 'lora_initialization': None}
+Train/val/test sizes: PanNuke2Adrenal_gland 6/3/3; PanNuke2Esophagus 4/3/3; PanNuke3Bile-duct 2/3/3; unseen PanNuke3Uterus 5
+Params: 0.000M(118.18%); lr=0.05, weight_decay=0.0, lora_r=16, lora_alpha=16.0, lora_dropout=0.05, batch=2
+Round 1: loss PanNuke2Adrenal_gland 1.1409, PanNuke2Esophagus 1.1596, PanNuke3Bile-duct 1.1350; 0.0 min
+Round 2: loss PanNuke2Adrenal_gland 1.1334, PanNuke2Esophagus 1.1545, PanNuke3Bile-duct 1.1324; 0.0 min
+[Eval round 2] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425 *best; bad evaluations 0
+Round 3: loss PanNuke2Adrenal_gland 1.1264, PanNuke2Esophagus 1.1497, PanNuke3Bile-duct 1.1299; 0.0 min
+Round 4: loss PanNuke2Adrenal_gland 1.1199, PanNuke2Esophagus 1.1450, PanNuke3Bile-duct 1.1274; 0.0 min
+[Eval round 4] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425; bad evaluations 1
+Round 5: loss PanNuke2Adrenal_gland 1.1140, PanNuke2Esophagus 1.1406, PanNuke3Bile-duct 1.1248; 0.0 min
+Round 6: loss PanNuke2Adrenal_gland 1.1084, PanNuke2Esophagus 1.1363, PanNuke3Bile-duct 1.1223; 0.0 min
+[Eval round 6] G_val=0.2286, P_val=0.2974, X_val=0.2630, A_G=0.2362, A_P=0.3082, A_U=0.2550, O_bar=0.2665 *best; bad evaluations 0
+sam Nuclei leave-one-out: fedsalora_sam, unseen 3 (PanNuke3Uterus), seed 0
+Best round (max validation balanced_val): 6; actual rounds: 6
+Validation: G_val=0.2286, P_val=0.2974, X_val=0.2630
+Test at best round: A_G=0.2362, A_P=0.3082, A_U=0.2550, O_bar=0.2665
+Params: 0.000M(118.18%) trainable (26 / 22 original SAM parameters)
+Comm. through best round: 2.60 KiB; through stop: 2.60 KiB
+Memory (max client training peak allocated): 0.00 B
+Metric: Dice at sigmoid 0.5, mean over images then ['Nucleus']; G/P macro-averaged over visible clients
+================================================================================
+Unseen client 3 (PanNuke3Uterus)
+================================================================================
+Label task: nuclei_binary_semantic_v1; channels=['Nucleus']; model={'backbone': 'sam', 'architecture': 'vit_b', 'checkpoint': '/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth', 'checkpoint_sha256': 'ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912', 'input_normalization': 'sam', 'external_prompts': 'none'}
+Training protocol: {'recipe': 'legacy', 'objective': 'P', 'selection_policy': 'balanced', 'selection_metric': 'balanced_val', 'X_definition': 'balanced_val', 'base_loss': 'method_specific_legacy', 'pos_weight': None, 'loss_reduction': 'mean', 'optimizer': 'method_specific', 'lora_initialization': None}
+Train/val/test sizes: PanNuke2Adrenal_gland 6/3/3; PanNuke2Esophagus 4/3/3; PanNuke3Bile-duct 2/3/3; unseen PanNuke3Uterus 5
+Params: 0.000M(118.18%); lr=0.05, weight_decay=0.0, lora_r=16, lora_alpha=16.0, lora_dropout=0.05, batch=2
+Round 1: loss PanNuke2Adrenal_gland 1.1409, PanNuke2Esophagus 1.1596, PanNuke3Bile-duct 1.1350; 0.0 min
+Round 2: loss PanNuke2Adrenal_gland 1.1334, PanNuke2Esophagus 1.1545, PanNuke3Bile-duct 1.1324; 0.0 min
+[Eval round 2] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425 *best; bad evaluations 0
+Round 3: loss PanNuke2Adrenal_gland 1.1264, PanNuke2Esophagus 1.1497, PanNuke3Bile-duct 1.1299; 0.0 min
+Round 4: loss PanNuke2Adrenal_gland 1.1199, PanNuke2Esophagus 1.1450, PanNuke3Bile-duct 1.1274; 0.0 min
+[Eval round 4] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425; bad evaluations 1
+================================================================================
+Unseen client 3 (PanNuke3Uterus)
+================================================================================
+Label task: nuclei_binary_semantic_v1; channels=['Nucleus']; model={'backbone': 'sam', 'architecture': 'vit_b', 'checkpoint': '/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth', 'checkpoint_sha256': 'ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912', 'input_normalization': 'sam', 'external_prompts': 'none'}
+Training protocol: {'recipe': 'legacy', 'objective': 'P', 'selection_policy': 'balanced', 'selection_metric': 'balanced_val', 'X_definition': 'balanced_val', 'base_loss': 'method_specific_legacy', 'pos_weight': None, 'loss_reduction': 'mean', 'optimizer': 'method_specific', 'lora_initialization': None}
+Train/val/test sizes: PanNuke2Adrenal_gland 6/3/3; PanNuke2Esophagus 4/3/3; PanNuke3Bile-duct 2/3/3; unseen PanNuke3Uterus 5
+Params: 0.000M(118.18%); lr=0.05, weight_decay=0.0, lora_r=16, lora_alpha=16.0, lora_dropout=0.05, batch=2
+[resume] continuing after round 4 (best X=0.22856929898262024, bad evaluations=1)
+Round 5: loss PanNuke2Adrenal_gland 1.1140, PanNuke2Esophagus 1.1406, PanNuke3Bile-duct 1.1248; 0.0 min
+Round 6: loss PanNuke2Adrenal_gland 1.1084, PanNuke2Esophagus 1.1363, PanNuke3Bile-duct 1.1223; 0.0 min
+[Eval round 6] G_val=0.2286, P_val=0.2974, X_val=0.2630, A_G=0.2362, A_P=0.3082, A_U=0.2550, O_bar=0.2665 *best; bad evaluations 0
+sam Nuclei leave-one-out: fedsalora_sam, unseen 3 (PanNuke3Uterus), seed 0
+Best round (max validation balanced_val): 6; actual rounds: 6
+Validation: G_val=0.2286, P_val=0.2974, X_val=0.2630
+Test at best round: A_G=0.2362, A_P=0.3082, A_U=0.2550, O_bar=0.2665
+Params: 0.000M(118.18%) trainable (26 / 22 original SAM parameters)
+Comm. through best round: 2.60 KiB; through stop: 2.60 KiB
+Memory (max client training peak allocated): 0.00 B
+Metric: Dice at sigmoid 0.5, mean over images then ['Nucleus']; G/P macro-averaged over visible clients
+....================================================================================
+Unseen client 3 (PanNuke3Uterus)
+================================================================================
+Label task: nuclei_binary_semantic_v1; channels=['Nucleus']; model={'backbone': 'sam', 'architecture': 'vit_b', 'checkpoint': '/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth', 'checkpoint_sha256': 'ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912', 'input_normalization': 'sam', 'external_prompts': 'none'}
+Training protocol: {'recipe': 'legacy', 'objective': 'P', 'selection_policy': 'balanced', 'selection_metric': 'balanced_val', 'X_definition': 'balanced_val', 'base_loss': 'method_specific_legacy', 'pos_weight': None, 'loss_reduction': 'mean', 'optimizer': 'method_specific', 'lora_initialization': None}
+Train/val/test sizes: PanNuke2Adrenal_gland 6/3/3; PanNuke2Esophagus 4/3/3; PanNuke3Bile-duct 2/3/3; unseen PanNuke3Uterus 5
+Params: 0.000M(109.09%); lr=0.0005, weight_decay=0.1, lora_r=16, lora_alpha=16.0, lora_dropout=0.0, warmup_ratio=0.06, max_grad_norm=1.0, fedsa_global_head=mean, batch=4
+Round 1: loss PanNuke2Adrenal_gland 1.1478, PanNuke2Esophagus 1.1608, PanNuke3Bile-duct 1.1350; 0.0 min
+Round 2: loss PanNuke2Adrenal_gland 1.1329, PanNuke2Esophagus 1.1608, PanNuke3Bile-duct 1.1350; 0.0 min
+Round 3: loss PanNuke2Adrenal_gland 1.1424, PanNuke2Esophagus 1.1608, PanNuke3Bile-duct 1.1349; 0.0 min
+Round 4: loss PanNuke2Adrenal_gland 1.1421, PanNuke2Esophagus 1.1607, PanNuke3Bile-duct 1.1348; 0.0 min
+Round 5: loss PanNuke2Adrenal_gland 1.1567, PanNuke2Esophagus 1.1605, PanNuke3Bile-duct 1.1347; 0.0 min
+[Eval round 5] G_val=0.5951, P_val=0.4050, X_val=0.5000, A_G=0.3000, A_P=0.0500, A_U=0.2000, O_bar=0.1833 *best; bad evaluations 0
+Round 6: loss PanNuke2Adrenal_gland 1.1344, PanNuke2Esophagus 1.1603, PanNuke3Bile-duct 1.1345; 0.0 min
+Round 7: loss PanNuke2Adrenal_gland 1.1558, PanNuke2Esophagus 1.1601, PanNuke3Bile-duct 1.1343; 0.0 min
+Round 8: loss PanNuke2Adrenal_gland 1.1327, PanNuke2Esophagus 1.1599, PanNuke3Bile-duct 1.1340; 0.0 min
+Round 9: loss PanNuke2Adrenal_gland 1.1376, PanNuke2Esophagus 1.1597, PanNuke3Bile-duct 1.1338; 0.0 min
+Round 10: loss PanNuke2Adrenal_gland 1.1319, PanNuke2Esophagus 1.1595, PanNuke3Bile-duct 1.1336; 0.0 min
+[Eval round 10] G_val=0.5902, P_val=0.4100, X_val=0.5001, A_G=0.3000, A_P=0.1000, A_U=0.2000, O_bar=0.2000 *best; bad evaluations 1
+Round 11: loss PanNuke2Adrenal_gland 1.1416, PanNuke2Esophagus 1.1593, PanNuke3Bile-duct 1.1335; 0.0 min
+Round 12: loss PanNuke2Adrenal_gland 1.1412, PanNuke2Esophagus 1.1591, PanNuke3Bile-duct 1.1333; 0.0 min
+Round 13: loss PanNuke2Adrenal_gland 1.1316, PanNuke2Esophagus 1.1589, PanNuke3Bile-duct 1.1331; 0.0 min
+Round 14: loss PanNuke2Adrenal_gland 1.1303, PanNuke2Esophagus 1.1588, PanNuke3Bile-duct 1.1329; 0.0 min
+Round 15: loss PanNuke2Adrenal_gland 1.1334, PanNuke2Esophagus 1.1586, PanNuke3Bile-duct 1.1327; 0.0 min
+[Eval round 15] G_val=0.5853, P_val=0.4150, X_val=0.5001, A_G=0.3000, A_P=0.1500, A_U=0.2000, O_bar=0.2167 *best; bad evaluations 2
+Round 16: loss PanNuke2Adrenal_gland 1.1350, PanNuke2Esophagus 1.1584, PanNuke3Bile-duct 1.1325; 0.0 min
+Round 17: loss PanNuke2Adrenal_gland 1.1302, PanNuke2Esophagus 1.1582, PanNuke3Bile-duct 1.1324; 0.0 min
+Round 18: loss PanNuke2Adrenal_gland 1.1365, PanNuke2Esophagus 1.1581, PanNuke3Bile-duct 1.1322; 0.0 min
+Round 19: loss PanNuke2Adrenal_gland 1.1435, PanNuke2Esophagus 1.1579, PanNuke3Bile-duct 1.1320; 0.0 min
+Round 20: loss PanNuke2Adrenal_gland 1.1508, PanNuke2Esophagus 1.1577, PanNuke3Bile-duct 1.1319; 0.0 min
+[Eval round 20] G_val=0.3800, P_val=0.4200, X_val=0.4000, A_G=0.3000, A_P=0.2000, A_U=0.2000, O_bar=0.2333; bad evaluations 3
+Round 21: loss PanNuke2Adrenal_gland 1.1385, PanNuke2Esophagus 1.1576, PanNuke3Bile-duct 1.1317; 0.0 min
+Round 22: loss PanNuke2Adrenal_gland 1.1312, PanNuke2Esophagus 1.1574, PanNuke3Bile-duct 1.1316; 0.0 min
+Round 23: loss PanNuke2Adrenal_gland 1.1283, PanNuke2Esophagus 1.1573, PanNuke3Bile-duct 1.1314; 0.0 min
+Round 24: loss PanNuke2Adrenal_gland 1.1375, PanNuke2Esophagus 1.1572, PanNuke3Bile-duct 1.1313; 0.0 min
+Round 25: loss PanNuke2Adrenal_gland 1.1277, PanNuke2Esophagus 1.1570, PanNuke3Bile-duct 1.1311; 0.0 min
+[Eval round 25] G_val=0.3750, P_val=0.4250, X_val=0.4000, A_G=0.3000, A_P=0.2500, A_U=0.2000, O_bar=0.2500; bad evaluations 4
+Round 26: loss PanNuke2Adrenal_gland 1.1275, PanNuke2Esophagus 1.1569, PanNuke3Bile-duct 1.1310; 0.0 min
+Round 27: loss PanNuke2Adrenal_gland 1.1262, PanNuke2Esophagus 1.1568, PanNuke3Bile-duct 1.1309; 0.0 min
+Round 28: loss PanNuke2Adrenal_gland 1.1314, PanNuke2Esophagus 1.1566, PanNuke3Bile-duct 1.1307; 0.0 min
+Round 29: loss PanNuke2Adrenal_gland 1.1283, PanNuke2Esophagus 1.1565, PanNuke3Bile-duct 1.1306; 0.0 min
+Round 30: loss PanNuke2Adrenal_gland 1.1281, PanNuke2Esophagus 1.1564, PanNuke3Bile-duct 1.1305; 0.0 min
+[Eval round 30] G_val=0.3700, P_val=0.4300, X_val=0.4000, A_G=0.3000, A_P=0.3000, A_U=0.2000, O_bar=0.2667; bad evaluations 5
+Round 31: loss PanNuke2Adrenal_gland 1.1307, PanNuke2Esophagus 1.1563, PanNuke3Bile-duct 1.1304; 0.0 min
+Round 32: loss PanNuke2Adrenal_gland 1.1326, PanNuke2Esophagus 1.1562, PanNuke3Bile-duct 1.1303; 0.0 min
+Round 33: loss PanNuke2Adrenal_gland 1.1350, PanNuke2Esophagus 1.1560, PanNuke3Bile-duct 1.1302; 0.0 min
+Round 34: loss PanNuke2Adrenal_gland 1.1377, PanNuke2Esophagus 1.1559, PanNuke3Bile-duct 1.1301; 0.0 min
+Round 35: loss PanNuke2Adrenal_gland 1.1299, PanNuke2Esophagus 1.1558, PanNuke3Bile-duct 1.1300; 0.0 min
+[Eval round 35] G_val=0.3650, P_val=0.4350, X_val=0.4000, A_G=0.3000, A_P=0.3500, A_U=0.2000, O_bar=0.2833; bad evaluations 6
+Round 36: loss PanNuke2Adrenal_gland 1.1467, PanNuke2Esophagus 1.1557, PanNuke3Bile-duct 1.1299; 0.0 min
+Round 37: loss PanNuke2Adrenal_gland 1.1344, PanNuke2Esophagus 1.1557, PanNuke3Bile-duct 1.1298; 0.0 min
+Round 38: loss PanNuke2Adrenal_gland 1.1275, PanNuke2Esophagus 1.1556, PanNuke3Bile-duct 1.1297; 0.0 min
+Round 39: loss PanNuke2Adrenal_gland 1.1368, PanNuke2Esophagus 1.1555, PanNuke3Bile-duct 1.1296; 0.0 min
+Round 40: loss PanNuke2Adrenal_gland 1.1311, PanNuke2Esophagus 1.1554, PanNuke3Bile-duct 1.1295; 0.0 min
+[Eval round 40] G_val=0.3600, P_val=0.4400, X_val=0.4000, A_G=0.3000, A_P=0.4000, A_U=0.2000, O_bar=0.3000; bad evaluations 7
+Round 41: loss PanNuke2Adrenal_gland 1.1336, PanNuke2Esophagus 1.1553, PanNuke3Bile-duct 1.1294; 0.0 min
+Round 42: loss PanNuke2Adrenal_gland 1.1242, PanNuke2Esophagus 1.1552, PanNuke3Bile-duct 1.1293; 0.0 min
+Round 43: loss PanNuke2Adrenal_gland 1.1361, PanNuke2Esophagus 1.1552, PanNuke3Bile-duct 1.1293; 0.0 min
+Round 44: loss PanNuke2Adrenal_gland 1.1378, PanNuke2Esophagus 1.1551, PanNuke3Bile-duct 1.1292; 0.0 min
+Round 45: loss PanNuke2Adrenal_gland 1.1227, PanNuke2Esophagus 1.1550, PanNuke3Bile-duct 1.1291; 0.0 min
+[Eval round 45] G_val=0.3800, P_val=0.4200, X_val=0.4000, A_G=0.3000, A_P=0.4500, A_U=0.2000, O_bar=0.3167; bad evaluations 8
+Round 46: loss PanNuke2Adrenal_gland 1.1208, PanNuke2Esophagus 1.1550, PanNuke3Bile-duct 1.1291; 0.0 min
+Round 47: loss PanNuke2Adrenal_gland 1.1263, PanNuke2Esophagus 1.1549, PanNuke3Bile-duct 1.1290; 0.0 min
+Round 48: loss PanNuke2Adrenal_gland 1.1373, PanNuke2Esophagus 1.1549, PanNuke3Bile-duct 1.1290; 0.0 min
+Round 49: loss PanNuke2Adrenal_gland 1.1223, PanNuke2Esophagus 1.1548, PanNuke3Bile-duct 1.1289; 0.0 min
+Round 50: loss PanNuke2Adrenal_gland 1.1354, PanNuke2Esophagus 1.1548, PanNuke3Bile-duct 1.1289; 0.0 min
+[Eval round 50] G_val=0.3800, P_val=0.4200, X_val=0.4000, A_G=0.3000, A_P=0.5000, A_U=0.2000, O_bar=0.3333; bad evaluations 9
+Early stopping at round 50
+sam Nuclei leave-one-out: FedSAv2, unseen 3 (PanNuke3Uterus), seed 0
+Best round (max validation balanced_val): 15; actual rounds: 50 (early stopped)
+Validation: G_val=0.5853, P_val=0.4150, X_val=0.5001
+Test at best round: A_G=0.3000, A_P=0.1500, A_U=0.2000, O_bar=0.2167
+Params: 0.000M(109.09%) trainable (24 / 22 original SAM parameters)
+Comm. through best round: 2.74 KiB; through stop: 9.14 KiB
+Memory (max client training peak allocated): 0.00 B
+Metric: Dice at sigmoid 0.5, mean over images then ['Nucleus']; G/P macro-averaged over visible clients
+.================================================================================
+Unseen client 3 (PanNuke3Uterus)
+================================================================================
+Label task: nuclei_binary_semantic_v1; channels=['Nucleus']; model={'backbone': 'sam', 'architecture': 'vit_b', 'checkpoint': '/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth', 'checkpoint_sha256': 'ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912', 'input_normalization': 'sam', 'external_prompts': 'none'}
+Training protocol: {'recipe': 'legacy', 'objective': 'P', 'selection_policy': 'balanced', 'selection_metric': 'balanced_val', 'X_definition': 'balanced_val', 'base_loss': 'method_specific_legacy', 'pos_weight': None, 'loss_reduction': 'mean', 'optimizer': 'method_specific', 'lora_initialization': None}
+Train/val/test sizes: PanNuke2Adrenal_gland 6/3/3; PanNuke2Esophagus 4/3/3; PanNuke3Bile-duct 2/3/3; unseen PanNuke3Uterus 5
+Params: 0.000M(109.09%); lr=0.0005, weight_decay=0.1, lora_r=16, lora_alpha=16.0, lora_dropout=0.0, warmup_ratio=0.06, max_grad_norm=1.0, fedsa_global_head=mean, batch=4
+Round 1: loss PanNuke2Adrenal_gland 1.1478, PanNuke2Esophagus 1.1608, PanNuke3Bile-duct 1.1350; 0.0 min
+Round 2: loss PanNuke2Adrenal_gland 1.1326, PanNuke2Esophagus 1.1608, PanNuke3Bile-duct 1.1350; 0.0 min
+[Eval round 2] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425 *best; bad evaluations 0
+Round 3: loss PanNuke2Adrenal_gland 1.1419, PanNuke2Esophagus 1.1606, PanNuke3Bile-duct 1.1348; 0.0 min
+Round 4: loss PanNuke2Adrenal_gland 1.1416, PanNuke2Esophagus 1.1605, PanNuke3Bile-duct 1.1346; 0.0 min
+[Eval round 4] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425; bad evaluations 1
+Round 5: loss PanNuke2Adrenal_gland 1.1563, PanNuke2Esophagus 1.1603, PanNuke3Bile-duct 1.1345; 0.0 min
+Round 6: loss PanNuke2Adrenal_gland 1.1343, PanNuke2Esophagus 1.1602, PanNuke3Bile-duct 1.1344; 0.0 min
+[Eval round 6] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425; bad evaluations 2
+Round 7: loss PanNuke2Adrenal_gland 1.1560, PanNuke2Esophagus 1.1601, PanNuke3Bile-duct 1.1343; 0.0 min
+[Eval round 7] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425; bad evaluations 3
+sam Nuclei leave-one-out: FedSAv2, unseen 3 (PanNuke3Uterus), seed 0
+Best round (max validation balanced_val): 2; actual rounds: 7
+Validation: G_val=0.2286, P_val=0.2286, X_val=0.2286
+Test at best round: A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425
+Params: 0.000M(109.09%) trainable (24 / 22 original SAM parameters)
+Comm. through best round: 504.00 B; through stop: 1.83 KiB
+Memory (max client training peak allocated): 0.00 B
+Metric: Dice at sigmoid 0.5, mean over images then ['Nucleus']; G/P macro-averaged over visible clients
+================================================================================
+Unseen client 3 (PanNuke3Uterus)
+================================================================================
+Label task: nuclei_binary_semantic_v1; channels=['Nucleus']; model={'backbone': 'sam', 'architecture': 'vit_b', 'checkpoint': '/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth', 'checkpoint_sha256': 'ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912', 'input_normalization': 'sam', 'external_prompts': 'none'}
+Training protocol: {'recipe': 'legacy', 'objective': 'P', 'selection_policy': 'balanced', 'selection_metric': 'balanced_val', 'X_definition': 'balanced_val', 'base_loss': 'method_specific_legacy', 'pos_weight': None, 'loss_reduction': 'mean', 'optimizer': 'method_specific', 'lora_initialization': None}
+Train/val/test sizes: PanNuke2Adrenal_gland 6/3/3; PanNuke2Esophagus 4/3/3; PanNuke3Bile-duct 2/3/3; unseen PanNuke3Uterus 5
+Params: 0.000M(109.09%); lr=0.0005, weight_decay=0.1, lora_r=16, lora_alpha=16.0, lora_dropout=0.0, warmup_ratio=0.06, max_grad_norm=1.0, fedsa_global_head=mean, batch=4
+Round 1: loss PanNuke2Adrenal_gland 1.1478, PanNuke2Esophagus 1.1608, PanNuke3Bile-duct 1.1350; 0.0 min
+Round 2: loss PanNuke2Adrenal_gland 1.1326, PanNuke2Esophagus 1.1608, PanNuke3Bile-duct 1.1350; 0.0 min
+[Eval round 2] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425 *best; bad evaluations 0
+Round 3: loss PanNuke2Adrenal_gland 1.1419, PanNuke2Esophagus 1.1606, PanNuke3Bile-duct 1.1348; 0.0 min
+Round 4: loss PanNuke2Adrenal_gland 1.1416, PanNuke2Esophagus 1.1605, PanNuke3Bile-duct 1.1346; 0.0 min
+[Eval round 4] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425; bad evaluations 1
+================================================================================
+Unseen client 3 (PanNuke3Uterus)
+================================================================================
+Label task: nuclei_binary_semantic_v1; channels=['Nucleus']; model={'backbone': 'sam', 'architecture': 'vit_b', 'checkpoint': '/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth', 'checkpoint_sha256': 'ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912', 'input_normalization': 'sam', 'external_prompts': 'none'}
+Training protocol: {'recipe': 'legacy', 'objective': 'P', 'selection_policy': 'balanced', 'selection_metric': 'balanced_val', 'X_definition': 'balanced_val', 'base_loss': 'method_specific_legacy', 'pos_weight': None, 'loss_reduction': 'mean', 'optimizer': 'method_specific', 'lora_initialization': None}
+Train/val/test sizes: PanNuke2Adrenal_gland 6/3/3; PanNuke2Esophagus 4/3/3; PanNuke3Bile-duct 2/3/3; unseen PanNuke3Uterus 5
+Params: 0.000M(109.09%); lr=0.0005, weight_decay=0.1, lora_r=16, lora_alpha=16.0, lora_dropout=0.0, warmup_ratio=0.06, max_grad_norm=1.0, fedsa_global_head=mean, batch=4
+[resume] continuing after round 3 (best X=0.22856929898262024, bad evaluations=0)
+Round 4: loss PanNuke2Adrenal_gland 1.1416, PanNuke2Esophagus 1.1605, PanNuke3Bile-duct 1.1346; 0.0 min
+[Eval round 4] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425; bad evaluations 1
+Round 5: loss PanNuke2Adrenal_gland 1.1563, PanNuke2Esophagus 1.1603, PanNuke3Bile-duct 1.1345; 0.0 min
+Round 6: loss PanNuke2Adrenal_gland 1.1343, PanNuke2Esophagus 1.1602, PanNuke3Bile-duct 1.1344; 0.0 min
+[Eval round 6] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425; bad evaluations 2
+Round 7: loss PanNuke2Adrenal_gland 1.1560, PanNuke2Esophagus 1.1601, PanNuke3Bile-duct 1.1343; 0.0 min
+[Eval round 7] G_val=0.2286, P_val=0.2286, X_val=0.2286, A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425; bad evaluations 3
+sam Nuclei leave-one-out: FedSAv2, unseen 3 (PanNuke3Uterus), seed 0
+Best round (max validation balanced_val): 2; actual rounds: 7
+Validation: G_val=0.2286, P_val=0.2286, X_val=0.2286
+Test at best round: A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425
+Params: 0.000M(109.09%) trainable (24 / 22 original SAM parameters)
+Comm. through best round: 504.00 B; through stop: 1.83 KiB
+Memory (max client training peak allocated): 0.00 B
+Metric: Dice at sigmoid 0.5, mean over images then ['Nucleus']; G/P macro-averaged over visible clients
+================================================================================
+Unseen client 3 (PanNuke3Uterus)
+================================================================================
+Label task: nuclei_binary_semantic_v1; channels=['Nucleus']; model={'backbone': 'sam', 'architecture': 'vit_b', 'checkpoint': '/public/xingyuezhao/research/icml/sam_vit_b_01ec64.pth', 'checkpoint_sha256': 'ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912', 'input_normalization': 'sam', 'external_prompts': 'none'}
+Training protocol: {'recipe': 'legacy', 'objective': 'P', 'selection_policy': 'balanced', 'selection_metric': 'balanced_val', 'X_definition': 'balanced_val', 'base_loss': 'method_specific_legacy', 'pos_weight': None, 'loss_reduction': 'mean', 'optimizer': 'method_specific', 'lora_initialization': None}
+Train/val/test sizes: PanNuke2Adrenal_gland 6/3/3; PanNuke2Esophagus 4/3/3; PanNuke3Bile-duct 2/3/3; unseen PanNuke3Uterus 5
+Params: 0.000M(109.09%); lr=0.0005, weight_decay=0.1, lora_r=16, lora_alpha=16.0, lora_dropout=0.0, warmup_ratio=0.06, max_grad_norm=1.0, fedsa_global_head=mean, batch=4
+[resume] continuing after round 7 (best X=0.22856929898262024, bad evaluations=3)
+sam Nuclei leave-one-out: FedSAv2, unseen 3 (PanNuke3Uterus), seed 0
+Best round (max validation balanced_val): 2; actual rounds: 7
+Validation: G_val=0.2286, P_val=0.2286, X_val=0.2286
+Test at best round: A_G=0.2362, A_P=0.2362, A_U=0.2550, O_bar=0.2425
+Params: 0.000M(109.09%) trainable (24 / 22 original SAM parameters)
+Comm. through best round: 504.00 B; through stop: 1.83 KiB
+Memory (max client training peak allocated): 0.00 B
+Metric: Dice at sigmoid 0.5, mean over images then ['Nucleus']; G/P macro-averaged over visible clients
+....
+----------------------------------------------------------------------
+Ran 12 tests in 6.823s
+
+OK

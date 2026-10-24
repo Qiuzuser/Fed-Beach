@@ -1,0 +1,16 @@
+{
+  "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:16:10) [GCC 11.2.0]",
+  "torch": "2.10.0+cu128",
+  "implementation_sha256": "72f526019eef015e332f1c7b43ae3a504014d05da072dc7d16c656d3215932c5",
+  "base_git_commit": "0540408eafea3eebbaea723cc80c509cd3f73bd4",
+  "preprocessing_reference_sha256": {
+    "archive/reference/SAM/code/Selective/FedFMS/preprocess_pannuke.py": "bfd21b9c9d24f91b491c5dd8659bd71f5d0a0c97e1aa6213bfc580dcaaf69dd3",
+    "archive/reference/SAM/code/Selective/FedFMS/preprocess_pannuke2.py": "2caab6194710ae1e152b35585890eec69d31478f0b2949384770c8412508a60b",
+    "archive/reference/SAM/code/Selective/FedFMS/preprocess_TNBC.py": "d64ad6ecbd611779617217a53d7909eff0fdcef84e4fde73a20d07107a7e1eed",
+    "archive/reference/SAM/code/Selective/FedFMS/preprocess_MoNuSAC.py": "baeca484175f94066215c31e6a5b827a967a69703cec2853a55158e4b477bb64",
+    "archive/reference/SAM/code/Selective/FedFMS/preprocess_monuseg.py": "584b03f762999e716a437b920c094f473aed507de631b9724b91ea28db6f0923"
+  },
+  "gpu_training_executed": false,
+  "native_forward_device": "cpu",
+  "native_forward_batch": 1
+}

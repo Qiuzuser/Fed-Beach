@@ -1,4 +1,6 @@
 """Dataset/backbone metadata for SAM entry points, without global mutation."""
+from functools import lru_cache
+import hashlib
 from pathlib import Path
 
 from datautil.sam import nuclei_split
@@ -25,11 +27,30 @@ def spec_for(args):
 
 
 def model_metadata(args):
-    return {'backbone': getattr(args, 'backbone', 'sam'), 'architecture': 'vit_b',
-            'checkpoint': str(args.sam_checkpoint),
-            'checkpoint_sha256': getattr(args, 'checkpoint_sha256', None),
-            'input_normalization': getattr(args, 'input_normalization', 'unit'),
-            'external_prompts': 'none'}
+    metadata = {'backbone': getattr(args, 'backbone', 'sam'), 'architecture': 'vit_b',
+                'checkpoint': str(args.sam_checkpoint),
+                'checkpoint_sha256': getattr(args, 'checkpoint_sha256', None),
+                'input_normalization': getattr(args, 'input_normalization', 'unit'),
+                'external_prompts': 'none'}
+    if getattr(args, 'recipe', 'legacy') == 'unified':
+        metadata['implementation_sha256'] = implementation_sha256()
+    return metadata
+
+
+@lru_cache(maxsize=1)
+def implementation_sha256():
+    """Pin the loaded run's SAM implementation as well as its weight bytes."""
+    paths = {PROJECT_ROOT / name for name in (
+        'main_sam.py', 'util/common/benchmark_protocol.py',
+        'network/common/lora.py', 'network/common/trip_routing.py',
+        'datautil/common/split_common.py')}
+    for directory in ('network/SAM', 'alg/SAM', 'util/sam', 'datautil/sam'):
+        paths.update((PROJECT_ROOT / directory).rglob('*.py'))
+    digest = hashlib.sha256()
+    for path in sorted(paths):
+        digest.update(str(path.relative_to(PROJECT_ROOT)).encode('utf-8') + b'\0')
+        digest.update(sha256_file(path).encode('ascii') + b'\n')
+    return digest.hexdigest()
 
 
 def identify_checkpoint(args):

@@ -1,0 +1,325 @@
+{
+  "counts": [
+    [
+      104,
+      15,
+      29
+    ],
+    [
+      90,
+      13,
+      25
+    ],
+    [
+      111,
+      16,
+      31
+    ],
+    [
+      114,
+      16,
+      33
+    ],
+    [
+      146,
+      21,
+      41
+    ],
+    [
+      35,
+      5,
+      10
+    ],
+    [
+      23,
+      3,
+      6
+    ]
+  ],
+  "total": [
+    623,
+    89,
+    175
+  ],
+  "folds": [
+    {
+      "held_out": 0,
+      "U_images": 148,
+      "source_counts": {
+        "1": [
+          90,
+          13,
+          25
+        ],
+        "2": [
+          111,
+          16,
+          31
+        ],
+        "3": [
+          114,
+          16,
+          33
+        ],
+        "4": [
+          146,
+          21,
+          41
+        ],
+        "5": [
+          35,
+          5,
+          10
+        ],
+        "6": [
+          23,
+          3,
+          6
+        ]
+      }
+    },
+    {
+      "held_out": 1,
+      "U_images": 128,
+      "source_counts": {
+        "0": [
+          104,
+          15,
+          29
+        ],
+        "2": [
+          111,
+          16,
+          31
+        ],
+        "3": [
+          114,
+          16,
+          33
+        ],
+        "4": [
+          146,
+          21,
+          41
+        ],
+        "5": [
+          35,
+          5,
+          10
+        ],
+        "6": [
+          23,
+          3,
+          6
+        ]
+      }
+    },
+    {
+      "held_out": 2,
+      "U_images": 158,
+      "source_counts": {
+        "0": [
+          104,
+          15,
+          29
+        ],
+        "1": [
+          90,
+          13,
+          25
+        ],
+        "3": [
+          114,
+          16,
+          33
+        ],
+        "4": [
+          146,
+          21,
+          41
+        ],
+        "5": [
+          35,
+          5,
+          10
+        ],
+        "6": [
+          23,
+          3,
+          6
+        ]
+      }
+    },
+    {
+      "held_out": 3,
+      "U_images": 163,
+      "source_counts": {
+        "0": [
+          104,
+          15,
+          29
+        ],
+        "1": [
+          90,
+          13,
+          25
+        ],
+        "2": [
+          111,
+          16,
+          31
+        ],
+        "4": [
+          146,
+          21,
+          41
+        ],
+        "5": [
+          35,
+          5,
+          10
+        ],
+        "6": [
+          23,
+          3,
+          6
+        ]
+      }
+    },
+    {
+      "held_out": 4,
+      "U_images": 208,
+      "source_counts": {
+        "0": [
+          104,
+          15,
+          29
+        ],
+        "1": [
+          90,
+          13,
+          25
+        ],
+        "2": [
+          111,
+          16,
+          31
+        ],
+        "3": [
+          114,
+          16,
+          33
+        ],
+        "5": [
+          35,
+          5,
+          10
+        ],
+        "6": [
+          23,
+          3,
+          6
+        ]
+      }
+    },
+    {
+      "held_out": 5,
+      "U_images": 50,
+      "source_counts": {
+        "0": [
+          104,
+          15,
+          29
+        ],
+        "1": [
+          90,
+          13,
+          25
+        ],
+        "2": [
+          111,
+          16,
+          31
+        ],
+        "3": [
+          114,
+          16,
+          33
+        ],
+        "4": [
+          146,
+          21,
+          41
+        ],
+        "6": [
+          23,
+          3,
+          6
+        ]
+      }
+    },
+    {
+      "held_out": 6,
+      "U_images": 32,
+      "source_counts": {
+        "0": [
+          104,
+          15,
+          29
+        ],
+        "1": [
+          90,
+          13,
+          25
+        ],
+        "2": [
+          111,
+          16,
+          31
+        ],
+        "3": [
+          114,
+          16,
+          33
+        ],
+        "4": [
+          146,
+          21,
+          41
+        ],
+        "5": [
+          35,
+          5,
+          10
+        ]
+      }
+    }
+  ],
+  "split": {
+    "protocol": "nuclei_mixed_group_70_10_20_v2",
+    "assignments_sha256": "2a849d50b35fab5ed66cf0934f38330ea339d389f3889436437d3ca3c463fba7",
+    "manifest": "/public/xingyuezhao/research/icml/\u7efc\u8ff0code/dataset/SAM-Nuclei/splits/mixed_group_70_10_20_seed0_v2/manifest.json",
+    "seed": 0,
+    "level": "mixed_patient_slide_and_image",
+    "patient_disjoint": false,
+    "patient_disjoint_clients": [
+      "MoNuSAC2020",
+      "TNBC",
+      "MoNuSAC2018"
+    ],
+    "limitations": [
+      "PanNuke patient/WSI identity is unavailable; its four clients use image groups, not patient groups.",
+      "Exact image and known participant/slide overlap is checked; unknown crops/near duplicates cannot be ruled out.",
+      "Seven clients represent tissue or dataset domains, not seven hospitals.",
+      "Binary masks support semantic nuclei segmentation, not instance segmentation."
+    ],
+    "labels": {
+      "protocol": "nuclei_binary_semantic_v1",
+      "classes": [
+        "Nucleus"
+      ],
+      "definition": "one binary foreground channel: all annotated nuclei",
+      "empty_policy": "keep empty masks; Dice both empty=1, one empty=0"
+    }
+  }
+}

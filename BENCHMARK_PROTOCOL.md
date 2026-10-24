@@ -17,6 +17,11 @@ X_val表示实际选模分数，balanced_val另记G/P平均。统一加权BCE，
 当前方法矩阵见 [SAM方法表](docs/SAM_METHODS.md)；Selective只保留Late FT、FedSPU、FedAvg+GPS。
 下文旧SAM/Fundus配方用于legacy结果溯源。
 
+SAM当前通信口径为`sam_distributed_evaluation_comm_v2`：FedSA除B/H上传，还计入平均B及
+其他候选H向可见客户端的下载；FedSPU计入G评估所需全局编码器补集下载；GA每客户端每轮
+额外上传两个FP64反馈分数。训练广播已包含的参数不重复计费。结果与断点固定源码SHA256，
+不同代码/通信版本不混合汇总；七折未完成时只显示阶段统计。
+
 SAM Selective的个性化方法`fedspu_sam`已接入：编码器约50%活动标量坐标、解码器/细胞核头始终训练，
 客户端持久Adam按坐标实际更新次数校正。原方法的部分下载提前到轮末，P使用已广播模型；
 掩码和状态完整恢复，通信包含活动参数与神经元索引。细节见 [FedSPU–SAM](docs/SAM_FedSPU.md)。

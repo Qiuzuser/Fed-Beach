@@ -43,6 +43,8 @@ bash run_medsam_benchmark.sh 2 ditto_sam 6
 
 默认Nuclei七域、unified配方、batch4、200轮上限、每轮验证、最低50轮、patience40，
 并启用兼容断点恢复。`SAM_PLAN_ONLY=1`只打印JSONL命令计划，不建结果目录、不启动训练。
+统一入口拒绝超过200轮的预算。源码SHA256及通信口径写入实验身份；不兼容的旧目录
+不会被覆盖，另设`SAM_SAVE_DIR`保存新实验。七折未齐的汇总明确标注为阶段统计。
 骨干由入口固定，旧`SAM_BACKBONES`环境变量不再切换骨干。
 原按范式/单方法及`run_nuclei_benchmark.sh`启动脚本已合并，由第二参数选择对应任务。
 

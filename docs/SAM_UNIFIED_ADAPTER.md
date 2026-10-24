@@ -26,6 +26,10 @@ Nuclei_1024七域、887张图像，固定训练/验证/测试623/89/175；SAM Vi
 公共数据处理和Dice定义见[统一公共协议](SAM_UNIFIED_LORA.md)。
 方法依据与边界：[Ditto](SAM_Ditto_Adapter.md)、[Adapter插入布局](SAM_FedAvg_Adapter.md)、[FedDG-GA](SAM_FedDG_GA_Adapter.md)。
 
+通信统计采用`sam_distributed_evaluation_comm_v2`，GA每客户端每轮额外计入两个FP64
+验证反馈分数，共16字节上传；已广播的Adapter/H用于后续G评估，不重复下载。
+结果固定源码SHA256；跨代码版本或通信口径不混合汇总。未完成七折的均值标记为阶段统计。
+
 ```bash
 SAM_PLAN_ONLY=1 bash run_sam_benchmark.sh 0,1 adapter all
 SAM_PLAN_ONLY=1 bash run_medsam_benchmark.sh 2,3 adapter all

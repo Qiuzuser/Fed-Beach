@@ -184,6 +184,16 @@ class FedSPUSAM(FedAvgSAM):
                     for c, opt in self.optimizer_states.items()},
                 'implementation': 'dense_forward_backward_with_masked_coordinate_updates'}
 
+    def evaluation_payloads(self):
+        """Send the remaining global coordinates for temporary G evaluation.
+
+        The next-epoch active coordinates and dense decoder/head were already
+        broadcast. Downloading the complement reconstructs the current server
+        model without overwriting the private history used for P or training.
+        """
+        remaining = 4 * (self.selector.candidate_count - self.selector.active_count)
+        return {c: (0, remaining) for c in self.client_weights}
+
     def _contract(self):
         return {'version': FEDSPU_VERSION, 'selector': self.selector.contract(),
                 'client_weights': self.client_weights, 'optimizer': 'persistent_coordinate_adam_v1',
