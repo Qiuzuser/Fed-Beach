@@ -1,0 +1,10 @@
+{
+  "backbone": "llava_next",
+  "sample_id": "SLAKE-EN:train:001622",
+  "supervised_token_ids": [
+    2
+  ],
+  "EOS_only_training_target": true,
+  "empty_prediction_EM": false,
+  "data_modified": false
+}

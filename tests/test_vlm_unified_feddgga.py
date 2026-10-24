@@ -38,7 +38,7 @@ def local_round(engine, round_idx):
 
 
 def test_matches_released_accuracy_branch_and_preserves_zero_gap():
-    source = ROOT/'archive/reference/VLM/code/FedDG-GA'/GA_REFERENCE['source_file']
+    source = ROOT/'archive/reference/VLM/code/Adapter/FedDG-GA'/GA_REFERENCE['source_file']
     if not source.exists():pytest.skip('The requested FedDG-GA reference checkout is required')
     assert hashlib.sha256(source.read_bytes()).hexdigest() == GA_REFERENCE['source_sha256']
     spec = importlib.util.spec_from_file_location('vlm_ga_source_oracle', source)

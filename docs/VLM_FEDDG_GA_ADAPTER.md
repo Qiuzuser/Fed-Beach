@@ -20,9 +20,9 @@ micro-batch=2、累积64，按窗口有效答案 token 数归一化，尾窗口�
 
 ## GA 聚合
 
-复现 [发布代码的 accuracy 分支](../archive/reference/VLM/code/FedDG-GA/utils/weight_adjust.py)，
+复现 [发布代码的 accuracy 分支](../archive/reference/VLM/code/Adapter/FedDG-GA/utils/weight_adjust.py)，
 commit `8d03a24a2af2155dc0b8978afacfdb659146bf62`。
-[作者训练脚本](../archive/reference/VLM/code/FedDG-GA/algorithms/fedavg/train_pacs_GA.py)
+[作者训练脚本](../archive/reference/VLM/code/Adapter/FedDG-GA/algorithms/fedavg/train_pacs_GA.py)
 在本地训练后评估本地模型，聚合广播后评估全局模型，最后更新下一轮权重。
 
 四源留一，每折三个可见客户端，初始 `a_i=1/3`。每轮在客户端 i 的同一份 validation QA 上计算
@@ -38,7 +38,7 @@ a_i_next = q_i / sum_j(q_j)       # 正式实验 M=3
 同一 `a_i` 用于本轮全部 Adapter 与 Projector 张量，不再乘 QA 样本数。
 反馈只改变下一轮权重，不重新聚合本轮模型。gap 全零、步长零或裁剪后总和零时保留原权重，避免 NaN。
 
-**论文与代码差异**：[论文](../archive/reference/VLM/thesis/FedDG-GA_CVPR2023.pdf)公式(3)
+**论文与代码差异**：[论文](../archive/reference/VLM/thesis/Adapter/FedDG-GA_CVPR2023.pdf)公式(3)
 使用均值中心化 gap；发布代码使用未中心化准确率差、最大绝对值归一化、额外 `1/3` 系数，
 零基轮次采用 `(t-1)`。本实现采用发布代码，系数写成 `1/M`（正式实验仍为1/3）。
 首轮步长保留0.201（R=200），但按公共预算只运行最多200轮，不使用源码 `comm+1` 次循环。

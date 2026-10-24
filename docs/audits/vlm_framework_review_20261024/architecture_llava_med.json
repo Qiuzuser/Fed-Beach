@@ -1,0 +1,176 @@
+{
+  "backbone": "llava_med",
+  "mode": "full_shape_meta_model_without_pretrained_weights",
+  "methods": {
+    "fedavg_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 7566219264,
+      "scope_checked": true
+    },
+    "fedavglora_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 62922752,
+      "scope_checked": true,
+      "LoRA_targets": 224
+    },
+    "fedsalora_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 62922752,
+      "scope_checked": true,
+      "LoRA_targets": 224
+    },
+    "fedpego_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 62922752,
+      "scope_checked": true,
+      "LoRA_targets": 224
+    },
+    "promptfl_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 21045248,
+      "scope_checked": true,
+      "effective_prompt_shape": [
+        16,
+        4096
+      ]
+    },
+    "fedpgp_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 21061696,
+      "scope_checked": true,
+      "effective_prompt_shape": [
+        16,
+        4096
+      ]
+    },
+    "trip_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 21241856,
+      "scope_checked": true,
+      "effective_prompt_shape": [
+        16,
+        4096
+      ]
+    },
+    "fedavgadapter_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 88088576,
+      "scope_checked": true
+    },
+    "ditto_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 88088576,
+      "scope_checked": true,
+      "logical_two_branch_parameters": 176177152
+    },
+    "feddgga_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 88088576,
+      "scope_checked": true
+    },
+    "selectivelayer_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 7000563712,
+      "scope_checked": true,
+      "candidate_blocks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "active_parameters_per_client_round": 457203712
+    },
+    "fedspu_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 7000563712,
+      "scope_checked": true,
+      "candidate_blocks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "active_parameters_per_client_round": 457252864,
+      "calibrated_neuron_fraction": 0.25,
+      "active_LLM_scalar_fraction": 0.06250704225352113
+    },
+    "spider_vlm": {
+      "reference_parameters": 7566219264,
+      "projector_parameters": 20979712,
+      "enabled_parameters": 457203712,
+      "scope_checked": true,
+      "candidate_blocks": [
+        30,
+        31
+      ]
+    }
+  }
+}

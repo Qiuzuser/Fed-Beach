@@ -78,8 +78,8 @@ GPU峰值包含两分支计算及评估，并包含私有训练使用的轮初FP
 
 ## 来源与明确的迁移
 
-- [Ditto，ICML 2021](https://proceedings.mlr.press/v139/li21h.html)，本地 [PDF](../archive/reference/VLM/thesis/Ditto_ICML2021.pdf)。
-- [作者源码](../archive/reference/VLM/code/ditto/flearn/trainers_MTL/ditto.py)，commit `26d9b29a62f3872dcdf071be08e897607c283bb4`。
+- [Ditto，ICML 2021](https://proceedings.mlr.press/v139/li21h.html)，本地 [PDF](../archive/reference/VLM/thesis/Adapter/Ditto_ICML2021.pdf)。
+- [作者源码](../archive/reference/VLM/code/Adapter/ditto/flearn/trainers_MTL/ditto.py)，commit `26d9b29a62f3872dcdf071be08e897607c283bb4`。
   源码中的 `grad + lam*(local_models[idx] - global_model)` 与本实现近端梯度一致；PDF、源码SHA256写入contract。
 
 保留原方法的全局锚定目标和长期私有模型。按本次协议将原SGD替换为独立持久AdamW，

@@ -35,7 +35,7 @@ def batches(count,size=1):
 
 
 def test_proximal_gradient_matches_author_code_and_summed_objective():
-    path=ROOT/'archive/reference/VLM/code/ditto'/DITTO_REFERENCE['source_file']
+    path=ROOT/'archive/reference/VLM/code/Adapter/ditto'/DITTO_REFERENCE['source_file']
     if not path.exists():pytest.skip('The requested Ditto reference checkout is required')
     assert hashlib.sha256(path.read_bytes()).hexdigest()==DITTO_REFERENCE['source_sha256']
     tree=ast.parse(path.read_text())

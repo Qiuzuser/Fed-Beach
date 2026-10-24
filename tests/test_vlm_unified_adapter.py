@@ -30,7 +30,7 @@ def args_for(path, **overrides):
 
 
 def reference_linear():
-    path=ROOT/'archive/reference/VLM/code/LLM-Adapters'/REFERENCE['source_file']
+    path=ROOT/'archive/reference/VLM/code/Adapter/LLM-Adapters'/REFERENCE['source_file']
     if not path.exists():pytest.skip('The user-specified LLM-Adapters reference checkout is required')
     assert hashlib.sha256(path.read_bytes()).hexdigest()==REFERENCE['source_sha256']
     tree=ast.parse(path.read_text())
