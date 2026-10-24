@@ -7,9 +7,10 @@ from datautil.common.split_common import SPLITS, sha256_file
 
 ROOT = Path(__file__).resolve().parents[2] / 'dataset' / 'VLM'
 CLIENT_NAMES = ('SLAKE-EN', 'VQA-RAD', 'VQA-Med-2019', 'PathVQA')
-DEFAULT_SPLIT_DIR = ROOT / 'splits' / '70_10_20_seed0_minimal_no_binary_conflicts'
-PROTOCOL = 'vlm_original_qa_no_binary_conflicts_fold_exclusion_70_10_20_minimal_v2'
-EXPECTED_QA = {'SLAKE-EN': (4923, 704, 1406), 'VQA-RAD': (1572, 225, 451),
+DEFAULT_SPLIT_DIR = ROOT / 'splits' / '70_10_20_seed0_no_binary_conflicts_nonempty_v3'
+PROTOCOL = 'vlm_original_qa_no_binary_conflicts_nonempty_fold_exclusion_70_10_20_v3'
+EXCLUDED_EMPTY_REFERENCE_ID = 'SLAKE-EN:train:001622'
+EXPECTED_QA = {'SLAKE-EN': (4922, 704, 1406), 'VQA-RAD': (1572, 225, 451),
                'VQA-Med-2019': (10705, 1529, 3058), 'PathVQA': (22815, 3261, 6524)}
 EXPECTED_IMAGES = {'SLAKE-EN': 642, 'VQA-RAD': 314, 'VQA-Med-2019': 4200, 'PathVQA': 4288}
 
@@ -45,6 +46,8 @@ def materialize_bundle(directory, parent):
             shutil.copy2(parent / name, directory / 'audit' / name)
     manifest.update(self_contained=True, layout_version=2, source_bundle=None,
                     source_manifest='audit/base_manifest.json',
+                    annotation_review='audit/annotation_conflicts.json',
+                    cross_dataset_review='audit/cross_dataset_groups.json',
                     referenced_file_hashes={relative: sha256_file(directory / relative)
                                            for relative in replacements.values()})
     readme = (directory / 'README.md').read_text()
@@ -74,7 +77,7 @@ def load_manifest(directory=None):
     path = directory / 'manifest.json'
     manifest = json.loads(path.read_text())
     if manifest['protocol'] != PROTOCOL or set(manifest['datasets']) != set(CLIENT_NAMES):
-        raise ValueError('Expected the approved four-dataset 57,173-QA VLM split')
+        raise ValueError('Expected the approved four-dataset nonempty-reference VLM split (v3)')
     for name, counts in EXPECTED_QA.items():
         if tuple(manifest['datasets'][name][split]['qa_records'] for split in SPLITS) != counts:
             raise ValueError(f'VQA counts differ from the approved table: {name}')
@@ -103,6 +106,8 @@ def load_fold(root=ROOT, directory=None, unseen=0, verify_images=True):
         if not rows or any(row['dataset'] != name for row in rows):
             raise ValueError(f'Empty or mixed-dataset VQA records: {relative}')
         for row in rows:
+            if not isinstance(row.get('answer'), str) or not row['answer'].strip():
+                raise ValueError(f'Empty VQA reference answer: {row["id"]}')
             image = (root / row['image']).resolve()
             if not image.is_relative_to(root) or (verify_images and not image.is_file()):
                 raise ValueError(f'Missing or unsafe VQA image: {image}')

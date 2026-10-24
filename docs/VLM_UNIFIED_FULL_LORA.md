@@ -90,7 +90,8 @@ EOS 提前结束；不应用 temperature/top-p/top-k 或重复 n-gram 限制。
 
 ## 数据、选模与检查点
 
-只用 `dataset/VLM/splits/70_10_20_seed0_minimal_no_binary_conflicts` 中四源固定清单。
+只用 `dataset/VLM/splits/70_10_20_seed0_no_binary_conflicts_nonempty_v3` 中四源固定清单。
+已剔除空答案QA `SLAKE-EN:train:001622`，共57,172条；其余样本的划分与顺序不变。
 四个客户端顺序：SLAKE-EN、VQA-RAD、VQA-Med-2019、PathVQA。每折三个可见、一个未见。
 沿用已有按图像分组的7:1:2及逐折源端排重；U 使用留出库全部保留 QA。
 聚合权重使用排重后各可见客户端真实训练 QA 数，不用图像数。

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preserve source QA and existing image splits; exclude U overlap per fold only."""
+"""Preserve image splits; exclude approved invalid QA and source/U overlap."""
 import argparse
 from collections import Counter, defaultdict
 import hashlib
@@ -8,8 +8,12 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import tempfile
 
+PROJECT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT))
+from datautil.vlm.vlm_split import PROTOCOL, EXCLUDED_EMPTY_REFERENCE_ID
 
 ROOT = Path(__file__).resolve().parents[2] / 'dataset' / 'VLM'
 DATASETS = ('SLAKE-EN', 'VQA-RAD', 'VQA-Med-2019', 'PathVQA')
@@ -50,9 +54,7 @@ def main():
     parser.add_argument('--exclude-yes-no-conflicts', action='store_true', default=True,
                         help='Quarantine both answers in same-image/question yes/no conflicts.')
     args = parser.parse_args()
-    default_name = ('70_10_20_seed0_minimal_no_binary_conflicts'
-                    if args.exclude_yes_no_conflicts else '70_10_20_seed0_minimal')
-    output = (args.output or ROOT / 'splits' / default_name).resolve()
+    output = args.output.resolve()
     if output.exists():
         raise FileExistsError(f'Refusing to overwrite {output}')
     parent = args.parent.resolve()
@@ -90,6 +92,14 @@ def main():
         all_rows = [r for splits in data.values() for rows in splits.values() for r in rows]
         if len(all_rows) + len(quarantined_ids) != len(original_rows):
             raise ValueError('Non-exhaustive conflict quarantine')
+    empty_rows = [r for r in original_rows if not r['answer'].strip()]
+    if len(empty_rows) != 1 or empty_rows[0]['id'] != EXCLUDED_EMPTY_REFERENCE_ID:
+        raise ValueError('Empty-reference annotations differ from the approved single-QA exclusion')
+    data = {ds: {s: [r for r in rows if r['id'] != EXCLUDED_EMPTY_REFERENCE_ID]
+                 for s, rows in splits.items()} for ds, splits in data.items()}
+    all_rows = [r for splits in data.values() for rows in splits.values() for r in rows]
+    if len(all_rows) + len(quarantined_ids | {EXCLUDED_EMPTY_REFERENCE_ID}) != len(original_rows):
+        raise ValueError('Non-exhaustive invalid-QA exclusion')
     cross_split = {
         f'{a}/{b}': overlap([r for ds in DATASETS for r in data[ds][a]],
                             [r for ds in DATASETS for r in data[ds][b]])
@@ -118,9 +128,7 @@ def main():
                 refs[ds][split] = f'{ds}/{split}.json'
                 modified_splits.append((ds, split))
     report = {
-        'protocol': ('vlm_original_qa_no_binary_conflicts_fold_exclusion_70_10_20_minimal_v2'
-                     if args.exclude_yes_no_conflicts else
-                     'vlm_original_qa_fold_exclusion_70_10_20_minimal_v1'),
+        'protocol': PROTOCOL,
         'seed': manifest['seed'], 'ratios': manifest['ratios'],
         'ratio_unit': manifest['ratio_unit'], 'path_base': 'this bundle directory',
         'source_bundle': reference.as_posix(),
@@ -135,7 +143,7 @@ def main():
         'qa_records_total': len(all_rows),
         'qa_by_dataset': dict(Counter(r['dataset'] for r in all_rows)),
         'qa_records_deleted_globally': 0, 'answers_rewritten': False,
-        'qa_records_quarantined_from_experiment': len(quarantined_ids),
+        'qa_records_quarantined_from_experiment': len(quarantined_ids | {EXCLUDED_EMPTY_REFERENCE_ID}),
         'source_data_modified': False, 'split_assignments_changed': False,
         'multi_answer_policy': ('Quarantine only same-image/question yes/no contradictions; preserve other multi-answer records.'
                                 if args.exclude_yes_no_conflicts else
@@ -149,6 +157,13 @@ def main():
             'answers': 'Require both literal yes and no after lowercase/whitespace normalization.',
             'audit': 'audit/binary_yes_no_conflicts.json' if args.exclude_yes_no_conflicts else None,
             'clinical_adjudication': False,
+        },
+        'empty_reference_exclusion': {
+            'record_ids': [EXCLUDED_EMPTY_REFERENCE_ID], 'qa_records': 1,
+            'qa_by_dataset': dict(Counter(r['dataset'] for r in empty_rows)),
+            'qa_by_split': dict(Counter(r['split'] for r in empty_rows)),
+            'reason': 'empty_reference_answer', 'audit': 'audit/empty_references.json',
+            'scope': 'All four folds, including the held-out U pool.',
         },
         'duplicate_policy': 'Preserve source multiplicity, including identical QA rows.',
         'cross_dataset_policy': 'Only filter source-side overlap with the held-out dataset in that fold.',
@@ -172,6 +187,7 @@ def main():
             dump(stage / refs[ds][split], data[ds][split])
         if args.exclude_yes_no_conflicts:
             dump(stage / 'audit/binary_yes_no_conflicts.json', binary_conflicts)
+        dump(stage / 'audit/empty_references.json', empty_rows)
         for index, target in enumerate(DATASETS):
             target_rows = [r for s in SPLITS for r in data[target][s]]
             target_groups = {r['group_id'] for r in target_rows}
@@ -252,6 +268,10 @@ def main():
                        '这些记录不进入训练、验证、测试或U评分；完整原记录保存在audit/binary_yes_no_conflicts.json。',
                        '这表示输入与标注存在不可唯一评分的矛盾，不是医学复核后选择了某个正确答案。',
                        '问题比较仅转小写并合并空白；不使用同义词合并、模糊匹配或模型判断。', '']
+        readme += ['## 空参考答案处理', '',
+                   f'排除空答案QA `{EXCLUDED_EMPTY_REFERENCE_ID}`；四个留一折及U均不使用该记录。',
+                   '保留原始来源标注，完整排除记录见audit/empty_references.json；不删除图像或同图其他问答。',
+                   '其余样本的内容、划分及顺序不变，不重新洗牌凑比例。', '']
         (stage / 'README.md').write_text('\n'.join(readme))
         report['output_file_hashes'] = {p.relative_to(stage).as_posix(): sha(p)
                                         for p in sorted(stage.rglob('*')) if p.is_file()}

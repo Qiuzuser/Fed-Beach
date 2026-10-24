@@ -12,8 +12,9 @@ X=(G_val+P_val)/2；分项指标不另选最佳轮次。
 SLAKE、VQA-RAD 沿用来源题型标签。PathVQA 与 VQA-Med 2019 的本地 OPEN/CLOSED
 为 yes/no 与其他答案的派生标签；VQA-Med 2019 另外保留官方四类问题分类。
 
-当前数据使用 `70_10_20_seed0_minimal_no_binary_conflicts`，共57,173条问答，
-仅将已确认的16组、32条同图同问 yes/no 矛盾记录从实验清单隔离。
+当前数据使用 `70_10_20_seed0_no_binary_conflicts_nonempty_v3`，共57,172条问答，
+隔离已确认的16组、32条同图同问 yes/no 矛盾记录，另剔除空答案QA `SLAKE-EN:train:001622`。
+该空标注在四个留一折及U中均排除；其余QA划分与顺序不变。
 原始标注完整保留。已知图像、像素、MedPix 与病例标识的隔离检查通过，
 不等于完整患者独立性或逐条医学标注正确性已获验证。
 

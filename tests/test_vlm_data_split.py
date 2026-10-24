@@ -88,6 +88,16 @@ class VLMDataSplitTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'overlap'):
             load_fold(self.root, self.bundle, 0)
 
+    def test_empty_reference_is_rejected_in_source_and_held_out_pools(self):
+        path = self.bundle/'SLAKE-EN/train.json'
+        rows = json.loads(path.read_text())
+        rows[0]['answer'] = ' \t\n'
+        self.write('SLAKE-EN/train.json', rows)
+        self.update_hashes()
+        for unseen in range(4):
+            with self.subTest(unseen=unseen), self.assertRaisesRegex(ValueError, 'Empty VQA reference'):
+                load_fold(self.root, self.bundle, unseen)
+
     def test_image_paths_cannot_escape_data_root(self):
         path = self.bundle/'VQA-RAD/train.json'
         rows = json.loads(path.read_text())

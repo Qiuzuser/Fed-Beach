@@ -1,0 +1,1250 @@
+[
+  {
+    "record_id": "VQA-Med-2019:test:000067",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_ebc340fc13a0101469951a02",
+    "image": "VQA-Med-2019/original/VQAMed2019Test/VQAMed2019_Test_Images/synpic35155.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:test:000336",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_7f0684cd39eb836580543e98",
+    "image": "VQA-Med-2019/original/VQAMed2019Test/VQAMed2019_Test_Images/synpic47964.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000025",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_9776752d9b4233b0b9c877c9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27646.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000110",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8579708d0c2ac8ed353251f2",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic40520.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000187",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_4176a18523624afdbdb992ab",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic55583.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000429",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_196337b59f80f094a7cd00c0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic33429.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000499",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8979eeb151a322eabbcd6e11",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic42307.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000589",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8a857e150825ddcfaa41b1a0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic40096.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000795",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_d9d5a33bbc3170a328c6a736",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27402.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000862",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_483a8596b23d6496298119ec",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic22037.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000905",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_86fe5c359134196cd06f59c3",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic45544.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:001048",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_0c62a3fb6b6926199870a58f",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21776.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:001602",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_c03fb5c01e47eec5f3bc19a6",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21902.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:001691",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_6e20f78f6bcf530d921cdf53",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic55317.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:001747",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_5e1d6177977ca4464ee61867",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic37275.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:001752",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_26a415f536957b7aa75e8280",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic59356.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002184",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_a1cc8f637e180ad476661890",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic31928.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002393",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_c2bd5e9b211201fed31cf5b0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic24350.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002492",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_e95e3453cd2fb5e9228451be",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21028.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002690",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_6b7aff0d77024efeb14b1fc6",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic41325.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002711",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_4733e4b48521176db5e944f3",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic38630.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002905",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_27220f473574c6dd737b6f7b",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic15006.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002908",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_948846b913a66ae0e9ec250b",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic32727.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:003058",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_11dc7f26250d1e3955884010",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic37605.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:003225",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_9776752d9b4233b0b9c877c9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27646.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:003310",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8579708d0c2ac8ed353251f2",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic40520.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:003387",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_4176a18523624afdbdb992ab",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic55583.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:003629",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_196337b59f80f094a7cd00c0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic33429.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:003699",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8979eeb151a322eabbcd6e11",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic42307.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:003789",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8a857e150825ddcfaa41b1a0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic40096.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:003995",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_d9d5a33bbc3170a328c6a736",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27402.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:004062",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_483a8596b23d6496298119ec",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic22037.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:004105",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_86fe5c359134196cd06f59c3",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic45544.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:004248",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_0c62a3fb6b6926199870a58f",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21776.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:004802",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_c03fb5c01e47eec5f3bc19a6",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21902.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:004891",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_6e20f78f6bcf530d921cdf53",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic55317.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:004947",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_5e1d6177977ca4464ee61867",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic37275.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:004952",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_26a415f536957b7aa75e8280",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic59356.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:005384",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_a1cc8f637e180ad476661890",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic31928.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:005593",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_c2bd5e9b211201fed31cf5b0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic24350.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:005692",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_e95e3453cd2fb5e9228451be",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21028.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:005890",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_6b7aff0d77024efeb14b1fc6",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic41325.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:005911",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_4733e4b48521176db5e944f3",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic38630.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:006105",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_27220f473574c6dd737b6f7b",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic15006.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:006108",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_948846b913a66ae0e9ec250b",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic32727.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:006258",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_11dc7f26250d1e3955884010",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic37605.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:006425",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_9776752d9b4233b0b9c877c9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27646.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:006510",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8579708d0c2ac8ed353251f2",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic40520.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:006587",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_4176a18523624afdbdb992ab",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic55583.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:006829",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_196337b59f80f094a7cd00c0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic33429.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:006899",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8979eeb151a322eabbcd6e11",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic42307.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:006989",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8a857e150825ddcfaa41b1a0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic40096.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:007195",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_d9d5a33bbc3170a328c6a736",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27402.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:007262",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_483a8596b23d6496298119ec",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic22037.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:007305",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_86fe5c359134196cd06f59c3",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic45544.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:007448",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_0c62a3fb6b6926199870a58f",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21776.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:008002",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_c03fb5c01e47eec5f3bc19a6",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21902.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:008091",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_6e20f78f6bcf530d921cdf53",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic55317.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:008147",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_5e1d6177977ca4464ee61867",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic37275.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:008152",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_26a415f536957b7aa75e8280",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic59356.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:008584",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_a1cc8f637e180ad476661890",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic31928.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:008793",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_c2bd5e9b211201fed31cf5b0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic24350.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:008892",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_e95e3453cd2fb5e9228451be",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21028.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:009090",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_6b7aff0d77024efeb14b1fc6",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic41325.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:009111",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_4733e4b48521176db5e944f3",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic38630.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:009305",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_27220f473574c6dd737b6f7b",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic15006.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:009308",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_948846b913a66ae0e9ec250b",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic32727.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:009458",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_11dc7f26250d1e3955884010",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic37605.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:009625",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_9776752d9b4233b0b9c877c9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27646.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:009710",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8579708d0c2ac8ed353251f2",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic40520.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:009787",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_4176a18523624afdbdb992ab",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic55583.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:010029",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_196337b59f80f094a7cd00c0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic33429.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:010099",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8979eeb151a322eabbcd6e11",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic42307.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:010189",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_8a857e150825ddcfaa41b1a0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic40096.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:010395",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_d9d5a33bbc3170a328c6a736",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27402.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:010462",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_483a8596b23d6496298119ec",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic22037.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:010505",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_86fe5c359134196cd06f59c3",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic45544.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:010648",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_0c62a3fb6b6926199870a58f",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21776.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:011202",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_c03fb5c01e47eec5f3bc19a6",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21902.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:011291",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_6e20f78f6bcf530d921cdf53",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic55317.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:011347",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_5e1d6177977ca4464ee61867",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic37275.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:011352",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_26a415f536957b7aa75e8280",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic59356.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:011784",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_a1cc8f637e180ad476661890",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic31928.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:011993",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_c2bd5e9b211201fed31cf5b0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic24350.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:012092",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_e95e3453cd2fb5e9228451be",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic21028.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:012290",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_6b7aff0d77024efeb14b1fc6",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic41325.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:012311",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_4733e4b48521176db5e944f3",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic38630.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:012505",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_27220f473574c6dd737b6f7b",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic15006.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:012508",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_948846b913a66ae0e9ec250b",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic32727.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:012656",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_11dc7f26250d1e3955884010",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic37605.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000079",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_e4717cda977c022ce7dc59f4",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic23631.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000165",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_163e5569f2f80667329b43e9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic33481.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000216",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_700776db9c28af48bc2d3761",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic24538.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000365",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_26905bae48770306d788cf81",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic44995.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000374",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_bd2dbf0db6be6cb752ef1295",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic33102.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000579",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_e4717cda977c022ce7dc59f4",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic23631.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000665",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_163e5569f2f80667329b43e9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic33481.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000716",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_700776db9c28af48bc2d3761",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic24538.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000865",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_26905bae48770306d788cf81",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic44995.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000874",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_bd2dbf0db6be6cb752ef1295",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic33102.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001079",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_e4717cda977c022ce7dc59f4",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic23631.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001165",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_163e5569f2f80667329b43e9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic33481.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001216",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_700776db9c28af48bc2d3761",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic24538.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001365",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_26905bae48770306d788cf81",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic44995.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001374",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_bd2dbf0db6be6cb752ef1295",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic33102.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001579",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_e4717cda977c022ce7dc59f4",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic23631.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001665",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_163e5569f2f80667329b43e9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic33481.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001716",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_700776db9c28af48bc2d3761",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic24538.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001865",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_26905bae48770306d788cf81",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic44995.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001874",
+    "dataset": "VQA-Med-2019",
+    "split": "train",
+    "group_id": "g_bd2dbf0db6be6cb752ef1295",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic33102.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000541",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_c361882d6b39c1554499374e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic28210.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000816",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_e72af4e8f52902189c894bb0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic39757.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000853",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_7b19679bbe325a296c6d819e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic53207.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002183",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_4dc1f574dce46b9f9481e85c",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic42202.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:003741",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_c361882d6b39c1554499374e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic28210.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:004016",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_e72af4e8f52902189c894bb0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic39757.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:004053",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_7b19679bbe325a296c6d819e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic53207.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:005383",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_4dc1f574dce46b9f9481e85c",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic42202.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:006941",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_c361882d6b39c1554499374e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic28210.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:007216",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_e72af4e8f52902189c894bb0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic39757.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:007253",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_7b19679bbe325a296c6d819e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic53207.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:008583",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_4dc1f574dce46b9f9481e85c",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic42202.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:010141",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_c361882d6b39c1554499374e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic28210.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:010416",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_e72af4e8f52902189c894bb0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic39757.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:010453",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_7b19679bbe325a296c6d819e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic53207.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:011783",
+    "dataset": "VQA-Med-2019",
+    "split": "validation",
+    "group_id": "g_4dc1f574dce46b9f9481e85c",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic42202.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:test:000323",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_54dc710ee01ff94a63832856",
+    "image": "VQA-Med-2019/original/VQAMed2019Test/VQAMed2019_Test_Images/synpic39301.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:test:000474",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_829b3a53b0027c50e5893541",
+    "image": "VQA-Med-2019/original/VQAMed2019Test/VQAMed2019_Test_Images/synpic43433.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:000288",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_4e1bf5db1ff17084b4a2ad6e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic28718.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:001897",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_3a720da86b4dae8b672039f1",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27047.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002084",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_cfec8b75455dd56f2ddd9ba9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic17848.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002408",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_c9587eba82aaa2e87d9806a0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic49862.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002635",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_eecfe3ad03a037c14368e241",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic19114.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:002755",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_018e60cd16d8af2f8bdce055",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic50962.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:003488",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_4e1bf5db1ff17084b4a2ad6e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic28718.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:005097",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_3a720da86b4dae8b672039f1",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27047.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:005284",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_cfec8b75455dd56f2ddd9ba9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic17848.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:005608",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_c9587eba82aaa2e87d9806a0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic49862.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:005835",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_eecfe3ad03a037c14368e241",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic19114.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:005955",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_018e60cd16d8af2f8bdce055",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic50962.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:006688",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_4e1bf5db1ff17084b4a2ad6e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic28718.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:008297",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_3a720da86b4dae8b672039f1",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27047.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:008484",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_cfec8b75455dd56f2ddd9ba9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic17848.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:008808",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_c9587eba82aaa2e87d9806a0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic49862.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:009035",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_eecfe3ad03a037c14368e241",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic19114.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:009155",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_018e60cd16d8af2f8bdce055",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic50962.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:009888",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_4e1bf5db1ff17084b4a2ad6e",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic28718.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:011497",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_3a720da86b4dae8b672039f1",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic27047.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:011684",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_cfec8b75455dd56f2ddd9ba9",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic17848.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:012008",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_c9587eba82aaa2e87d9806a0",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic49862.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:012235",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_eecfe3ad03a037c14368e241",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic19114.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:train:012355",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_018e60cd16d8af2f8bdce055",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Training/Train_images/synpic50962.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000385",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_0bc9c329329016d9df1ae745",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic17664.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:000885",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_0bc9c329329016d9df1ae745",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic17664.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001385",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_0bc9c329329016d9df1ae745",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic17664.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  },
+  {
+    "record_id": "VQA-Med-2019:validation:001885",
+    "dataset": "VQA-Med-2019",
+    "split": "test",
+    "group_id": "g_0bc9c329329016d9df1ae745",
+    "image": "VQA-Med-2019/original/ImageClef-2019-VQA-Med-Validation/Val_images/synpic17664.jpg",
+    "reason": "source_group_overlaps_this_fold_target"
+  }
+]

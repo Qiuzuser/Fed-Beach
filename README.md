@@ -10,7 +10,7 @@
 |---|---|---|---|
 | CLIP八分类 | BiomedCLIP ViT-B/16＋PubMedBERT、OpenAI CLIP ViT-B/16 | Fed-ISIC2019，23,170张图像，6个来源/设备客户端 | BACC |
 | SAM二值语义分割 | SAM ViT-B、MedSAM ViT-B | Nuclei_1024，887张图像，7个组织/数据集客户端 | Dice（DSC） |
-| VLM医学问答 | LLaVA-Med v1.5-Mistral-7B、LLaVA v1.6-Mistral-7B（NeXT） | SLAKE-EN、VQA-RAD、VQA-Med 2019、PathVQA，57,173条QA，4个来源客户端 | Normalized EM：All/Open/Closed |
+| VLM医学问答 | LLaVA-Med v1.5-Mistral-7B、LLaVA v1.6-Mistral-7B（NeXT） | SLAKE-EN、VQA-RAD、VQA-Med 2019、PathVQA，57,172条QA，4个来源客户端 | Normalized EM：All/Open/Closed |
 
 固定划分约为7∶1∶2，按客户端留一；每折仅使用可见客户端的训练集与验证集。数据数量、分组限制、跨来源重叠排除和准备方式见 [dataset/README.md](dataset/README.md)。
 

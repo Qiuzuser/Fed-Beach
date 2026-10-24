@@ -12,7 +12,7 @@ VLM的 `manifest.json` 记录完整问答文件的校验值；新环境须准备
 |---|---|---|---|
 | CLIP八分类 | `fed-isic2019/` | `splits/lesion_70_10_20_seed0_v2/` | 16,219 / 2,317 / 4,634张；合计23,170张、6客户端 |
 | SAM细胞核二值分割 | `SAM-Nuclei/` | `splits/mixed_group_70_10_20_seed0_v2/` | 623 / 89 / 175张；合计887张、7客户端 |
-| VLM医学问答 | `VLM/` | `splits/70_10_20_seed0_minimal_no_binary_conflicts/` | 40,015 / 5,719 / 11,439条QA；合计57,173条、4数据集客户端 |
+| VLM医学问答 | `VLM/` | `splits/70_10_20_seed0_no_binary_conflicts_nonempty_v3/` | 40,014 / 5,719 / 11,439条QA；合计57,172条、4数据集客户端 |
 
 SAM原始1024图像/256二值掩码数组位于`/public/xingyuezhao/research/icml/list/Nuclei_1024`。
 客户端6为MoNuSeg，原始发布目录和既有清单使用历史名称`MoNuSAC2018`；保留该存储键以维持图像定位和已有划分。
@@ -20,6 +20,7 @@ SAM原始1024图像/256二值掩码数组位于`/public/xingyuezhao/research/icm
 VLM包含SLAKE-EN、VQA-RAD、VQA-Med 2019、PathVQA，按数据集留一。
 完整清单保存用户指定数量；逐折源端仍执行清单已有的跨库重叠排除，U使用留出库全部保留记录。
 SLAKE的原始双语标注仅作为来源文件保留，实验只加载英文问答。
+v3清单剔除空答案QA `SLAKE-EN:train:001622`，保留原始标注及旧版清单供溯源；其余划分不变。
 
 校验命令：
 
