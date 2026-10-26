@@ -1,0 +1,55 @@
+{
+  "verified_at": "2026-10-26T23:00:28.884098+08:00",
+  "priority_queue_status": "running",
+  "priority_queue_counts": {
+    "running": 2,
+    "pending": 39,
+    "completed": 1
+  },
+  "priority_outstanding": 27,
+  "active": [
+    {
+      "task_id": "sam/fedavglora_sam/fold1",
+      "method": "fedavglora_sam",
+      "backbone": "sam",
+      "fold": 1,
+      "gpu": 1,
+      "pid": 1448889,
+      "resume_round": 120,
+      "attempts": 1
+    },
+    {
+      "task_id": "medsam/fedsalora_sam/fold0",
+      "method": "fedsalora_sam",
+      "backbone": "medsam",
+      "fold": 0,
+      "gpu": 3,
+      "pid": 1448893,
+      "resume_round": 30,
+      "attempts": 1
+    }
+  ],
+  "lower_priority_queue_status": "waiting_priority",
+  "lower_priority_queue_counts": {
+    "completed": 4,
+    "pending": 138
+  },
+  "training_commands_unchanged": true,
+  "tests_passed": 4,
+  "verified_training_progress": [
+    {
+      "model": "SAM-B",
+      "method": "fedavglora_sam",
+      "fold": 1,
+      "latest_training_round": 121,
+      "latest_validation_round": 121
+    },
+    {
+      "model": "MedSAM",
+      "method": "fedsalora_sam",
+      "fold": 0,
+      "latest_training_round": 31,
+      "latest_validation_round": 31
+    }
+  ]
+}

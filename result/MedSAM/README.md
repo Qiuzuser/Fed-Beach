@@ -1,5 +1,11 @@
 # MedSAM 正式实验
 
+2026-10-26调度更新：SAM-B和MedSAM的FedAvg+LoRA、FedSA-LoRA优先完成；
+先续训已有断点，再运行其余折。两方法的启动显存门槛按约29.2GiB实测峰值设为36GiB，
+保持batch4、FP32和原优化配置；若发生OOM，该任务后续重试恢复56GiB门槛。
+PEGO及本页其他方法保留在队列中，待上述两方法完成后自动接续。
+优先级状态：`../_run/20261024_012906_sam_lora_resume/queue_status.json`。
+
 当前采用Nuclei_1024七域固定清单，seed=0；每方法报告七折G/P/U/O。
 本次2026-10-25提交零训练基线、全参数FedAvg及Prompt/Adapter/Selective各3种方法，共77个折实验。
 三种LoRA继续由原LoRA队列处理，没有重复提交。
