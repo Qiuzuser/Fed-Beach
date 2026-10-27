@@ -1,0 +1,70 @@
+{
+  "verified_at": "2026-10-27T22:08:54.192366+08:00",
+  "training_command_definitions_unchanged": true,
+  "gpu3_training_process_exited": true,
+  "gpu3_task_id": "sam/fedsalora_sam/fold2",
+  "gpu3_task_pending_for_resume": true,
+  "gpu3_saved_complete_round": 20,
+  "gpu3_interrupted_best_round": 23,
+  "old_gpu3_pid": 2298506,
+  "queues": [
+    {
+      "queue": "20261024_012906_sam_lora_resume",
+      "status": "running",
+      "counts": {
+        "completed": 9,
+        "running": 2,
+        "pending": 31
+      },
+      "controller_pid": 2393176,
+      "allowed_gpus": [
+        0,
+        1,
+        2
+      ],
+      "preserved_training": [
+        "medsam/fedavglora_sam/fold2",
+        "medsam/fedsalora_sam/fold2"
+      ],
+      "running": [
+        {
+          "task_id": "medsam/fedavglora_sam/fold2",
+          "gpu": 1,
+          "pid": 2114746
+        },
+        {
+          "task_id": "medsam/fedsalora_sam/fold2",
+          "gpu": 0,
+          "pid": 2325705
+        }
+      ]
+    },
+    {
+      "queue": "20261025_002038_sam_remaining",
+      "status": "waiting_priority",
+      "counts": {
+        "completed": 4,
+        "pending": 138
+      },
+      "controller_pid": 2393177,
+      "allowed_gpus": [
+        0,
+        1,
+        2
+      ],
+      "preserved_training": [],
+      "running": []
+    }
+  ],
+  "gpu_snapshot": [
+    "0, 80022, 1133, 100",
+    "1, 78428, 2726, 100",
+    "2, 80216, 939, 100",
+    "3, 41043, 40112, 0",
+    "4, 41397, 39758, 100",
+    "5, 66855, 14300, 100",
+    "6, 73685, 7470, 83",
+    "7, 64421, 16734, 100"
+  ],
+  "backups_sha256_verified": true
+}
