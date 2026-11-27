@@ -15,7 +15,7 @@ block 的输出（neck 之前，64×64=4096 个 token，对应官方最后一个
 做容量约束聚类，再用 Hungarian 把簇一对一匹配到固定的正交路由键；专家权重为匹配到的簇保留的 token 数占比。
 训练用容量系数 1，推理用 2。
 
-去偏损失的教师是不加 prompt 的冻结零提示 SAM：解码器输出的 4 个低分辨率掩码 logits（输出头之前）。
+去偏损失的教师是不加 prompt 的冻结零提示 SAM：解码器输出的 4 个低分辨率原生掩码 logits。
 
 路由与教师都只依赖图像和冻结的 SAM，按图像内容的指纹缓存：同一张图只计算一次，之后的轮次和评估直接复用。
 4096 个 token 的聚类在 CPU 上每张图要 10 秒以上，所以放在图像所在的 GPU 上做，结果与 CPU 一致。
@@ -24,6 +24,7 @@ import torch
 import torch.nn as nn
 
 from network.SAM.sam_vpt import prompted_block_forward
+from network.SAM.sam_seg import select_segmentation_output
 from network.common.trip_routing import cluster_tokens, match_experts
 
 EXPERT_INIT_STD = 0.02  # 官方 nn.init.normal_(std=0.02)
@@ -84,7 +85,7 @@ class TRIPMaskDecoder(nn.Module):
 
 
 class TRIPSegmenter(nn.Module):
-    """接管 SAMSegmenter 的组件，前向依次为：路由（不加 prompt 的冻结编码器）→ 混合专家的编码器 → 解码器 → 输出头。
+    """接管 SAMSegmenter 的组件，前向依次为：路由（不加 prompt 的冻结编码器）→ 混合专家的编码器 → 解码器 → 原生mask0。
 
     训练时同时取教师掩码；最近一次前向的学生掩码与教师掩码留在 last_masks、last_teacher，由训练损失取用。
     """
@@ -99,7 +100,9 @@ class TRIPSegmenter(nn.Module):
             TRIPBlock(block, experts, tokens) for block in self.image_encoder.blocks)
         self.prompt_encoder = segmenter.prompt_encoder
         self.mask_decoder = TRIPMaskDecoder(segmenter.mask_decoder, experts, decoder_tokens)
-        self.head = segmenter.head
+        self.output_mode = getattr(segmenter, 'output_mode', 'legacy_head')
+        if self.output_mode == 'legacy_head':
+            self.head = segmenter.head
         self.input_normalizer = getattr(segmenter, 'input_normalizer', nn.Identity())
         self.reference_params = segmenter.reference_params
         self.num_experts = experts
@@ -167,12 +170,12 @@ class TRIPSegmenter(nn.Module):
         for block in self.image_encoder.blocks:
             x = block(x, weights)
         self.last_masks = self._decode(self.image_encoder.neck(x.permute(0, 3, 1, 2)), weights)
-        return self.head(self.last_masks)
+        return select_segmentation_output(self, self.last_masks)
 
 
 def inject_sam_trip(model, prompt_tokens, decoder_prompt_tokens, experts, capacity_train, capacity_infer, seed,
                     teacher=True, tokens_per_expert=False):
-    """冻结 SAMSegmenter 中 SAM 的三个组件，编码器每层与解码器各加 M 个专家；两类输出头保持可训练。
+    """冻结 SAMSegmenter 中 SAM 的三个组件，编码器每层与解码器各加 M 个专家；沿用模型输出模式，统一协议无任务头。
 
     unified: tokens_per_expert=True，两个长度均为每个专家/实际插入的长度。
     legacy: 两个长度是专家库的总长度，每个专家使用总长度/专家数个token。

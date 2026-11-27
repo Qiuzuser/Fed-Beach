@@ -1,6 +1,8 @@
 """FedVPT-SAM†：FedAvg + 视觉 prompt 微调（VPT, Jia et al., ECCV 2022）迁移到零提示 SAM。
 
-unified：Normal(0,.02)提示、dropout=0、持久客户端Adam 1e-4，无日程；下述源码配方供legacy溯源。
+当前unified v4（普通BCE + soft Dice）：原生mask0、无新增任务头，统一AdamW初始lr=1e-4、weight_decay=.1，余弦衰减至1e-6；以下原方法优化描述用于legacy溯源。
+
+unified：Normal(0,.02)提示、dropout=0、持久客户端AdamW，余弦1e-4→1e-6；下述配方供legacy溯源。
 
 - 微调部位按 PTSAM：冻结 SAM 的三个组件，图像编码器 12 层各有一组 prompt（同层各窗口共享），
   掩码解码器输入 token 序列末尾接一组 prompt（见 network/SAM/sam_vpt.py），另有两类输出头。
@@ -48,7 +50,7 @@ class FedVPTSAM(FedAvgSAM):
 
     def make_optimizer(self):
         if self.persist_optimizer:
-            return self.unified_adam_optimizer()
+            return self.unified_adamw_optimizer()
         decay, no_decay = [], []
         for name, param in self.model.named_parameters():
             if param.requires_grad:

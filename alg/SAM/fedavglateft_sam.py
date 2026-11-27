@@ -1,5 +1,7 @@
 """FedAvg + Late FT-SAM: original late encoder blocks and segmentation decoder.
 
+当前unified v4（普通BCE + soft Dice）：原生mask0、无新增任务头，统一AdamW初始lr=1e-4、weight_decay=.1，余弦衰减至1e-6；以下原方法优化描述用于legacy溯源。
+
 Fundus recipe from Selective/FedFMS train_fed_sam_ft.py (ad32ae2): Adam
 lr=1e-4, betas=(.9,.999), eps=1e-8, wd=0; BCE positive weight 2; no
 scheduler/clipping. Each client's Adam state persists across communication
@@ -34,6 +36,8 @@ class FedAvgLateFTSAM(FedAvgSAM):
         return configure_late_ft(super().build_model(args), args.lateft_last_k)
 
     def make_optimizer(self):
+        if self.persist_optimizer:
+            return self.unified_adamw_optimizer()
         return torch.optim.Adam(
             [p for p in self.model.parameters() if p.requires_grad],
             lr=self.args.lr, betas=(0.9, 0.999), eps=1e-8,
@@ -46,6 +50,12 @@ class FedAvgLateFTSAM(FedAvgSAM):
             outputs, labels, pos_weight=outputs.new_tensor(self.args.lateft_pos_weight))
 
     def client_train(self, client_id, loader, round_idx):
+        if self.persist_optimizer:
+            loss = super().client_train(client_id, loader, round_idx)
+            self.last_components[client_id] = {
+                'bce': loss, 'steps': len(loader),
+                **self.learning_rate_state()[client_id]['shared']}
+            return loss
         self.load_client(client_id)
         optimizer = self.make_optimizer()
         if client_id in self.optimizer_states:

@@ -1,6 +1,8 @@
 """FedAvg + LoRA 微调 SAM。
 
-unified协议：Adam 1e-4/无衰减，客户端状态跨轮保留，公共加权BCE，无调度/裁剪。
+当前unified v4：原生mask0、无新增任务头，统一AdamW初始lr=1e-4、weight_decay=.1，余弦衰减至1e-6；以下原方法优化描述用于legacy溯源。
+
+unified协议：AdamW lr=1e-4、wd=.1，客户端状态跨轮保留，普通BCE + soft Dice，跨轮连续余弦调度、无裁剪。
 以下来源配方仅对应legacy协议。
 
 - 微调部位按 CellSeg1：冻结 SAM 的三个组件，只训练 LoRA（见 network/SAM/sam_lora.py）和两类输出头。
@@ -48,7 +50,7 @@ class FedAvgLoRASAM(FedAvgSAM):
 
     def make_optimizer(self):
         if self.persist_optimizer:
-            return self.unified_adam_optimizer()
+            return self.unified_adamw_optimizer()
         decay, no_decay = [], []
         for name, param in self.model.named_parameters():
             if param.requires_grad:

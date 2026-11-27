@@ -15,21 +15,21 @@ import torch
 
 from alg.SAM.fedavg_sam import FedAvgSAM
 from network.SAM.sam_gps import SAMGPSSelector, configure_gps
-from util.sam.fixed_mask_adam import FixedMaskAdam
+from util.sam.fixed_mask_adam import FixedMaskAdamW
 from util.sam.protocol import cpu_snapshot, is_unified
 
-GPS_VERSION = 'sam_fedavg_gps_v1'
+GPS_VERSION = 'sam_fedavg_gps_mask0_adamw_v2'
 
 
 class FedAvgGPSSAM(FedAvgSAM):
-    default_hparams = {'lr': 1e-4, 'weight_decay': 0., 'gps_k': 1}
+    default_hparams = {'lr': 1e-4, 'weight_decay': .1, 'gps_k': 1}
     fingerprint_keys = ('gps_k',)
     has_private_params = False
     uses_persistent_optimizer = True
 
     def __init__(self, args, train_sizes):
-        if not is_unified(args) or args.lr != 1e-4 or args.weight_decay != 0:
-            raise ValueError('GPS-SAM requires unified Adam lr=1e-4 and weight_decay=0')
+        if not is_unified(args) or args.lr != 1e-4 or args.weight_decay != .1:
+            raise ValueError('GPS-SAM requires unified AdamW lr=1e-4 and weight_decay=0.1')
         super().__init__(args, train_sizes)
         self.selector = SAMGPSSelector(self.model, args.gps_k)
         self.train_sizes = dict(train_sizes)
@@ -69,7 +69,7 @@ class FedAvgGPSSAM(FedAvgSAM):
             del batch_gradients, loss
         if examples != self.train_sizes[client] or examples == 0:
             raise ValueError('GPS selection must visit every source training image exactly once')
-        return gradients, {'images': examples, 'steps': steps, 'bce': total_loss/examples}
+        return gradients, {'images': examples, 'steps': steps, 'segmentation': total_loss/examples}
 
     def prepare_training(self, train_loaders, tracker=None):
         if self.selection_complete:
@@ -170,7 +170,7 @@ class FedAvgGPSSAM(FedAvgSAM):
         self._require_selection()
         named = [(n, p) for n, p in self.model.named_parameters() if p.requires_grad]
         indices = [self.flat_indices[n].to(self.device) if n in self.flat_indices else None for n, _ in named]
-        return FixedMaskAdam([p for _, p in named], indices, lr=self.args.lr)
+        return FixedMaskAdamW([p for _, p in named], indices, lr=self.args.lr, weight_decay=self.args.weight_decay)
 
     def client_train(self, client_id, loader, round_idx):
         self._require_selection()
@@ -180,14 +180,17 @@ class FedAvgGPSSAM(FedAvgSAM):
         optimizer = self.make_optimizer()
         if client_id in self.optimizer_states:
             optimizer.load_state_dict(self.optimizer_states[client_id])
+        schedule = self._start_lr_schedule(client_id, loader, optimizer)
         self.model.train()
         total, steps = 0., 0
         for images, labels in loader:
             total += self.train_step(images.to(self.device), labels.to(self.device), optimizer,
                                      round_idx, steps, len(loader))
+            schedule.step()
             steps += 1
         self.model.zero_grad(set_to_none=True)
         self.optimizer_states[client_id] = cpu_snapshot(optimizer.state_dict())
+        self._finish_lr_schedule(client_id, schedule)
         packed = {}
         for name, p in self.model.named_parameters():
             if not p.requires_grad:
@@ -197,7 +200,8 @@ class FedAvgGPSSAM(FedAvgSAM):
         del optimizer
         self.collect_update(client_id, packed)
         self.last_components[client_id] = {'bce': total/max(1, steps), 'steps': steps,
-                                          'lr': self.args.lr, 'mask_sha256': self.selection_statistics['mask_sha256']}
+                                          **self.learning_rate_state()[client_id]['shared'],
+                                          'mask_sha256': self.selection_statistics['mask_sha256']}
         return total/max(1, steps)
 
     def collect_update(self, client_id, update):
@@ -246,7 +250,8 @@ class FedAvgGPSSAM(FedAvgSAM):
 
     def _contract(self):
         return {'version': GPS_VERSION, 'selector': self.selector.contract(), 'train_sizes': self.train_sizes,
-                'gradient_rule': 'source_training_signed_per_image_mean', 'optimizer': 'fixed_coordinate_adam_v1'}
+                'gradient_rule': 'source_training_signed_per_image_mean', 'optimizer': 'fixed_coordinate_adamw_v2',
+                'training': self._training_contract()}
 
     def state_dict(self):
         if self._trained:

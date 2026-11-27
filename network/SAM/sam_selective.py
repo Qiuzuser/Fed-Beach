@@ -4,6 +4,7 @@ The frozen prefix naturally runs without an autograd graph for ordinary image
 inputs. The frozen neck must remain in the forward graph: gradients pass through
 it to the selected encoder blocks. Do not wrap the whole encoder in no_grad.
 """
+from network.SAM.sam_seg import freeze_unused_mask_outputs
 
 
 def configure_late_ft(model, last_k=6):
@@ -18,6 +19,7 @@ def configure_late_ft(model, last_k=6):
         # Includes attention, MLP, block-local norms, biases and relative positions.
         block.requires_grad_(True)
     model.mask_decoder.requires_grad_(True)
-    model.mask_decoder.iou_prediction_head.requires_grad_(False)
-    model.head.requires_grad_(True)
+    freeze_unused_mask_outputs(model)
+    if getattr(model, 'output_mode', 'legacy_head') == 'legacy_head':
+        model.head.requires_grad_(True)
     return model

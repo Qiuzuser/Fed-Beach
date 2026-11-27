@@ -130,7 +130,7 @@ class PromptedMaskDecoder(nn.Module):
 
 
 def inject_sam_vpt(model, num_tokens, decoder_tokens, dropout=0.0, paired_init=False):
-    """冻结 SAMSegmenter 中 SAM 的三个组件，加编码器各层 prompt 和解码器 prompt；两类输出头保持可训练。"""
+    """冻结 SAMSegmenter 中 SAM 的三个组件，加编码器各层 prompt 和解码器 prompt；沿用模型输出模式，统一协议无任务头。"""
     rng_state = torch.get_rng_state() if paired_init else None
     for component in (model.image_encoder, model.prompt_encoder, model.mask_decoder):
         component.requires_grad_(False)

@@ -1,6 +1,8 @@
 """FedDG-GA–AdapterSAM†, following MediaBrain-SJTU/FedDG-GA 8d03a24.
 
-Unified SAM/MedSAM uses persistent local Adam without a scheduler; legacy keeps
+当前unified v4（普通BCE + soft Dice）：原生mask0、无新增任务头，统一AdamW初始lr=1e-4、weight_decay=.1，余弦衰减至1e-6；以下原方法优化描述用于legacy溯源。
+
+Unified SAM/MedSAM uses persistent local AdamW with client-step cosine decay; legacy keeps
 the released SGD/StepLR. Both retain equal initial aggregation weights and
 before/after-aggregation validation feedback for NEXT-round weights.
 Classification CE/accuracy become pixel BCE and image-mean segmentation Dice.
@@ -83,7 +85,7 @@ class FedDGGASAM(FedAvgSAM):
 
     def make_optimizer(self):
         if is_unified(self.args):
-            return self.unified_adam_optimizer()
+            return self.unified_adamw_optimizer()
         return torch.optim.SGD([p for p in self.model.parameters() if p.requires_grad],
                                lr=self.args.lr, momentum=self.args.ga_momentum,
                                weight_decay=self.args.weight_decay, dampening=0, nesterov=False)
@@ -106,6 +108,7 @@ class FedDGGASAM(FedAvgSAM):
             optimizer.load_state_dict(self.optimizer_states[client_id])
             if scheduler is not None:
                 scheduler.load_state_dict(self.scheduler_states[client_id])
+        cosine = self._start_lr_schedule(client_id, loader, optimizer)
         lr_used = optimizer.param_groups[0]['lr']
         self.model.train()
         total_loss, steps = 0.0, 0
@@ -118,6 +121,8 @@ class FedDGGASAM(FedAvgSAM):
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             optimizer.step()
+            if cosine is not None:
+                cosine.step()
             total_loss += loss.item()
             steps += 1
         if steps == 0:
@@ -126,12 +131,15 @@ class FedDGGASAM(FedAvgSAM):
             scheduler.step()  # Legacy source steps once per local epoch.
         self.model.zero_grad(set_to_none=True)
         self.optimizer_states[client_id] = _cpu_snapshot(optimizer.state_dict())
+        self._finish_lr_schedule(client_id, cosine)
         if scheduler is not None:
             self.scheduler_states[client_id] = _cpu_snapshot(scheduler.state_dict())
         self.last_components[client_id] = {
             'bce': total_loss / steps, 'steps': steps, 'lr': lr_used,
             'next_lr': optimizer.param_groups[0]['lr'],
         }
+        if cosine is not None:
+            self.last_components[client_id].update(self.learning_rate_state()[client_id]['shared'])
         del optimizer, scheduler
         # Aggregate with the previous round's weights. They only change after
         # this round's aggregated model has been evaluated on each validation set.
@@ -198,7 +206,7 @@ class FedDGGASAM(FedAvgSAM):
         self.before_scores, self.weights_used, self._aggregate = {}, None, None
         if self.persist_optimizer:
             if self.scheduler_states:
-                raise ValueError('Unified Adapter must not restore a local learning-rate scheduler')
+                raise ValueError('Unified Adapter must not restore a legacy StepLR scheduler')
             self.before_scores = dict(state['before_scores'])
             self.weights_used = _cpu_snapshot(state['weights_used'])
             self.last_components = _cpu_snapshot(state['last_components'])

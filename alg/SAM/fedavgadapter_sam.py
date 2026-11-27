@@ -1,5 +1,7 @@
 """FedAvg–AdapterSAM†：Med-SA 的 2+3 插入布局与 FedFMS 的眼底优化配方。
 
+当前unified v4（普通BCE + soft Dice）：原生mask0、无新增任务头，统一AdamW初始lr=1e-4、weight_decay=.1，余弦衰减至1e-6；以下原方法优化描述用于legacy溯源。
+
 参考本地 FedFMS ad32ae2：Adam lr=1e-4、betas=(.9,.999)、eps=1e-8、wd=0，
 无调度或梯度裁剪；BCEWithLogitsLoss(pos_weight=2)。客户端 Adam 状态跨轮保留。
 全部 Adapter 和输出头按可见训练图像数加权聚合，广播后 P=G，无私有模型参数。
@@ -44,6 +46,8 @@ class FedAvgAdapterSAM(FedAvgSAM):
         return inject_sam_adapter(super().build_model(args), args.adapter_mlp_ratio, args.adapter_scale)
 
     def make_optimizer(self):
+        if self.persist_optimizer:
+            return self.unified_adamw_optimizer()
         return torch.optim.Adam([p for p in self.model.parameters() if p.requires_grad],
                                 lr=self.args.lr, betas=(0.9, 0.999), eps=1e-8,
                                 weight_decay=self.args.weight_decay)
@@ -55,6 +59,8 @@ class FedAvgAdapterSAM(FedAvgSAM):
             outputs, labels, pos_weight=outputs.new_tensor(self.args.adapter_pos_weight))
 
     def client_train(self, client_id, loader, round_idx):
+        if self.persist_optimizer:
+            return super().client_train(client_id, loader, round_idx)
         self.load_client(client_id)
         optimizer = self.make_optimizer()
         if client_id in self.optimizer_states:
@@ -76,5 +82,5 @@ class FedAvgAdapterSAM(FedAvgSAM):
         return {**super().state_dict(), 'optimizer_states': self.optimizer_states}
 
     def load_state_dict(self, state):
-        self.optimizer_states = _cpu_snapshot(state['optimizer_states'])
         super().load_state_dict(state)
+        self.optimizer_states = _cpu_snapshot(state['optimizer_states'])

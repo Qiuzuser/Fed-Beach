@@ -1,5 +1,7 @@
 """FedPGP-SAM†：FedPGP（Cui et al., ICML 2024）迁移到零提示 SAM 的个性化 prompt 方法。
 
+当前unified v4（普通BCE + soft Dice）：原生mask0、无新增任务头，统一AdamW初始lr=1e-4、weight_decay=.1，余弦衰减至1e-6；以下原方法优化描述用于legacy溯源。
+
 unified：sigma与VPT配对初始化，持久客户端Adam 1e-4；sigma/H共享、U/V私有。下述SGD仅用于legacy。
 
 - 微调部位与 FedVPT-SAM† 相同（按 PTSAM，见 network/SAM/sam_pgp.py）：冻结 SAM 的三个组件，编码器 12 层与
@@ -68,7 +70,7 @@ class FedPGPSAM(FedAvgSAM):
 
     def make_optimizer(self):
         if self.persist_optimizer:
-            return self.unified_adam_optimizer()
+            return self.unified_adamw_optimizer()
         return torch.optim.SGD([p for p in self.model.parameters() if p.requires_grad],
                                lr=self.args.lr, momentum=0.9, weight_decay=self.args.weight_decay,
                                dampening=0, nesterov=False)

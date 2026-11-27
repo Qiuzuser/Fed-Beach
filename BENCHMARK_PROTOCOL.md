@@ -1,5 +1,7 @@
 # 联邦微调实验协议（version 3）
 
+**2026-11-28 当前 SAM/MedSAM 协议：** `sam_unified_mask0_adamw_cosine_v4`。原生 mask0、无新增任务头；普通 BCE＋soft Dice（1:1、平方分母、平滑1e-5、逐图计算后平均）。统一 AdamW lr=1e-4、betas=(0.9,0.999)、eps=1e-8、weight_decay=0.1，按每客户端/分支累计优化步数余弦降至1e-6，总周期200个本地 epoch；无 warmup、无梯度裁剪，优化器与调度状态跨轮保留且不参与聚合。FedSA 仅聚合 A，B 私有，G/U 临时等权平均 B，不再训练或选择额外任务头。Prompt 主组合为 FedVPT、Ditto–VPT、TRIP；Adapter 为 FedAvg–Adapter、Ditto–Adapter、FedSDAF；Selective 为 FedLastK、FedSPU、FedSPIDER。FedLastK 使用编码器6＋解码器2＋完整 neck；FedSDAF 使用192/64维私有交互，18.27M可训练参数。下文标注 legacy 或旧 SAM/Fundus 的段落保留历史来源，当前执行范围以 `util/sam/protocol.py`、方法实现和结果身份信息为准。
+
 **2026-11-05 当前CLIP分类协议：** FedAvg全参、LoRA三方法、PromptFL/PromptFolio/TRIP-CLIP、
 CLIP-Adapter/pFedMMA(5–12层)/FedCLIP在两个底座均默认使用图文类别CE＋共享Linear分类CE，权重1:1。
 线性头由服务器统一初始化，weight/bias按训练样本数聚合；推理采用两分支softmax概率等权融合。
@@ -24,23 +26,23 @@ CLIP当前全参/LoRA/Prompt/Adapter双骨干入口使用独立版本 `clip_isic
 
 CLIP Prompt默认个性化方法为PromptFolio，FedPGP保留独立入口。PromptFolio联合训练两组16-token提示，只对共享提示按训练样本数聚合；P使用广播后的共享与私有提示分别编码、归一化后的0.8/0.2特征混合（不再归一化），G/U仅使用共享提示。采用统一FP32、持久AdamW与P_val选模协议，θ及完整私有/优化器状态进入断点校验。FedGDR协议为`clip_gdr_dual_unified_v2`，与ISIC分别固定类别及文本。来源和适配见[PromptFolio](docs/CLIP_PromptFolio.md)。
 
-SAM当前Nuclei实验使用独立版本 `sam_unified_v1`：G/U方法以G_val选模，P方法以P_val选模；
-X_val表示实际选模分数，balanced_val另记G/P平均。统一加权BCE，LoRA、Prompt、Adapter及Selective统一持久客户端Adam。
+SAM当前Nuclei实验使用独立版本 `sam_unified_mask0_adamw_cosine_v4`：G/U方法以G_val选模，P方法以P_val选模；
+X_val表示实际选模分数，balanced_val另记G/P平均。普通BCE＋soft Dice，全参数与四类PEFT统一持久客户端AdamW及累计步数余弦日程。
 具体设置与入口见 [LoRA](docs/SAM_UNIFIED_LORA.md)、[Prompt](docs/SAM_UNIFIED_PROMPT.md)、
 [Adapter](docs/SAM_UNIFIED_ADAPTER.md)、[Selective](docs/SAM_UNIFIED_SELECTIVE.md)。
-当前方法矩阵见 [SAM方法表](docs/SAM_METHODS.md)；Selective只保留Late FT、FedSPU、FedAvg+GPS。
+当前方法矩阵见 [SAM方法表](docs/SAM_METHODS.md)；Selective主组合为FedLastK、FedSPU、FedSPIDER，Late FT与GPS保留显式对照。
 下文旧SAM/Fundus配方用于legacy结果溯源。
 
-SAM当前通信口径为`sam_distributed_evaluation_comm_v2`：FedSA除B/H上传，还计入平均B及
-其他候选H向可见客户端的下载；FedSPU计入G评估所需全局编码器补集下载；GA每客户端每轮
+SAM当前通信口径为`sam_distributed_evaluation_comm_v3_mask0`：FedSA额外计入私有B上传及
+临时平均B向可见客户端的下载，无新增任务头；FedSPU计入G评估所需全局编码器补集下载；GA每客户端每轮
 额外上传两个FP64反馈分数。训练广播已包含的参数不重复计费。结果与断点固定源码SHA256，
 不同代码/通信版本不混合汇总；七折未完成时只显示阶段统计。
 
-SAM Selective的个性化方法`fedspu_sam`已接入：编码器约50%活动标量坐标、解码器/细胞核头始终训练，
-客户端持久Adam按坐标实际更新次数校正。原方法的部分下载提前到轮末，P使用已广播模型；
+SAM Selective的个性化方法`fedspu_sam`已接入：编码器约50%活动标量坐标、有效Mask Decoder始终训练，原生mask0且无任务头，
+客户端持久AdamW按坐标实际更新次数校正。原方法的部分下载提前到轮末，P使用已广播模型；
 掩码和状态完整恢复，通信包含活动参数与神经元索引。细节见 [FedSPU–SAM](docs/SAM_FedSPU.md)。
 
-SAM Selective的U方法为`fedavggps_sam`：按源客户端训练图像平均的有符号梯度，
+SAM Selective历史GPS对照`fedavggps_sam`：按源客户端训练图像平均的有符号梯度，
 为每个编码器输出神经元选择top-1连接，掩码固定；线性bias及有效解码器/任务头完整训练。
 按统一Adam配方保留客户端状态，选参开销单列并计入总通信；第0轮checkpoint防止重复选参。
 默认4,091,621个活动参数，保留原GPS稀疏预算，不宣称与50%编码器预算相等。

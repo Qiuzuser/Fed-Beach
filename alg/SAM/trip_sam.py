@@ -1,7 +1,9 @@
 """TRIP-SAM†：TRIP（Gong et al., *Token-Level Prompt Mixture with Parameter-Free Routing for Federated Domain
+
+当前unified v4（普通BCE + soft Dice）：原生mask0、无新增任务头，统一AdamW初始lr=1e-4、weight_decay=.1，余弦衰减至1e-6；以下原方法优化描述用于legacy溯源。
 Generalization*, arXiv:2504.21063）迁移到零提示 SAM 的未见域泛化 prompt 方法。
 
-unified：4专家×8token、有效长度8、持久客户端Adam 1e-4，无日程；下面4×2/AdamW为legacy。
+unified：4专家×8token、有效长度8、持久客户端AdamW，余弦1e-4→1e-6；下面4×2/AdamW为legacy。
 
 - 微调部位与 FedVPT-SAM† 相同（按 PTSAM，见 network/SAM/sam_trip.py）：冻结 SAM 的三个组件，编码器 12 层与解码器
   输入端各一组 prompt，另有两类输出头。每组 prompt 换成 4 个专家 × 每个 2 个 token（用户定，与 FedVPT 每层 8 个
@@ -60,7 +62,7 @@ class TRIPSAM(FedAvgSAM):
 
     def make_optimizer(self):
         if self.persist_optimizer:
-            return self.unified_adam_optimizer()
+            return self.unified_adamw_optimizer()
         return torch.optim.AdamW([p for p in self.model.parameters() if p.requires_grad],
                                  lr=self.args.lr, betas=(0.9, 0.98), eps=1e-7, weight_decay=self.args.weight_decay)
 

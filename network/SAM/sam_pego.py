@@ -98,7 +98,7 @@ class PEGOProjection(nn.Module):
 
 
 def inject_sam_pego(model, r, groups):
-    """冻结 SAMSegmenter 中 SAM 的三个组件，在 CellSeg1 的位置放 PEGO LoRA 组；两类输出头保持可训练。"""
+    """冻结 SAMSegmenter 中 SAM 的三个组件，在 CellSeg1 的位置放 PEGO LoRA 组；沿用模型输出模式，统一协议无任务头。"""
     for component in (model.image_encoder, model.prompt_encoder, model.mask_decoder):
         component.requires_grad_(False)
     for block in model.image_encoder.blocks:

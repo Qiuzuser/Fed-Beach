@@ -5,7 +5,7 @@ Keep the complete graph, resample active neuron endpoints each round, merge
 only selected global coordinates into each local history, and aggregate each
 coordinate over contributing clients. The optional client-exit ES is omitted
 in favor of the common P_val stopping protocol. The requested persistent,
-coordinate-clocked Adam replaces the original stateless SGD.
+coordinate-clocked AdamW replaces the original stateless SGD.
 
 The next round's partial download happens immediately after aggregation. P is
 therefore evaluated after this download, and that exact saved mask/model pair
@@ -17,21 +17,22 @@ import torch
 
 from alg.SAM.fedavg_sam import FedAvgSAM
 from network.SAM.sam_fedspu import SAMNeuronSelector, configure_fedspu
-from util.sam.masked_adam import MaskedAdam
-from util.sam.protocol import cpu_snapshot, is_unified
+from util.sam.masked_adam import MaskedAdamW
+from util.sam.protocol import cpu_snapshot, is_unified, FEDSPU_LR_CANDIDATES
 
-FEDSPU_VERSION = 'sam_fedspu_v1'
+FEDSPU_VERSION = 'sam_fedspu_mask0_adamw_v2'
 
 
 class FedSPUSAM(FedAvgSAM):
-    default_hparams = {'lr': 1e-4, 'weight_decay': 0., 'spu_target_fraction': .5}
+    default_hparams = {'lr': 1e-4, 'weight_decay': .1, 'spu_target_fraction': .5}
     fingerprint_keys = ('spu_target_fraction',)
     has_private_params = True
     uses_persistent_optimizer = True
 
     def __init__(self, args, train_sizes):
-        if not is_unified(args) or args.lr != 1e-4 or args.weight_decay != 0:
-            raise ValueError('FedSPU-SAM requires the unified Adam 1e-4, weight_decay=0 recipe')
+        allowed_rates = FEDSPU_LR_CANDIDATES if getattr(args, 'fedspu_lr_search', False) else (1e-4,)
+        if not is_unified(args) or args.lr not in allowed_rates or args.weight_decay != .1:
+            raise ValueError('FedSPU-SAM requires unified AdamW and weight_decay=0.1; alternate LRs require the explicit search profile')
         super().__init__(args, train_sizes)
         self.selector = SAMNeuronSelector(self.model, args.spu_target_fraction)
         self.encoder_names = tuple(self.selector.shapes)
@@ -66,10 +67,10 @@ class FedSPUSAM(FedAvgSAM):
 
     def make_optimizer(self):
         if self._active_masks_device is None:
-            raise RuntimeError('Set the current client mask before building MaskedAdam')
+            raise RuntimeError('Set the current client mask before building MaskedAdamW')
         named = [(n, p) for n, p in self.model.named_parameters() if p.requires_grad]
-        return MaskedAdam([p for _, p in named], [self._active_masks_device.get(n) for n, _ in named],
-                          lr=self.args.lr, betas=(.9, .999), eps=1e-8)
+        return MaskedAdamW([p for _, p in named], [self._active_masks_device.get(n) for n, _ in named],
+                          lr=self.args.lr, betas=(.9, .999), eps=1e-8, weight_decay=self.args.weight_decay)
 
     def client_train(self, client_id, loader, round_idx):
         if round_idx != self.completed_rounds or client_id in self._trained:
@@ -81,7 +82,8 @@ class FedSPUSAM(FedAvgSAM):
         finally:
             self._active_masks_cpu = self._active_masks_device = None
         self.last_components[client_id] = {
-            'bce': loss, 'steps': len(loader), 'lr': self.args.lr,
+            'segmentation': loss, 'steps': len(loader),
+            **self.learning_rate_state()[client_id]['shared'],
             'active_encoder_parameters': self.selector.active_count,
             'active_total_parameters': self.selector.active_count + self.selector.always_count,
             'active_encoder_fraction': self.selector.active_count / self.selector.candidate_count,
@@ -187,7 +189,7 @@ class FedSPUSAM(FedAvgSAM):
     def evaluation_payloads(self):
         """Send the remaining global coordinates for temporary G evaluation.
 
-        The next-epoch active coordinates and dense decoder/head were already
+        The next-epoch active coordinates and effective mask0 decoder were already
         broadcast. Downloading the complement reconstructs the current server
         model without overwriting the private history used for P or training.
         """
@@ -196,7 +198,7 @@ class FedSPUSAM(FedAvgSAM):
 
     def _contract(self):
         return {'version': FEDSPU_VERSION, 'selector': self.selector.contract(),
-                'client_weights': self.client_weights, 'optimizer': 'persistent_coordinate_adam_v1',
+                'client_weights': self.client_weights, 'optimizer': 'persistent_coordinate_adamw_v2',
                 'broadcast': 'next_round_mask_at_previous_round_end'}
 
     def state_dict(self):

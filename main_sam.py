@@ -30,10 +30,12 @@ from util.common.benchmark_protocol import PROTOCOL_VERSION, update_selection
 from util.sam.efficiency import SAMEfficiencyTracker, format_bytes
 from util.sam.metrics import evaluate
 from util.sam.protocol import (
-    UNIFIED_VERSION, LORA_METHODS, OBJECTIVES, is_unified, lora_defaults,
-    selection_metric, apply_selection, training_metadata, prompt_defaults, PROMPT_METHODS,
-    adapter_defaults, ADAPTER_METHODS,
-    selective_defaults, SELECTIVE_METHODS,
+    LORA_METHODS, OBJECTIVES, is_unified, lora_defaults,
+    selection_metric, apply_selection, training_metadata, prompt_defaults,
+    adapter_defaults, ALL_ADAPTER_METHODS,
+    selective_defaults, ALL_SELECTIVE_METHODS,
+    recipe_version, ALL_PROMPT_METHODS, optimizer_defaults,
+    FEDSPU_LR_CANDIDATES, FEDAVG_ADAPTER_LR_CANDIDATES,
 )
 
 # v2：统一零提示（prompt encoder 三个输入都为 None），冻结 IoU 预测头；v1 的固定 (0,0) 点 checkpoint 不能续训
@@ -48,12 +50,17 @@ FINGERPRINT_KEYS = ('alg', 'iters', 'batch', 'lr', 'weight_decay', 'eval_every',
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description='SAM/MedSAM segmentation: Nuclei seven-domain LOO')
     parser.add_argument('--alg', default='fedavg_sam',
-                        choices=list(algs_sam.ALGORITHMS) + list(algs_sam.LEGACY_ALGORITHMS))
+                        choices=list(algs_sam.ALGORITHMS) + list(algs_sam.COMPARISON_ALGORITHMS)
+                                + list(algs_sam.LEGACY_ALGORITHMS))
     parser.add_argument('--recipe', choices=('unified', 'legacy'), default=None,
-                        help='Nuclei defaults to unified BCE and persistent LoRA/Prompt Adam; legacy preserves old recipes')
+                        help='Unified: BCE + soft Dice, persistent AdamW and client-step cosine 1e-4 to 1e-6 over 200 epochs; legacy preserves old recipes')
     parser.add_argument('--selection_policy', choices=('objective', 'balanced'), default=None,
                         help='objective: G/U select G_val, P selects P_val; balanced is a separate diagnostic protocol')
-    parser.add_argument('--seg_pos_weight', type=float, default=2., help='Unified supervised BCE foreground weight')
+    parser.add_argument('--seg_pos_weight', type=float, default=None,
+                        help='Compatibility flag: unified requires 1 (unweighted BCE); legacy defaults to 2')
+    parser.add_argument('--loss_ablation', choices=('bce_pos2',), default=None,
+                        help='Explicit LoRA/PEGO comparison: replace BCE+Dice with BCE(pos_weight=2); '
+                             'keep the unified AdamW/cosine recipe and method regularizers')
     parser.add_argument('--dataset', choices=('nuclei',), default='nuclei',
                         help='Use run_sam_benchmark.sh (SAM-B) or run_medsam_benchmark.sh (MedSAM) for seven-domain runs')
     parser.add_argument('--backbone', choices=('sam', 'medsam'), default='sam')
@@ -65,12 +72,20 @@ def parse_args(argv=None):
     parser.add_argument('--sam_checkpoint', default=None)
     parser.add_argument('--save_path', default=None,
                         help='Nuclei: result/SAM/nuclei_70_10_20/<backbone>/<alg>')
+    parser.add_argument('--compact_checkpoints', action='store_true',
+                        help='Lossless ZIP compression; last references the sibling complete best checkpoint')
+    parser.add_argument('--checkpoint_dir', default=None,
+                        help='Optional durable checkpoint directory; logs and result tables stay in save_path')
     parser.add_argument('--unseen_client_id', default='all',
                         help='all; Nuclei 0..6 in FedFMS order')
     parser.add_argument('--iters', type=int, default=200, help='最大通信轮数')
     parser.add_argument('--batch', type=int, default=4, help='每客户端训练 batch')
     parser.add_argument('--eval_batch', type=int, default=8)
     parser.add_argument('--lr', type=float, default=None, help='默认取方法自身配置')
+    parser.add_argument('--fedspu_lr_search', action='store_true',
+                        help='Explicit single-fold FedSPU comparison at lr=1e-4,5e-5,5e-4,1e-3; other recipe settings stay fixed')
+    parser.add_argument('--fedavgadapter_lr_search', action='store_true',
+                        help='Explicit single-fold FedAvg-Adapter comparison at initial lr=1e-4,5e-4,1e-3; select by visible G_val')
     parser.add_argument('--weight_decay', type=float, default=None, help='默认取方法自身配置')
     lora = parser.add_argument_group('LoRA 类方法', '默认取方法自身配置，其他方法忽略')
     lora.add_argument('--lora_r', type=int, default=None)
@@ -80,9 +95,12 @@ def parse_args(argv=None):
     lora.add_argument('--max_grad_norm', type=float, default=None, help='梯度全局范数裁剪阈值')
     lora.add_argument('--pego_groups', type=int, default=None, help='PEGO 每个投影的 LoRA 个数；--lora_r 为每个的秩')
     lora.add_argument('--pego_lambda', type=float, default=None, help='PEGO 正交正则系数（官方 --ld）')
-    lora.add_argument('--fedsa_global_head', choices=('mean', 'val_select'), default=None,
-                      help='FedSAv2 G/U头：临时平均，或按可见validation选择一个客户端头')
+    lora.add_argument('--fedsa_global_head', choices=('none', 'mean', 'val_select'), default=None,
+                      help='Unified mask0 has no head (none); mean/val_select are legacy-only')
     prompt = parser.add_argument_group('Prompt 类方法', '默认取方法自身配置，其他方法忽略')
+    prompt.add_argument('--prompt_optimizer', choices=('adam_constant', 'adamw_cosine'), default=None,
+                        help='All unified Prompt methods default to AdamW lr=1e-4/wd=0.1, '
+                             'cosine to 1e-6; adam_constant is an explicit historical comparison')
     prompt.add_argument('--prompt_tokens', type=int, default=None,
                         help='编码器每层有效提示数；统一TRIP为每专家长度，legacy TRIP为专家库总长度')
     prompt.add_argument('--decoder_prompt_tokens', type=int, default=None,
@@ -100,12 +118,19 @@ def parse_args(argv=None):
     adapter = parser.add_argument_group('Adapter 类方法', 'unified统一持久Adam；legacy保留源码配方')
     adapter.add_argument('--adapter_mlp_ratio', type=float, default=None, help='瓶颈宽度 / 输入维度，默认 0.25')
     adapter.add_argument('--adapter_scale', type=float, default=None, help='MLP 并行 Adapter 的缩放，默认 0.5')
-    adapter.add_argument('--adapter_pos_weight', type=float, default=None, help='BCE 正类权重，默认 2')
-    selective = parser.add_argument_group('Selective', 'Late FT / FedSPU / GPS；统一持久Adam，解码器及任务头完整训练')
+    adapter.add_argument('--adapter_pos_weight', type=float, default=None, help='历史 BCE 正类权重；unified 固定为 1')
+    adapter.add_argument('--sdaf_kd_weight', type=float, default=None, help='FedSDAF bidirectional Bernoulli KL coefficient, fixed at 1')
+    adapter.add_argument('--sdaf_temperature', type=float, default=None, help='FedSDAF distillation temperature, fixed at 1')
+    adapter.add_argument('--sdaf_heads', type=int, default=None, help='FedSDAF private knowledge interaction heads, fixed at 8')
+    selective = parser.add_argument_group('Selective', 'FedLastK / FedSPU / FedSPIDER；统一持久AdamW，原生mask0')
+    selective.add_argument('--lastk_encoder_k', type=int, default=None, choices=range(1, 13),
+                           help='FedLastK编码器末尾Block数；统一配置固定为6')
+    selective.add_argument('--lastk_decoder_k', type=int, default=None, choices=range(1, 3),
+                           help='FedLastK解码器Two-Way Block数；统一配置固定为2，完整neck同时训练')
     selective.add_argument('--lateft_last_k', type=int, default=None, choices=range(1, 13),
                            help='训练最后 K 个完整图像编码器 blocks，默认 6')
     selective.add_argument('--lateft_pos_weight', type=float, default=None,
-                           help='FedFMS 眼底 BCE 正类权重，默认 2')
+                           help='历史 FedFMS BCE 正类权重；unified 固定为 1')
     selective.add_argument('--spu_target_fraction', type=float, default=None,
                            help='FedSPU编码器活动标量参数目标比例；自动校准神经元比例，默认0.5')
     selective.add_argument('--gps_k', type=int, default=None,
@@ -120,7 +145,7 @@ def parse_args(argv=None):
     fedomg.add_argument('--omg_momentum', type=float, default=None, help='客户端SGD动量，默认 0.9，跨轮保留')
     fedomg.add_argument('--omg_lr_decay_at', type=float, default=None, help='StepLR衰减位置占最大轮数比例，默认 0.8')
     fedomg.add_argument('--omg_lr_gamma', type=float, default=None, help='StepLR衰减倍数，默认 0.1')
-    ditto = parser.add_argument_group('Ditto', 'Adapter-only personalization; lambda/2 squared L2 to round-start global')
+    ditto = parser.add_argument_group('Ditto', 'Independent Adapter or Prompt branches; squared L2 to round-start global')
     ditto.add_argument('--ditto_lambda', type=float, default=None,
                        help='Default 1 from original Ditto run scripts; fixed before training and fingerprinted')
     ga = parser.add_argument_group('FedDG-GA', '官方 FedAvg+GA 配方，validation Dice 替代分类 accuracy')
@@ -143,16 +168,52 @@ def parse_args(argv=None):
 
     if args.recipe is None:
         args.recipe = 'legacy' if args.alg in algs_sam.LEGACY_ALGORITHMS else 'unified'
+    if args.prompt_optimizer is not None and (args.alg not in ALL_PROMPT_METHODS or not is_unified(args)):
+        parser.error('--prompt_optimizer applies only to unified Prompt methods')
+    if is_unified(args) and args.alg in ALL_PROMPT_METHODS and args.prompt_optimizer is None:
+        args.prompt_optimizer = 'adamw_cosine'
+    if args.loss_ablation and (not is_unified(args)
+                               or args.alg not in ('fedavglora_sam', 'fedpego_sam')):
+        parser.error('--loss_ablation supports unified fedavglora_sam/fedpego_sam only')
+    if args.seg_pos_weight is None:
+        args.seg_pos_weight = 2. if args.loss_ablation else 1. if is_unified(args) else 2.
+    if is_unified(args):
+        for key in ('seg_pos_weight', 'adapter_pos_weight', 'lateft_pos_weight'):
+            expected = 2. if key == 'seg_pos_weight' and args.loss_ablation else 1.
+            if getattr(args, key) not in (None, expected):
+                parser.error(f'Unified SAM requires unweighted BCE + soft Dice unless an explicit '
+                             f'loss ablation is selected; --{key} must be {expected:g}')
     if args.selection_policy is None:
         args.selection_policy = 'objective' if is_unified(args) else 'balanced'
+    if args.fedspu_lr_search:
+        if (args.alg != 'fedspu_sam' or not is_unified(args) or args.selection_policy != 'objective'
+                or args.unseen_client_id == 'all' or args.loss_ablation):
+            parser.error('--fedspu_lr_search requires unified FedSPU, one held-out fold and objective selection')
+        if args.lr is not None and args.lr not in FEDSPU_LR_CANDIDATES:
+            parser.error('FedSPU search learning rates are exactly 1e-4, 5e-5, 5e-4 and 1e-3')
+    if args.fedavgadapter_lr_search:
+        if (args.alg != 'fedavgadapter_sam' or not is_unified(args)
+                or args.selection_policy != 'objective' or args.unseen_client_id == 'all'
+                or args.loss_ablation or args.fedspu_lr_search):
+            parser.error('--fedavgadapter_lr_search requires unified FedAvg-Adapter, one held-out fold and G_val selection')
+        if args.lr is not None and args.lr not in FEDAVG_ADAPTER_LR_CANDIDATES:
+            parser.error('FedAvg-Adapter search learning rates are exactly 1e-4, 5e-4 and 1e-3')
     if is_unified(args) and args.alg == 'FedSAv2':
         parser.error('FedSAv2 is a historical recipe; use fedsalora_sam for the unified LoRA framework')
     if args.alg == 'fedspu_sam' and not is_unified(args):
         parser.error('FedSPU-SAM is implemented under --recipe unified')
     if args.alg == 'fedavggps_sam' and not is_unified(args):
         parser.error('GPS-SAM is implemented under --recipe unified')
-    if args.alg == 'ditto_sam' and not is_unified(args):
-        parser.error('Ditto–AdapterSAM requires --recipe unified')
+    if args.alg in ('fedlastk_sam', 'fedspider_sam') and not is_unified(args):
+        parser.error('FedLastK/FedSPIDER-SAM requires --recipe unified')
+    if args.alg in ('fedlastk_sam', 'fedspider_sam') and args.selection_policy != 'objective':
+        parser.error('FedLastK/FedSPIDER-SAM selects checkpoints by visible G_val')
+    if args.compact_checkpoints and not is_unified(args):
+        parser.error('--compact_checkpoints requires the unified recipe')
+    if args.alg in ('ditto_sam', 'ditto_prompt_sam') and not is_unified(args):
+        parser.error('Ditto-SAM requires --recipe unified')
+    if args.alg == 'fedsdaf_sam' and (not is_unified(args) or args.selection_policy != 'objective'):
+        parser.error('FedSDAF-SAM requires unified training and visible G_val selection')
     spec = spec_for(args)
     args.num_classes = len(spec['classes'])
     args.data_root = args.data_root or spec['root']
@@ -167,34 +228,41 @@ def parse_args(argv=None):
         args.patience = 40 if is_unified(args) or args.dataset == 'nuclei' else 8
     defaults = dict(algs_sam.get_algorithm_class(args.alg).default_hparams)
     if is_unified(args):
+        defaults.update(optimizer_defaults(args))
         defaults.update(lora_defaults(args.alg))
-        defaults.update(prompt_defaults(args.alg))
+        defaults.update(prompt_defaults(args.alg, args.prompt_optimizer))
         defaults.update(adapter_defaults(args.alg))
         defaults.update(selective_defaults(args.alg))
     for key, value in defaults.items():
         if getattr(args, key) is None:
             setattr(args, key, value)
+    if is_unified(args):
+        if any(getattr(args, key) != value for key, value in optimizer_defaults(args).items()):
+            parser.error('Unified SAM fixes lr/weight_decay according to the selected optimizer profile')
     if is_unified(args) and args.alg in LORA_METHODS:
         differing = {key: getattr(args, key) for key, value in lora_defaults(args.alg).items()
                      if getattr(args, key) != value}
         if differing:
             parser.error(f'Unified LoRA recipe is fixed; incompatible values: {differing}')
-    if is_unified(args) and args.alg in PROMPT_METHODS:
-        differing = {key: getattr(args, key) for key, value in prompt_defaults(args.alg).items()
+    if is_unified(args) and args.alg in ALL_PROMPT_METHODS:
+        differing = {key: getattr(args, key) for key, value in prompt_defaults(args.alg, args.prompt_optimizer).items()
+                     if key != 'ditto_lambda'
                      if getattr(args, key) != value}
         if differing:
             parser.error(f'Unified Prompt recipe is fixed; incompatible values: {differing}')
-    if is_unified(args) and args.alg in ADAPTER_METHODS:
+    if is_unified(args) and args.alg in ALL_ADAPTER_METHODS:
         differing = {key: getattr(args, key) for key, value in adapter_defaults(args.alg).items()
+                     if not (args.fedavgadapter_lr_search and key == 'lr')
                      if getattr(args, key) != value}
         if differing:
             parser.error(f'Unified Adapter recipe is fixed; incompatible values: {differing}')
-    if is_unified(args) and args.alg in SELECTIVE_METHODS:
+    if is_unified(args) and args.alg in ALL_SELECTIVE_METHODS:
         differing = {key: getattr(args, key) for key, value in selective_defaults(args.alg).items()
+                     if not (args.fedspu_lr_search and key == 'lr')
                      if getattr(args, key) != value}
         if differing:
             parser.error(f'Unified Selective recipe is fixed; incompatible values: {differing}')
-    if args.alg == 'ditto_sam':
+    if args.alg in ('ditto_sam', 'ditto_prompt_sam'):
         if not np.isfinite(args.ditto_lambda) or args.ditto_lambda < 0:
             parser.error('--ditto_lambda must be finite and non-negative')
         if args.iters > 200:
@@ -202,19 +270,20 @@ def parse_args(argv=None):
         if args.selection_policy != 'objective':
             parser.error('Ditto selects checkpoints by visible P_val')
     if args.alg == 'fedspu_sam':
-        if args.lr != 1e-4 or args.weight_decay != 0:
-            parser.error('FedSPU-SAM requires Adam lr=1e-4 and weight_decay=0')
+        allowed_rates = FEDSPU_LR_CANDIDATES if args.fedspu_lr_search else (1e-4,)
+        if args.lr not in allowed_rates or args.weight_decay != 0.1:
+            parser.error('FedSPU-SAM requires AdamW and weight_decay=0.1; alternate LRs require --fedspu_lr_search')
         if not np.isfinite(args.spu_target_fraction) or not 0 < args.spu_target_fraction <= 1:
             parser.error('--spu_target_fraction must be finite and in (0,1]')
     if args.alg == 'fedavggps_sam':
-        if args.lr != 1e-4 or args.weight_decay != 0:
-            parser.error('GPS-SAM requires Adam lr=1e-4 and weight_decay=0')
+        if args.lr != 1e-4 or args.weight_decay != 0.1:
+            parser.error('GPS-SAM requires AdamW lr=1e-4 and weight_decay=0.1')
         if not 1 <= args.gps_k <= 768:
             parser.error('--gps_k must be in 1..768 for SAM ViT-B input connections')
     if args.save_path is None:
         base = spec['results']
         if is_unified(args):
-            base = os.path.join(base, UNIFIED_VERSION)
+            base = os.path.join(base, recipe_version(args))
         if args.dataset == 'nuclei' or args.backbone != 'sam':
             base = os.path.join(base, args.backbone)
         args.save_path = os.path.join(base, args.alg)
@@ -235,6 +304,12 @@ def config_keys(args):
     keys = FINGERPRINT_KEYS + getattr(algs_sam.get_algorithm_class(args.alg), 'fingerprint_keys', ())
     if is_unified(args):
         keys += ('recipe', 'selection_policy', 'seg_pos_weight')
+        if getattr(args, 'loss_ablation', None):
+            keys += ('loss_ablation',)
+        if getattr(args, 'fedspu_lr_search', False):
+            keys += ('fedspu_lr_search',)
+        if getattr(args, 'fedavgadapter_lr_search', False):
+            keys += ('fedavgadapter_lr_search',)
         if args.alg == 'fedsalora_sam':
             keys += ('fedsa_global_head',)
     if getattr(args, 'smoke', False) and getattr(args, 'smoke_samples', 8) != 8:
@@ -343,6 +418,10 @@ def evaluate_round(method, val_loaders, test_loaders, unseen_loader, device):
 
 
 def save_checkpoint(path, payload):
+    if (payload.get('training_protocol', {}).get('checkpoint_storage', {}).get('format')
+            == 'torch_zip_deflate_lossless_v1'):
+        from util.sam.checkpoint_io import save_deflated_checkpoint
+        return save_deflated_checkpoint(path, payload)
     torch.save(payload, path + '.tmp')
     os.replace(path + '.tmp', path)
 
@@ -388,6 +467,8 @@ def write_result(args, prefix, unseen, selection, tracker):
                      'labels': spec['labels']['protocol']},
         'data_split': split_metadata(args),
     }
+    if getattr(args, 'checkpoint_dir', None):
+        result['checkpoint_directory'] = os.path.abspath(args.checkpoint_dir)
     if selection.get('personal_best') is not None:
         result['personal_best_diagnostic'] = {
             'selection_metric': 'P_val; auxiliary only, official values use X_val',
@@ -462,6 +543,9 @@ def run_single_experiment(args, unseen):
 
     os.makedirs(args.save_path, exist_ok=True)
     prefix = os.path.join(args.save_path, f'{args.alg}_unseen{unseen}_seed{args.seed}')
+    checkpoint_dir = getattr(args, 'checkpoint_dir', None) or args.save_path
+    os.makedirs(checkpoint_dir, exist_ok=True)
+    checkpoint_prefix = os.path.join(checkpoint_dir, os.path.basename(prefix))
     fingerprint = experiment_fingerprint(args, unseen)
     selection = {'best_x_val': None, 'early_stop_ref': None, 'bad_evaluations': 0,
                  'best': None, 'stopped_round': None, 'stopped_early': False,
@@ -475,7 +559,7 @@ def run_single_experiment(args, unseen):
     start_round = 0
 
     def save_best():
-        save_checkpoint(prefix + '.pth', {
+        save_checkpoint(checkpoint_prefix + '.pth', {
             'protocol_version': PROTOCOL_VERSION, 'experiment_fingerprint': fingerprint,
             'data_split': split_metadata(args),
             'model': model_metadata(args),
@@ -490,7 +574,7 @@ def run_single_experiment(args, unseen):
                 'train_loaders': {c: loader.generator.get_state() for c, loader in train_loaders.items()}}
 
     def save_personal_best():
-        save_checkpoint(prefix + '_bestP.pth', {
+        save_checkpoint(checkpoint_prefix + '_bestP.pth', {
             'protocol_version': PROTOCOL_VERSION, 'experiment_fingerprint': fingerprint,
             'data_split': split_metadata(args),
             'model': model_metadata(args),
@@ -501,7 +585,7 @@ def run_single_experiment(args, unseen):
 
     resume_candidates = []
     if args.resume:
-        for path in (prefix + '_last.pth', prefix + '.pth'):
+        for path in (checkpoint_prefix + '_last.pth', checkpoint_prefix + '.pth'):
             if os.path.exists(path):
                 saved = torch.load(path, map_location='cpu', weights_only=False)
                 if path.endswith('_last.pth') or all(k in saved for k in ('rng', 'selection', 'efficiency')):
@@ -509,11 +593,20 @@ def run_single_experiment(args, unseen):
     if resume_candidates:
         _, latest, ckpt = max(resume_candidates, key=lambda item: item[:2])
         if ckpt.get('experiment_fingerprint') != fingerprint:
-            raise RuntimeError(f'{prefix}_last.pth was produced by a different configuration')
+            raise RuntimeError(f'{checkpoint_prefix}_last.pth was produced by a different configuration')
         method.load_state_dict(ckpt['method'])
         tracker.load_state_dict(ckpt['efficiency'])
         selection = ckpt['selection']
-        best_state = ckpt['best_state'] if latest else copy.deepcopy(ckpt['method'])
+        if latest and 'best_checkpoint_reference' in ckpt:
+            reference = ckpt['best_checkpoint_reference']
+            best_checkpoint = torch.load(checkpoint_prefix + '.pth', map_location='cpu', weights_only=False)
+            if (best_checkpoint['experiment_fingerprint'] != fingerprint
+                    or best_checkpoint['round'] != reference['round']
+                    or reference['round'] != selection['best']['round']):
+                raise ValueError('Last checkpoint is missing its matching complete best checkpoint')
+            best_state = best_checkpoint['method']
+        else:
+            best_state = ckpt['best_state'] if latest else copy.deepcopy(ckpt['method'])
         best_runtime = ckpt.get('best_runtime') if latest else {
             k: copy.deepcopy(ckpt[k]) for k in ('rng', 'selection', 'efficiency')}
         if save_personal:
@@ -532,8 +625,8 @@ def run_single_experiment(args, unseen):
             save_best()
         if personal_best_state is not None:
             save_personal_best()
-        elif save_personal and os.path.exists(prefix + '_bestP.pth'):
-            os.remove(prefix + '_bestP.pth')
+        elif save_personal and os.path.exists(checkpoint_prefix + '_bestP.pth'):
+            os.remove(checkpoint_prefix + '_bestP.pth')
         print(f'[resume] continuing after round {start_round} (best X={selection["best_x_val"]}, '
               f'bad evaluations={selection["bad_evaluations"]})', flush=True)
     del resume_candidates
@@ -541,7 +634,7 @@ def run_single_experiment(args, unseen):
         trim_jsonl(prefix + suffix, start_round)
 
     def last_payload(round_num):
-        return {'protocol_version': PROTOCOL_VERSION, 'experiment_fingerprint': fingerprint,
+        payload = {'protocol_version': PROTOCOL_VERSION, 'experiment_fingerprint': fingerprint,
                 'data_split': split_metadata(args),
                 'model': model_metadata(args),
                 'training_protocol': training_metadata(args),
@@ -549,6 +642,10 @@ def run_single_experiment(args, unseen):
                 'selection': selection, 'best_state': best_state, 'best_runtime': best_runtime,
                 'rng': capture_rng(),
                 **({'personal_best_state': personal_best_state} if save_personal else {})}
+        if (getattr(args, 'fedspu_lr_search', False) or getattr(args, 'compact_checkpoints', False)) and selection['best'] is not None:
+            payload.pop('best_state')
+            payload['best_checkpoint_reference'] = {'round': selection['best']['round']}
+        return payload
 
     if hasattr(method, 'prepare_training'):
         if not method.selection_complete:
@@ -563,7 +660,7 @@ def run_single_experiment(args, unseen):
                            'efficiency': tracker.snapshot()}, stream, indent=2)
             # Round zero persists the completed mask and selection cost. Resume
             # after a first-round failure must not select or charge for it again.
-            save_checkpoint(prefix + '_last.pth', last_payload(0))
+            save_checkpoint(checkpoint_prefix + '_last.pth', last_payload(0))
             print(f'[GPS selection] complete; mask={statistics["mask_sha256"]}; '
                   f'Params={tracker.snapshot()["params"]}', flush=True)
         elif not tracker.selection_recorded:
@@ -603,6 +700,8 @@ def run_single_experiment(args, unseen):
             tracker.complete_round(method.communication_payloads())
             elapsed = time.time() - started
             record = {'round': round_num, 'loss': losses, 'seconds': elapsed}
+            if is_unified(args):
+                record['learning_rates'] = method.learning_rate_state()
             if ga_stats is not None:
                 record['aggregation_feedback'] = ga_stats
             if hasattr(method, 'last_aggregation'):
@@ -660,7 +759,7 @@ def run_single_experiment(args, unseen):
                     best_runtime['personal_best_state'] = personal_best_state
                 save_best()
             if stop or is_due(round_num, args.iters, args.checkpoint_every):
-                save_checkpoint(prefix + '_last.pth', last_payload(round_num))
+                save_checkpoint(checkpoint_prefix + '_last.pth', last_payload(round_num))
             if stop:
                 print(f'Early stopping at round {round_num}', flush=True)
                 break

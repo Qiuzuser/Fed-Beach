@@ -68,7 +68,7 @@ def decoder_attentions(mask_decoder):
 
 
 def inject_sam_lora(model, r, alpha, dropout=0.0, independent_dropout=False):
-    """冻结 SAMSegmenter 中 SAM 的三个组件，再按 CellSeg1 的位置注入 LoRA；两类输出头保持可训练。
+    """冻结 SAMSegmenter 中 SAM 的三个组件，再按 CellSeg1 的位置注入 LoRA；沿用模型输出模式，统一协议无任务头。
 
     ``independent_dropout`` 只影响编码器融合 qkv 中 q、v 的 dropout 是否分别采样；解码器的 q_proj、v_proj
     本来就是两个独立线性层。

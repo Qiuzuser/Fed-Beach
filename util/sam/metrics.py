@@ -2,9 +2,34 @@
 import torch
 import torch.nn.functional as F
 
+DICE_SMOOTH = 1e-5
+
+
+def segmentation_loss_contract(loss_ablation=None):
+    """Fixed, serializable loss definition for checkpoints and result grouping."""
+    if loss_ablation == 'bce_pos2':
+        return {
+            'version': 'sam_bce_pos2_ablation_v1',
+            'bce_weight': 1., 'dice_weight': 0., 'pos_weight': 2.,
+            'bce_reduction': 'mean_over_batch_channel_and_pixels',
+            'empty_targets': 'included_with_BCE', 'compute_dtype': 'float32',
+        }
+    if loss_ablation is not None:
+        raise ValueError(f'Unknown SAM loss ablation: {loss_ablation}')
+    return {
+        'version': 'sam_bce_soft_dice_v1',
+        'bce_weight': 1., 'dice_weight': 1., 'pos_weight': None,
+        'bce_reduction': 'mean_over_batch_channel_and_pixels',
+        'dice_activation': 'sigmoid', 'dice_squared_pred': True,
+        'dice_smooth_nr': DICE_SMOOTH, 'dice_smooth_dr': DICE_SMOOTH,
+        'dice_reduction': 'spatial_per_image_then_batch_mean',
+        'empty_targets': 'included_with_smoothing_and_BCE',
+        'compute_dtype': 'float32',
+    }
+
 
 def weighted_bce_loss(logits, labels, pos_weight=2.):
-    """Unified supervised segmentation loss; never applied to distillation."""
+    """Historical weighted BCE, retained for explicit legacy recipes."""
     if logits.shape != labels.shape:
         raise ValueError(f'Segmentation logits/label shapes differ: {logits.shape}, {labels.shape}')
     return F.binary_cross_entropy_with_logits(
@@ -12,17 +37,25 @@ def weighted_bce_loss(logits, labels, pos_weight=2.):
         reduction='mean')
 
 
-def segmentation_loss(logits, labels):
-    """MedSAM 的训练损失：soft Dice + BCE。
+def segmentation_loss(logits, labels, loss_ablation=None):
+    """SAM/MedSAM 公共监督损失：普通 BCE + soft Dice，两项系数均为 1。
 
     与 MedSAM 的 monai ``DiceLoss(sigmoid=True, squared_pred=True, reduction='mean')``
     + ``BCEWithLogitsLoss()`` 等价：Dice 在每张图、每个通道的空间维上计算，分母用平方和，
-    平滑项均为 1e-5，再对 batch 和通道取平均。
+    平滑项均为 1e-5，再对 batch 和通道取平均。统一协议仅有 mask0 单通道。
+    BCE 对全部像素取均值且不加正类权重。空标注保留，FP32 归约，不二值化概率。
     """
+    if logits.shape != labels.shape or logits.ndim != 4:
+        raise ValueError(f'Segmentation loss expects matching BCHW tensors: {logits.shape}, {labels.shape}')
+    if loss_ablation == 'bce_pos2':
+        return weighted_bce_loss(logits, labels, pos_weight=2.)
+    if loss_ablation is not None:
+        raise ValueError(f'Unknown SAM loss ablation: {loss_ablation}')
+    logits, labels = logits.float(), labels.float()
     probs = torch.sigmoid(logits)
     inter = (probs * labels).sum(dim=(-2, -1))
     denom = (probs * probs).sum(dim=(-2, -1)) + (labels * labels).sum(dim=(-2, -1))
-    dice_loss = 1 - (2 * inter + 1e-5) / (denom + 1e-5)
+    dice_loss = 1 - (2 * inter + DICE_SMOOTH) / (denom + DICE_SMOOTH)
     return dice_loss.mean() + F.binary_cross_entropy_with_logits(logits, labels)
 
 

@@ -121,6 +121,9 @@ pytorch_model*.bin
 *.onnx
 
 # Local-only directories: exclude all contents from Git publication.
+/论文整/
+/论文整理/
+/写作/
 /论文写作/
 /tests/
 /result/

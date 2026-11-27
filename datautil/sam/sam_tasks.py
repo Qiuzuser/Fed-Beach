@@ -33,6 +33,8 @@ def model_metadata(args):
                 'input_normalization': getattr(args, 'input_normalization', 'unit'),
                 'external_prompts': 'none'}
     if getattr(args, 'recipe', 'legacy') == 'unified':
+        metadata.update(output='pretrained mask token 0; no added task head',
+                        output_mode='mask0', task_head=False)
         metadata['implementation_sha256'] = implementation_sha256()
     return metadata
 

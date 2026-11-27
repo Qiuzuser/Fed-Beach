@@ -8,10 +8,9 @@
   整个 prompt encoder 冻结，包括 no_mask_embed、not_a_point_embed 和点类型嵌入。
   官方实现在三个输入都为 None 时按 batch=1 返回，这里把两种提示显式扩展到实际 batch；
   MedSAM 版 mask decoder 在图像与提示的 batch 相同时逐图对应，不会重复图像。
-- 输出：mask decoder 中 4 个 mask token 的 256×256 低分辨率掩码，经 1×1 卷积 ``head``
-  映射为 num_classes 个通道的 logits。这个输出头不属于原版 SAM，与 综述/ FedSA 实验的
-  两类输出头（FedOurs 的 seg1）相同；Params 百分比的分母不含它。
-- IoU 预测头的输出不参与损失，拿不到梯度，统一冻结，不计入可训练参数和通信量。
+- 统一协议直接使用原生第 0 张 256×256 掩码 logits，不新增任务头。
+- IoU 预测头和仅负责第 1..3 张掩码的原始 hypernetwork MLP 不参与基础分割损失，冻结。
+  原有全部 mask tokens 仍保留在 Transformer 中。legacy 模式单独保留历史融合头。
 """
 import torch
 import torch.nn as nn
@@ -42,20 +41,44 @@ class SAMInputNormalization(nn.Module):
         return images  # Historical Fundus convention.
 
 
+def select_segmentation_output(model, masks):
+    """Select the native single-mask token; legacy models retain their old head."""
+    if getattr(model, 'output_mode', 'legacy_head') == 'mask0':
+        return masks[:, :1]
+    return model.head(masks)
+
+
+def freeze_unused_mask_outputs(model):
+    """Keep unused prediction MLPs outside optimizers and communication."""
+    decoder = model.mask_decoder
+    decoder.iou_prediction_head.requires_grad_(False)
+    if getattr(model, 'output_mode', 'legacy_head') == 'mask0':
+        for mlp in decoder.output_hypernetworks_mlps[1:]:
+            mlp.requires_grad_(False)
+
+
 class SAMSegmenter(nn.Module):
-    def __init__(self, checkpoint, num_classes=2, model_type='vit_b', input_normalization='unit'):
+    def __init__(self, checkpoint, num_classes=1, model_type='vit_b', input_normalization='unit',
+                 output_mode='mask0'):
         super().__init__()
+        if output_mode not in ('mask0', 'legacy_head'):
+            raise ValueError('Unknown SAM output mode')
+        if output_mode == 'mask0' and num_classes != 1:
+            raise ValueError('Native mask0 output requires binary single-channel segmentation')
+        self.output_mode = output_mode
         sam = sam_model_registry[model_type](checkpoint=checkpoint)
         self.image_encoder = sam.image_encoder
         self.prompt_encoder = sam.prompt_encoder
         self.mask_decoder = sam.mask_decoder
         self.input_normalizer = SAMInputNormalization(input_normalization)
-        self.head = nn.Conv2d(self.mask_decoder.num_mask_tokens, num_classes, kernel_size=1)
+        if output_mode == 'legacy_head':
+            self.head = nn.Conv2d(self.mask_decoder.num_mask_tokens, num_classes, kernel_size=1)
         # 原版完整 SAM 的参数量（不含 head），作为 Params 百分比的分母
         self.reference_params = sum(p.numel() for p in sam.parameters())
         for module in (self.prompt_encoder, self.mask_decoder.iou_prediction_head):
             for param in module.parameters():
                 param.requires_grad_(False)
+        freeze_unused_mask_outputs(self)
 
     def forward(self, images):
         images = self.input_normalizer(images)
@@ -68,9 +91,10 @@ class SAMSegmenter(nn.Module):
             sparse_prompt_embeddings=sparse.expand(batch, -1, -1),
             dense_prompt_embeddings=dense.expand(batch, -1, -1, -1),
         )
-        return self.head(masks)
+        return select_segmentation_output(self, masks)
 
 
 def build_sam_segmenter(args):
     return SAMSegmenter(args.sam_checkpoint, num_classes=args.num_classes,
-                        input_normalization=getattr(args, 'input_normalization', 'unit'))
+                        input_normalization=getattr(args, 'input_normalization', 'unit'),
+                        output_mode='mask0' if getattr(args, 'recipe', 'unified') == 'unified' else 'legacy_head')

@@ -105,5 +105,6 @@ def inject_sam_adapter(model, mlp_ratio=0.25, scale=0.5):
     transformer = model.mask_decoder.transformer
     transformer.layers = nn.ModuleList(
         AdapterTwoWayAttentionBlock(block, mlp_ratio, scale) for block in transformer.layers)
-    model.head.requires_grad_(True)
+    if getattr(model, 'output_mode', 'legacy_head') == 'legacy_head':
+        model.head.requires_grad_(True)
     return model

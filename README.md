@@ -60,6 +60,12 @@ CLIP默认Adapter组合为CLIP-Adapter（G）/ pFedMMA第5–12层（P）/ FedCL
 
 CLIP默认Selective组合为Selective Layer FT / FedSPU / FedAvg＋SPIDER-CLIP。SPIDER在视觉12层原始参数上执行逐步预训练锚点回退，全部候选按样本数FedAvg，广播后P=G，以G_val选型；CLIP-AST保留显式入口。公式、状态与成本见[SPIDER](docs/CLIP_SPIDER.md)。
 
+SAM/MedSAM 当前统一协议为 `sam_unified_mask0_adamw_cosine_v4`：使用原生第0张掩码、无新增任务头，普通 BCE＋逐图平方分母 soft Dice（系数各1、平滑项1e-5）。全参数和四类 PEFT 均采用 AdamW，初始 lr=1e-4、weight_decay=0.1，按客户端累计优化步数余弦衰减至1e-6，总周期固定为200个本地 epoch，无 warmup 和梯度裁剪。优化器及日程按客户端、分支独立保存，跨轮保留，不参与聚合。
+
+SAM 主实验方法组合为 LoRA：FedAvg＋LoRA / FedSA-LoRA / PEGO；Prompt：FedVPT / Ditto–VPT / TRIP；Adapter：FedAvg–Adapter / Ditto–Adapter / FedSDAF；Selective：FedLastK / FedSPU / FedSPIDER。FedLastK 训练编码器后6个 Block、解码器两个 Block 与完整 neck；FedSDAF 使用编码器192维、解码器64维的私有知识交互，共18,266,112个可训练参数，仅共享 Adapter 参与聚合。FedPGP、Late FT、GPS、FedDG-GA 保留显式对照入口。冻结零训练基线通过 `zero_train` 选择。
+
+VLM 的模型、数据、各范式训练范围与代码导航见 [VLM_AGENT_CONTEXT.md](VLM_AGENT_CONTEXT.md)。
+
 公共约定：
 
 - CLIP和SAM采用非量化FP32，关闭AMP/TF32；VLM采用非量化BF16计算，可训练主参数、累积梯度、优化器状态及敏感归约保持FP32，关闭TF32。
@@ -104,15 +110,15 @@ Zero-shot只采用原生图文预测与ACC。Last-k(k=4)、FedSPU、SPIDER同样
 统一AdamW lr=6e-5、eps=1e-8、weight_decay=.1，客户端状态跨轮保留、余弦至0、无warmup。
 FedSPU仅活动视觉坐标更新，SPIDER仅视觉候选回退；共享头完整训练、聚合和广播。详见[Selective框架](docs/CLIP_UNIFIED_SELECTIVE.md)。
 
-Git保存代码、说明、来源/校验信息、固定划分元数据和选定的结果报告。原始图像/数组、Parquet、压缩包、完整VQA记录、模型权重、运行快照和原始预测由 `.gitignore` 排除。VLM完整问答清单需从本地来源数据准备，不能仅凭仓库中的manifest直接训练。
+Git 保存实验代码及根目录说明。`论文整/`、`论文整理/`、`写作/`、`dataset/`、`docs/`、`checkpoints/`、`archive/`、`result/`、`tests/` 均由 `.gitignore` 完整排除；原有 `论文写作/` 及本地代理配置的排除规则继续保留。数据、固定划分清单、权重、测试夹具及文中指向这些目录的文档由本地工作区单独保存，运行前需准备相应资产。
 
 ## 结果与验证
 
 当前CLIP双头ACC目录见上；ISIC双头ACC另使用 `result/CLIP_ISIC_ACC/` 根目录。
-SAM、VLM分别写入 `result/SAM/`、`result/VLM/` 的协议、骨干和方法目录；可使用输出路径选项覆盖。
+SAM 默认写入 `result/SAM/nuclei_70_10_20/sam_unified_mask0_adamw_cosine_v4/` 下的骨干与方法目录；VLM 写入 `result/VLM/` 的协议、骨干和方法目录；可使用输出路径选项覆盖。
 详细汇总命令见 [tools/README.md](tools/README.md)，新CLIP结果汇总需指定 `--eval_metric acc`。
 
-数据隔离、训练/聚合、私有状态和断点恢复测试位于 `tests/`。下面是可独立使用小型数据与模型夹具的基础检查：
+数据隔离、训练/聚合、私有状态和断点恢复测试在本地 `tests/` 中维护，不随仓库发布。已具备本地测试文件的工作区可执行：
 
 ```bash
 # 在CLIP/SAM环境中

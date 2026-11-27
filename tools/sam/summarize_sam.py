@@ -36,13 +36,17 @@ METHOD_ORDER = [
     ('FedSAv2', 'FedSAv2 (AdamW)'),
     ('fedpego_sam', 'FedAvg + PEGO-SAM†'),
     ('fedvpt_sam', 'FedVPT-SAM†'),
+    ('ditto_prompt_sam', 'Ditto–VPT-SAM†'),
     ('fedpgp_sam', 'FedPGP-SAM†'),
     ('trip_sam', 'TRIP-SAM†'),
     ('fedavgadapter_sam', 'FedAvg–AdapterSAM†'),
     ('ditto_sam', 'Ditto–AdapterSAM†'),
+    ('fedsdaf_sam', 'FedSDAF-SAM†'),
     ('feddgga_sam', 'FedDG-GA–AdapterSAM†'),
+    ('fedlastk_sam', 'FedLastK–SAM†'),
     ('fedavglateft_sam', 'FedAvg＋Late FT–SAM†'),
     ('fedspu_sam', 'FedSPU–SAM†'),
+    ('fedspider_sam', 'FedAvg+SPIDER–SAM‡'),
     ('fedavggps_sam', 'FedAvg+GPS–SAM†'),
 ]
 RUN_RE = re.compile(r'^(?P<alg>.+)_unseen(?P<fold>\d+)_seed(?P<seed>\d+)$')
@@ -73,15 +77,21 @@ def _check_training_protocols(records):
     prompt_versions = set()
     adapter_versions = set()
     selective_versions = set()
+    optimization_rules = set()
     for record in records:
         protocol = record.get('training_protocol') or {}
-        if protocol.get('recipe') == 'sam_unified_v1' and (
+        if protocol.get('recipe', '').startswith('sam_unified'):
+            optimizer = protocol.get('optimizer') or {}
+            optimization_rules.add(json.dumps({key: optimizer.get(key) for key in (
+                'name', 'lr', 'betas', 'eps', 'weight_decay', 'schedule', 'min_lr',
+                'lr_schedule', 'warmup', 'gradient_clipping')}, sort_keys=True))
+        if protocol.get('recipe', '').startswith('sam_unified') and (
                 record.get('alg') in PROMPT_METHODS or 'prompt' in protocol):
             prompt_versions.add((protocol.get('prompt') or {}).get('version'))
-        if protocol.get('recipe') == 'sam_unified_v1' and (
+        if protocol.get('recipe', '').startswith('sam_unified') and (
                 record.get('alg') in ADAPTER_METHODS or 'adapter' in protocol):
             adapter_versions.add((protocol.get('adapter') or {}).get('version'))
-        if protocol.get('recipe') == 'sam_unified_v1' and (
+        if protocol.get('recipe', '').startswith('sam_unified') and (
                 record.get('alg') in SELECTIVE_METHODS or 'selective' in protocol):
             selective_versions.add((protocol.get('selective') or {}).get('framework_version'))
         # Objectives/metrics intentionally differ between G/P/U methods under
@@ -90,9 +100,13 @@ def _check_training_protocols(records):
                         protocol.get('selection_policy', 'balanced'),
                         protocol.get('base_loss', 'method_specific_legacy'),
                         protocol.get('pos_weight'),
-                        (protocol.get('communication') or {}).get('version')))
+                        json.dumps(protocol.get('loss'), sort_keys=True),
+                        (protocol.get('communication') or {}).get('version'),
+                        json.dumps(protocol.get('output'), sort_keys=True)))
     if len(identities) > 1:
         raise ValueError('Cannot mix training recipes, base losses, selection policies or communication versions in one results table')
+    if len(optimization_rules) > 1:
+        raise ValueError('Cannot mix unified optimizer or learning-rate schedules in one results table')
     if len(prompt_versions) > 1:
         raise ValueError('Cannot mix Prompt recipe versions in one results table')
     if len(adapter_versions) > 1:
@@ -125,10 +139,12 @@ def _runs(save_dir, seed, suffix):
     return runs
 
 
-def collect(save_dir, seed):
+def collect(save_dir, seed, methods=None):
     """{alg: {留出客户端编号: 结果}}，只含已写出 _result.json 的折。"""
     results = {}
     for alg, fold, path in _runs(save_dir, seed, '_result.json'):
+        if methods is not None and alg not in methods:
+            continue
         with open(path) as f:
             results.setdefault(alg, {})[fold] = json.load(f)
     _check_label_protocols([r for folds in results.values() for r in folds.values()])
@@ -138,11 +154,13 @@ def collect(save_dir, seed):
     return results
 
 
-def collect_progress(save_dir, seed, results):
+def collect_progress(save_dir, seed, results, methods=None):
     """还在训练的折：[(alg, 留出客户端编号, 已完成轮数, 最近一次评估, 目前最佳评估)]。"""
     rows = []
     records = [r for folds in results.values() for r in folds.values()]
     for alg, fold, path in _runs(save_dir, seed, '_evals.jsonl'):
+        if methods is not None and alg not in methods:
+            continue
         if fold in results.get(alg, {}):
             continue
         with open(path) as f:
@@ -312,15 +330,22 @@ def main():
     ap.add_argument('--md_out', help='Markdown path (default: SAVE_DIR/results.md)')
     ap.add_argument('--title', default='Nuclei SAM benchmark')
     ap.add_argument('--dataset', choices=('nuclei',), default='nuclei')
+    ap.add_argument('--group_by_protocol', action='store_true',
+                    help='Write separate tables for explicitly different optimizer/loss profiles')
     ap.add_argument('--print', dest='print_only', action='store_true', help='只打印，不写文件')
     args = ap.parse_args()
 
-    results = collect(args.save_dir, args.seed)
-    progress = collect_progress(args.save_dir, args.seed, results)
     from datautil.sam.sam_tasks import task_spec
     spec = task_spec(args.dataset)
-    md = build_markdown(results, progress, f'{args.title} (seed {args.seed})', len(spec['clients']),
-                        spec['clients'], spec['classes'])
+    groups = protocol_method_groups(args.save_dir, args.seed) if args.group_by_protocol else {None: None}
+    tables = []
+    for profile, methods in groups.items():
+        results = collect(args.save_dir, args.seed, methods)
+        progress = collect_progress(args.save_dir, args.seed, results, methods)
+        title = f'{args.title} (seed {args.seed})' + (f' — {profile}' if profile else '')
+        tables.append(build_markdown(results, progress, title, len(spec['clients']),
+                                     spec['clients'], spec['classes']))
+    md = '\n'.join(tables)
     if args.print_only:
         print(md)
         return
@@ -329,6 +354,28 @@ def main():
     with open(md_out, 'w', encoding='utf-8') as f:
         f.write(md)
     print(f'Wrote {md_out}')
+
+
+def protocol_method_groups(save_dir, seed):
+    """Keep explicit new profiles separate without relaxing within-table checks.
+
+    A method directory cannot silently mix profiles across rounds or folds.
+    Existing collect/build_markdown callers continue to reject mixed profiles.
+    """
+    by_method = {}
+    for suffix in ('_result.json', '_evals.jsonl'):
+        for alg, _, path in _runs(save_dir, seed, suffix):
+            with open(path) as stream:
+                records = [json.load(stream)] if suffix == '_result.json' else [json.loads(s) for s in stream if s.strip()]
+            for record in records:
+                profile = (record.get('training_protocol') or {}).get('recipe', 'legacy')
+                if alg in by_method and by_method[alg] != profile:
+                    raise ValueError(f'Method {alg} mixes training protocols; use separate directories')
+                by_method[alg] = profile
+    groups = {}
+    for method, profile in sorted(by_method.items()):
+        groups.setdefault(profile, set()).add(method)
+    return groups or {None: None}
 
 
 if __name__ == '__main__':

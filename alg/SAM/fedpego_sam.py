@@ -1,6 +1,8 @@
 """FedAvg + PEGO-SAM†：PEGO（Hu et al., ECCV 2024）迁移到联邦零提示 SAM。
 
-unified协议：Adam 1e-4且客户端状态跨轮保留，公共加权BCE加原Preserve/Diversify正则。
+当前unified v4：原生mask0、无新增任务头，统一AdamW初始lr=1e-4、weight_decay=.1，余弦衰减至1e-6；以下原方法优化描述用于legacy溯源。
+
+unified协议：持久客户端AdamW，普通BCE + soft Dice加原Preserve/Diversify正则。
 以下损失/优化器来源配方对应legacy协议。
 
 - 微调部位与 FedAvg+LoRA 相同（按 CellSeg1）：冻结 SAM 的三个组件，在图像编码器 qkv 的 q、v 两部分和
@@ -43,6 +45,8 @@ class FedPEGOSAM(FedAvgSAM):
         return inject_sam_pego(super().build_model(args), args.lora_r, args.pego_groups)
 
     def make_optimizer(self):
+        if self.persist_optimizer:
+            return self.unified_adamw_optimizer()
         return torch.optim.Adam([p for p in self.model.parameters() if p.requires_grad],
                                 lr=self.args.lr, betas=(0.9, 0.999), eps=1e-8,
                                 weight_decay=self.args.weight_decay)
