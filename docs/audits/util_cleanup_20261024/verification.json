@@ -1,7 +1,0 @@
-{
-  "removed_modules": [
-    "util/clip/legacy_config.py"
-  ],
-  "retained_python_files_unchanged": 41,
-  "new_training_started": false
-}

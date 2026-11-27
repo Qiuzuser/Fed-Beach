@@ -99,7 +99,7 @@ dmypy.json
 *.BaiduPCS-Go-downloading
 
 # Project-specific: experiment artifacts (too large for git)
-# Historical reports already tracked by Git remain available; new runs stay local.
+# Keep experiment outputs local.
 /CLIP/
 /CLIP_*/
 /VLM/
@@ -120,62 +120,19 @@ cks_isic*/
 pytorch_model*.bin
 *.onnx
 
-# Local run snapshots, raw predictions and runtime state; keep final reports.
-/result/**/_run/
-/result/**/_gpu_locks/
-/result/_status/
-/result/**/logs/
-/result/**/predictions/
-/result/**/*.jsonl
-/result/**/*.npy
-/result/**/*.npz
+# Local-only directories: exclude all contents from Git publication.
+/论文写作/
+/tests/
+/result/
+/docs/
+/dataset/
+
+# Local proxy configuration and runtime cache.
+/config.yaml
+/cache.db
+
+# TensorBoard event files outside the result directory.
 *tfevents*
-
-# Dataset publication: keep reproducibility metadata, not the raw data payloads.
-# Re-open directories so README, provenance and fixed split files can be added.
-/dataset/**
-!/dataset/**/
-!/dataset/**/*.md
-!/dataset/**/README*
-!/dataset/**/LICENSE*
-!/dataset/**/COPYING*
-!/dataset/**/download_manifest.json
-!/dataset/**/label_mapping.json
-!/dataset/**/evaluation_protocol.json
-!/dataset/**/source_metadata/**
-!/dataset/**/splits/**/*.csv
-!/dataset/**/splits/**/*.json
-!/dataset/fed-isic2019/*.csv
-!/dataset/fed-isic2019/*.json
-!/dataset/VLM/image_inventory.csv
-
-# These VLM split directories contain complete QA records, not only IDs.
-# Keep their manifest, leave-one-out definitions and exclusion audits above.
-/dataset/VLM/splits/*/SLAKE-EN/
-/dataset/VLM/splits/*/VQA-RAD/
-/dataset/VLM/splits/*/VQA-Med-2019/
-/dataset/VLM/splits/*/PathVQA/
-/dataset/VLM/splits/*/fold_sources/
-
-# Raw arrays/images remain local even if placed under a metadata directory.
-/dataset/**/*.parquet
-/dataset/**/*.arrow
-/dataset/**/*.npy
-/dataset/**/*.npz
-/dataset/**/*.h5
-/dataset/**/*.hdf5
-/dataset/**/*.pkl
-/dataset/**/*.pickle
-/dataset/**/*.[jJ][pP][gG]
-/dataset/**/*.[jJ][pP][eE][gG]
-/dataset/**/*.[pP][nN][gG]
-/dataset/**/*.[tT][iI][fF]
-/dataset/**/*.[tT][iI][fF][fF]
-/dataset/**/*.[bB][mM][pP]
-/dataset/**/*.[gG][iI][fF]
-/dataset/**/*.[wW][eE][bB][pP]
-/dataset/**/*.[dD][cC][mM]
-/dataset/**/*.nii
 
 # VLM training logs (keep result csv/png/txt, drop raw slurm logs)
 VLM/logs/

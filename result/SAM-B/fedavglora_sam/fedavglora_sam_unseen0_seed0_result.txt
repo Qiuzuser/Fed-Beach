@@ -1,8 +1,0 @@
-sam Nuclei leave-one-out: fedavglora_sam, unseen 0 (PanNuke2Adrenal_gland), seed 0
-Best round (max validation G_val): 97; actual rounds: 114 (early stopped)
-Validation: G_val=0.7957, P_val=0.7957, X_val=0.7957
-Test at best round: A_G=0.7795, A_P=0.7795, A_U=0.8029, O_bar=0.7873
-Params: 0.7M(0.73%) trainable (684037 / 93735472 original SAM parameters)
-Comm. through best round: 2.97 GiB; through stop: 3.49 GiB
-Memory (max client training peak allocated): 29.21 GiB
-Metric: Dice at sigmoid 0.5, mean over images then ['Nucleus']; G/P macro-averaged over visible clients

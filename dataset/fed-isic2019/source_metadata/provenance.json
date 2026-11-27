@@ -1,8 +1,0 @@
-{
-  "source_url": "https://raw.githubusercontent.com/owkin/FLamby/main/flamby/datasets/fed_isic2019/dataset_creation_scripts/train_test_split",
-  "retrieved_at_utc": "2026-10-20T05:33:14.038901+00:00",
-  "path": "flamby_train_test_split.csv",
-  "bytes": 1558106,
-  "sha256": "d0f9d0d0102f60d78b4c5f9f0ef32100881a8e92fe6c38644f980b3eb4e1a86c",
-  "note": "Reference metadata only; original Hugging Face Parquet files remain unchanged."
-}
