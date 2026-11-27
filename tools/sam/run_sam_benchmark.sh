@@ -13,7 +13,7 @@ shift
 BACKBONES=("$BACKBONE")
 
 usage() {
-    echo "Usage: bash $ENTRY_SCRIPT [GPU_IDS] [all|lora|full_lora|prompt|adapter|selective|METHOD] [all|UNSEEN_CLIENT]"
+    echo "Usage: bash $ENTRY_SCRIPT [GPU_IDS] [all|zero_train|lora|full_lora|prompt|adapter|selective|METHOD] [all|UNSEEN_CLIENT]"
     echo "Backbone: $BACKBONE_LABEL (fixed by this entry; SAM_BACKBONES does not override it)."
     echo "Use run_sam_benchmark.sh for SAM ViT-B or run_medsam_benchmark.sh for MedSAM ViT-B."
     echo "Defaults: GPU_IDS=CUDA_VISIBLE_DEVICES (or 0), METHOD=all, UNSEEN_CLIENT=all."
@@ -43,6 +43,7 @@ usage() {
     echo "prompt: FedAvg+VPT, FedPGP, TRIP; eight effective encoder/decoder tokens each."
     echo "adapter: FedAvg-Adapter, Ditto-Adapter, FedDG-GA-Adapter; no external public data."
     echo "selective: Late FT, FedSPU, FedAvg+GPS under the unified recipe."
+    echo "zero_train: frozen native single-mask output, no external prompts/head fitting; evaluates all seven folds in one pass."
     echo "Default output: result/SAM/nuclei_70_10_20/sam_unified_v1/BACKBONE/METHOD/."
     echo "Artifacts are stored under SAVE_DIR/BACKBONE/METHOD/. SAM_PLAN_ONLY=1 only prints commands."
     echo "SAM_FLAT_OUTPUT=1 omits the backbone subdirectory; use a separate SAM_SAVE_DIR per backbone."
@@ -80,6 +81,28 @@ case "$RECIPE" in
     legacy) SELECTION_POLICY=${SAM_SELECTION_POLICY:-balanced} ;;
     *) echo 'SAM_RECIPE must be unified or legacy.' >&2; exit 2 ;;
 esac
+
+# One prediction per image suffices for all seven zero-training folds.
+if [[ "$METHOD" == zero_train || "$METHOD" == zero_train_sam ]]; then
+    if [[ "$UNSEEN" != all ]]; then
+        echo 'zero_train computes all seven folds together; use all.' >&2; exit 2
+    fi
+    BASELINE_PATH="${SAVE_PATH%/}/$BACKBONE/zero_train_sam"
+    if [[ "${SAM_FLAT_OUTPUT:-0}" == 1 ]]; then BASELINE_PATH="${SAVE_PATH%/}/zero_train_sam"; fi
+    BASELINE_CKPT=$SAM_CKPT
+    if [[ "$BACKBONE" == medsam ]]; then BASELINE_CKPT=$MEDSAM_CKPT; fi
+    BASELINE_COMMAND=("$PYTHON" -u tools/sam/evaluate_zero_train.py --backbone "$BACKBONE"
+        --sam_checkpoint "$BASELINE_CKPT" --data_root "$DATA_ROOT" --save_path "$BASELINE_PATH"
+        --seed "$SEED" --eval_batch 1)
+    if [[ -n "${SAM_SPLIT_DIR:-}" ]]; then BASELINE_COMMAND+=(--split_dir "$SAM_SPLIT_DIR"); fi
+    if [[ "${SAM_PLAN_ONLY:-0}" == 1 ]]; then
+        "$PYTHON" -c 'import json,sys; print(json.dumps(dict(method="zero_train_sam",fold="all",backbone=sys.argv[1],log=sys.argv[2],command=sys.argv[3:])))' \
+            "$BACKBONE" "$BASELINE_PATH/logs/zero_train_sam.log" "${BASELINE_COMMAND[@]}"
+    else
+        CUDA_VISIBLE_DEVICES="${GPU_IDS%%,*}" "${BASELINE_COMMAND[@]}"
+    fi
+    exit 0
+fi
 
 # Optimizers and hyperparameters are method-specific; defaults live in each algorithm class.
 configure_method() {
