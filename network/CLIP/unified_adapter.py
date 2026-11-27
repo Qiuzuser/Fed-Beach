@@ -1,10 +1,28 @@
-"""Frozen dual CLIP towers, FedCLIP FAM and complete personalized FedMedCLIP."""
+"""Frozen CLIP towers with CLIP-Adapter, FedCLIP FAM or personalized FedMedCLIP."""
 import torch
 from torch import nn
 from torch.nn import functional as F
 
 from network.CLIP.fedmedclip_mlp import MaskedLinear,FeatureInstanceNorm,LocalMLP
-from util.clip.protocol import CLASS_NAMES,TEMPLATE,seed_for,cpu_snapshot
+from network.CLIP.unified_classifier import SharedClassifierMixin, dual_classification_loss
+from util.clip.protocol import spec_for,seed_for,cpu_snapshot
+
+
+class CLIPFeatureAdapter(nn.Module):
+    """Official CLIP-Adapter MLP, with the native projected feature width.
+
+    gaopengcuhk/CLIP-Adapter@08d07f8, clip_adapter.py: Adapter.
+    The released implementation includes a second ReLU after the up projection.
+    """
+    def __init__(self, width, reduction=4):
+        super().__init__()
+        if width < reduction or width % reduction:
+            raise ValueError('CLIP-Adapter feature width must be divisible by its reduction')
+        self.fc=nn.Sequential(nn.Linear(width,width//reduction,bias=False),nn.ReLU(inplace=True),
+                              nn.Linear(width//reduction,width,bias=False),nn.ReLU(inplace=True))
+
+    def forward(self, features):
+        return self.fc(features)
 
 
 def contrastive_loss(logits, labels):
@@ -29,7 +47,7 @@ def fused_probabilities(similarities, local_logits):
     return (1-alpha)*fam+alpha*local
 
 
-class UnifiedAdapterCLIP(nn.Module):
+class UnifiedAdapterCLIP(SharedClassifierMixin, nn.Module):
     def __init__(self,backbone,tokenizer,args):
         super().__init__()
         self.backbone=backbone.float().requires_grad_(False).eval()
@@ -37,22 +55,35 @@ class UnifiedAdapterCLIP(nn.Module):
         self.reference_params=sum(p.numel() for p in backbone.parameters())
         self.initial_logit_scale=float(backbone.logit_scale.detach())
         self.personal=True
-        self.register_buffer('class_tokens',tokenizer([TEMPLATE.format(class_name=c) for c in CLASS_NAMES]))
+        spec=spec_for(args)
+        self.num_classes=len(spec['classes'])
+        self.register_buffer('class_tokens',tokenizer([spec['template'].format(class_name=c) for c in spec['class_names']]))
         with torch.no_grad():
             text=backbone.encode_text(self.class_tokens,normalize=True).detach()
         self.register_buffer('text_features',text)
         width=text.shape[1]
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed_for(args.seed,'clip_output_adapter'))
-            if args.alg=='fedmedclip':
+            if args.alg=='clipadapter':
+                self.img_adap=CLIPFeatureAdapter(width)
+                self.mix_ratio=.2
+                self.adapter_summary={'method':'CLIP-Adapter','width':width,'bottleneck':width//4,
+                    'reduction':4,'bias':False,'activations':['ReLU','ReLU'],'mix_ratio':self.mix_ratio,
+                    'placement':'raw_projected_visual_output_before_L2',
+                    'shared_parameters':sum(p.numel() for p in self.img_adap.parameters()),
+                    'private_parameters':0,'reference_commit':'08d07f8b2ecafc6f1479fe636b26d464d7a5574e'}
+            elif args.alg=='fedmedclip':
                 self.fea_attn=nn.Sequential(MaskedLinear(width,width),FeatureInstanceNorm(),nn.ReLU(),
                                             MaskedLinear(width,width),nn.Softmax(dim=-1))
                 torch.manual_seed(seed_for(args.seed,'fedmedclip_private_classifier'))
-                self.local_mlp=LocalMLP(width,width,8)
+                self.local_mlp=LocalMLP(width,width,self.num_classes)
             elif args.alg in ('fedclip','fedclipga'):
                 self.img_adap=nn.Sequential(nn.Linear(width,width),nn.Tanh(),nn.Linear(width,width),nn.Softmax(dim=-1))
             else:
                 raise ValueError('Unsupported CLIP Adapter method')
+        self.train(False)
+        self.init_classifier(getattr(args, 'classifier_head', False), args.seed,
+                             args.backbone, getattr(args, 'dataset', 'isic'), width=width)
         self.train(False)
 
     def train(self,mode=True):
@@ -65,19 +96,37 @@ class UnifiedAdapterCLIP(nn.Module):
             raise ValueError('Unified Adapter CLIP expects FP32 input')
         with torch.no_grad():
             image=self.backbone.encode_image(images,normalize=False)
+        if self.method=='clipadapter':
+            adapted=self.img_adap(image)
+            return F.normalize(self.mix_ratio*adapted+(1-self.mix_ratio)*image,dim=-1)
         module=self.fea_attn if self.method=='fedmedclip' else self.img_adap
         return F.normalize(image*module(image),dim=-1)
 
-    def forward(self,images):
+    def forward(self,images,return_branches=False):
         features=self.features(images)
         similarities=features@self.text_features.T
         if self.method=='fedmedclip' and self.personal:
             return fused_probabilities(similarities,self.local_mlp(features)).clamp_min(1e-8).log()
-        return self.backbone.logit_scale.exp()*similarities
+        logits=self.backbone.logit_scale.exp()*similarities
+        return self.classification_output(logits,features,return_branches)
 
     def training_objective(self,images,labels,args):
         features=self.features(images)
         similarities=features@self.text_features.T
+        if self.classifier_head is not None:
+            logits=self.backbone.logit_scale.exp()*similarities
+            total,parts=dual_classification_loss(logits,self.classifier_head(features),labels)
+            if self.method=='fedclip':
+                # Preserve its native BxB objective, including repeated texts,
+                # in addition to the common two supervised class branches.
+                contrast=contrastive_loss(logits,labels)
+                total=total+contrast
+                parts.update(contrastive=contrast,regularization=contrast,total=total)
+            return total,parts
+        if self.method=='clipadapter':
+            ce=F.cross_entropy(self.backbone.logit_scale.exp()*similarities,labels,
+                               weight=None,reduction='mean',label_smoothing=0.)
+            return ce,{'classification':ce,'total':ce}
         contrast=contrastive_loss(self.backbone.logit_scale.exp()*similarities,labels)
         private_ce=mutual=contrast.new_zeros(())
         if self.method=='fedmedclip':

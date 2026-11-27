@@ -1,4 +1,4 @@
-"""Immutable ISIC membership and independently seeded common augmentation."""
+"""Immutable ISIC/GDR membership and independently seeded common augmentation."""
 import io
 from pathlib import Path
 
@@ -11,7 +11,7 @@ from torchvision.transforms import InterpolationMode
 from torchvision.transforms import functional as F
 
 from datautil.clip.isic_split import load_split
-from util.clip.protocol import CLIENTS, CLASS_CODES, MEAN, STD, seed_for, sha256_file
+from util.clip.protocol import CLIENTS, CLASS_CODES, MEAN, STD, seed_for, sha256_file, dataset_spec
 
 
 class ISICTransform:
@@ -58,7 +58,25 @@ class ISICDataset(Dataset):
         return self.transform(image, augment_seed), int(row.label)
 
 
-def load_frame(data_root, split_dir=None):
+def load_frame(data_root, split_dir=None, dataset='isic'):
+    if dataset == 'gdr':
+        from datautil.clip.gdr_split import load_split as load_gdr_split, image_root
+        assignments, manifest, path = load_gdr_split(data_root, split_dir)
+        root = image_root(data_root)
+        frame = assignments.copy()
+        frame['image'] = frame.path.map(lambda name: {'path': str(root/name)})
+        spec = dataset_spec(dataset)
+        metadata = {'dataset': dataset, 'protocol': manifest['protocol'],
+                    'split_seed': manifest['split_seed'], 'split_units': manifest['split_units'],
+                    'retention_policy': manifest['retention_policy'],
+                    'verification_sha256': manifest['verification_sha256'],
+                    'assignments_sha256': manifest['assignments_sha256'],
+                    'manifest': str(path), 'manifest_sha256': sha256_file(path),
+                    'clients': list(spec['clients']), 'classes': list(spec['classes']),
+                    'counts': manifest['clients']}
+        return frame, metadata
+    if dataset != 'isic':
+        raise ValueError(f'Unknown CLIP dataset: {dataset}')
     root = Path(data_root)
     assignments, manifest, path = load_split(root, split_dir)
     if set(assignments.center) != set(range(6)):
@@ -84,7 +102,7 @@ def load_frame(data_root, split_dir=None):
 
 def make_loaders(frame, args):
     if args.unseen not in range(6):
-        raise ValueError('ISIC held-out client must be 0..5')
+        raise ValueError('CLIP held-out client must be 0..5')
     def loader(client, split):
         part = frame[frame.center == client]
         if split != 'all':

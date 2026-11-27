@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified FP32 ISIC Full-FT/LoRA/Prompt/Adapter/Selective on both CLIP backbones."""
+"""Unified FP32 ISIC/GDR Full-FT/LoRA/Prompt/Adapter/Selective on both CLIP backbones."""
 import argparse
 import copy
 from contextlib import contextmanager
@@ -22,9 +22,13 @@ from datautil.clip.clip_unified import load_frame, make_loaders
 from network.CLIP.unified import asset_identity
 from util.common.benchmark_protocol import update_selection
 from util.clip.metrics import validate, test_capabilities, evaluate
-from util.clip.protocol import (VERSION, METHODS, BACKBONES, ROOT, DEFAULT_DATA, DEFAULT_ASSETS,
-    CLIENTS, CLASS_CODES, PROMPT_METHODS, LORA_METHODS, ADAPTER_METHODS, SELECTIVE_METHODS,
-    recipe, selection_metric, json_write, sha256_file, source_identity)
+from util.clip.protocol import (METHODS, BACKBONES, EVALUATION_METRICS, ROOT, DEFAULT_ASSETS,
+    CLASSIFIER_METHODS, PERSISTENT_SELECTIVE_METHODS, SELECTIVE_ADAMW_LR, SELECTIVE_ADAMW_WEIGHT_DECAY, metric_model_dir,
+    PROMPT_METHODS, FULL_LORA_METHODS, FULL_FT_LR, LORA_LR, FULL_LORA_WEIGHT_DECAY, FULL_FT_ETA_MIN, LORA_ETA_MIN,
+    DEFAULT_PROMPT_METHODS, PROMPT_LR, PROMPT_WEIGHT_DECAY,
+    DEFAULT_ADAPTER_METHODS, ADAPTER_LR, ADAPTER_WEIGHT_DECAY, ADAPTER_ETA_MIN,
+    ADAPTER_METHODS, CONTRASTIVE_ADAPTER_METHODS, SELECTIVE_METHODS,
+    recipe, selection_metric, json_write, sha256_file, source_identity, DATASETS, spec_for)
 from util.clip.federated_efficiency import FederatedCosts
 
 
@@ -32,10 +36,18 @@ def parse_args(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--alg',choices=METHODS+('fedlora',),default='fedavglora')
     p.add_argument('--backbone',choices=BACKBONES,default='biomedclip')
-    p.add_argument('--data_root',type=Path,default=DEFAULT_DATA)
+    p.add_argument('--dataset',choices=DATASETS,default='isic')
+    p.add_argument('--eval_metric',choices=EVALUATION_METRICS,default=None,
+                   help='Metric for validation, checkpoint selection, early stopping and final G/P/U/O')
+    p.add_argument('--classifier_head', action='store_true',
+                   help='Train a shared image Linear head plus native image/class-text CE (1:1); predict with equal probability fusion')
+    p.add_argument('--no_classifier_head', dest='classifier_head', action='store_false',
+                   help='Explicitly reproduce the historical image/class-text-only experiment')
+    p.set_defaults(classifier_head=None)
+    p.add_argument('--data_root',type=Path,default=None)
     p.add_argument('--split_dir',type=Path,default=None)
     p.add_argument('--assets',type=Path,default=DEFAULT_ASSETS)
-    p.add_argument('--result_root',type=Path,default=ROOT/'result/CLIP')
+    p.add_argument('--result_root',type=Path,default=None)
     p.add_argument('--output',type=Path,default=None)
     p.add_argument('--unseen',type=int,choices=range(6),default=0)
     p.add_argument('--seed',type=int,default=0)
@@ -54,12 +66,22 @@ def parse_args(argv=None):
     p.add_argument('--weight_decay',type=float,default=None)
     p.add_argument('--eta_min',type=float,default=None)
     p.add_argument('--pego_lambda',type=float,default=1e-3)
-    p.add_argument('--adapter_warmup_lr',type=float,default=1e-5)
+    p.add_argument('--adapter_warmup_lr',type=float,default=1e-5,
+                   help='Warmup LR for retained FedMedCLIP/GA only; default Adapter methods use no warmup')
+    p.add_argument('--mma_start',type=int,default=5,help='pFedMMA first block, one-based inclusive')
+    p.add_argument('--mma_end',type=int,default=12,help='pFedMMA last block, one-based inclusive')
+    p.add_argument('--mma_dim',type=int,default=32)
+    p.add_argument('--mma_scale',type=float,default=.001)
     p.add_argument('--ga_step_size',type=float,default=.2)
     p.add_argument('--spu_neuron_fraction',type=float,default=.5)
+    p.add_argument('--last_k',type=int,default=4,
+                   help='fedavg_lastk: fixed number of final complete visual blocks (default 4; range 1..12)')
     p.add_argument('--prompt_tokens',type=int,default=16)
-    p.add_argument('--prompt_warmup_lr',type=float,default=1e-5)
+    p.add_argument('--prompt_warmup_lr',type=float,default=1e-5,
+                   help='Warmup LR for retained FedPGP only; PromptFL/PromptFolio/TRIP-CLIP use no warmup')
     p.add_argument('--prompt_text_chunk',type=int,default=8)
+    p.add_argument('--folio_theta',type=float,default=.2,
+                   help='PromptFolio private text-feature mixture weight (paper: 0.2)')
     p.add_argument('--pgp_rank',type=int,default=4)
     p.add_argument('--pgp_mu',type=float,default=1.)
     p.add_argument('--pgp_temperature',type=float,default=.5)
@@ -68,7 +90,7 @@ def parse_args(argv=None):
     p.add_argument('--trip_capacity_train',type=float,default=1.)
     p.add_argument('--trip_capacity_infer',type=float,default=2.)
     p.add_argument('--trip_cluster_iters',type=int,default=100)
-    p.add_argument('--search',action='store_true',help='Three source-validation-selected LR trials')
+    p.add_argument('--search',action='store_true',help='Explicit source-validation LR search (three trials by default)')
     p.add_argument('--lr_multipliers',nargs='+',type=float,default=[1.,.3,3.])
     p.add_argument('--keep_all_trial_checkpoints',action='store_true',
                    help='Keep full losing-trial checkpoints after final model selection; metrics are always retained')
@@ -76,13 +98,37 @@ def parse_args(argv=None):
     p.add_argument('--validate_only',action='store_true')
     p.add_argument('--smoke_samples',type=int,default=0,help='Explicit bounded correctness run; zero uses complete data')
     args=p.parse_args(argv)
+    if args.data_root is None:args.data_root=spec_for(args)['data_root']
     if args.alg=='fedlora':args.alg='fedavglora'
+    if args.classifier_head is None:args.classifier_head=args.alg in CLASSIFIER_METHODS
+    if args.eval_metric is None:
+        args.eval_metric='auc' if args.alg in PERSISTENT_SELECTIVE_METHODS else 'acc' if args.classifier_head else 'bacc'
+    if args.classifier_head and args.alg not in CLASSIFIER_METHODS:
+        p.error('--classifier_head supports Full FT, default LoRA/Prompt/Adapter methods, fedavg_lastk, fedspu and spiderclip')
+    if args.classifier_head and args.eval_metric not in ('acc', 'auc'):
+        p.error('The unified dual-head experiment supports --eval_metric acc or auc')
+    if args.result_root is None:
+        args.result_root=(ROOT/('result' if args.dataset=='gdr' else f'result/CLIP_ISIC_{args.eval_metric.upper()}')
+                          if args.classifier_head or args.eval_metric=='auc' else
+                          ROOT/('result/CLIP_GDR_70_10_20_v2' if args.dataset=='gdr' else 'result/CLIP'))
     prompt=args.alg in PROMPT_METHODS
     adapter=args.alg in ADAPTER_METHODS
     selective=args.alg in SELECTIVE_METHODS
-    if args.lr is None:args.lr=2e-5 if selective else 1e-4 if prompt or adapter else 1e-5 if args.alg=='fedavg' else 2e-4
-    if args.weight_decay is None:args.weight_decay=0. if prompt or adapter else .05 if args.alg=='fedavg' else .01
-    if args.eta_min is None:args.eta_min=0. if prompt or adapter or selective else 1e-6
+    persistent_selective=args.alg in PERSISTENT_SELECTIVE_METHODS
+    full_lora=args.alg in FULL_LORA_METHODS
+    full_lora_eta_min=FULL_FT_ETA_MIN if args.alg=='fedavg' else LORA_ETA_MIN
+    standard_prompt=args.alg in DEFAULT_PROMPT_METHODS
+    standard_adapter=args.alg in DEFAULT_ADAPTER_METHODS
+    if args.lr is None:
+        args.lr=(FULL_FT_LR if args.alg=='fedavg' else LORA_LR if full_lora else
+                 PROMPT_LR if standard_prompt else ADAPTER_LR if standard_adapter else
+                 SELECTIVE_ADAMW_LR if persistent_selective else 2e-5 if selective else 1e-4)
+    if args.weight_decay is None:
+        args.weight_decay=(FULL_LORA_WEIGHT_DECAY if full_lora else PROMPT_WEIGHT_DECAY if standard_prompt else
+                           ADAPTER_WEIGHT_DECAY if standard_adapter else SELECTIVE_ADAMW_WEIGHT_DECAY if persistent_selective else
+                           .01 if selective else 0.)
+    if args.eta_min is None:
+        args.eta_min=full_lora_eta_min if full_lora else ADAPTER_ETA_MIN if standard_adapter else 0.
     for key in ('batch','eval_batch','local_epochs','rounds','eval_every','checkpoint_every'):
         if getattr(args,key)<1:p.error(f'--{key} must be positive')
     if args.rounds>200:p.error('Unified maximum training budget is 200 rounds')
@@ -92,14 +138,29 @@ def parse_args(argv=None):
             or not math.isfinite(args.min_delta) or args.min_delta<0
             or not math.isfinite(args.pego_lambda) or args.pego_lambda<0):
         p.error('Invalid optimizer/loss/stopping configuration')
-    if args.alg in LORA_METHODS and (args.weight_decay!=.01 or args.eta_min!=1e-6):
-        p.error('Unified LoRA requires AdamW weight_decay=0.01 and cosine eta_min=1e-6')
-    if selective and (args.weight_decay!=.01 or args.eta_min!=0.):
-        p.error('Unified Selective requires AdamW weight_decay=0.01 and cosine eta_min=0')
+    if full_lora and (args.weight_decay!=FULL_LORA_WEIGHT_DECAY or args.eta_min!=full_lora_eta_min):
+        p.error(f'Unified {args.alg} requires AdamW weight_decay=0.1 and cosine eta_min={full_lora_eta_min:g}')
+    selective_decay=SELECTIVE_ADAMW_WEIGHT_DECAY if persistent_selective else .01
+    if selective and (args.weight_decay!=selective_decay or args.eta_min!=0.):
+        p.error(f'Unified {args.alg} requires AdamW weight_decay={selective_decay:g} and cosine eta_min=0')
+    if args.alg=='fedavg_lastk' and not 1<=args.last_k<=12:
+        p.error('--last_k must be in 1..12')
     if not math.isfinite(args.spu_neuron_fraction) or not 0<args.spu_neuron_fraction<=1:
         p.error('--spu_neuron_fraction must be in (0,1]')
-    if prompt and args.weight_decay!=0:p.error('Unified Prompt weight_decay is 0')
-    if adapter and (args.weight_decay!=0 or args.batch<2):p.error('Unified Adapter requires weight_decay=0 and batch>=2')
+    if prompt:
+        expected_decay=PROMPT_WEIGHT_DECAY if standard_prompt else 0.
+        if args.weight_decay!=expected_decay:
+            p.error(f'Unified {args.alg} requires AdamW weight_decay={expected_decay:g}')
+    if adapter:
+        expected_decay=ADAPTER_WEIGHT_DECAY if standard_adapter else 0.
+        if args.weight_decay!=expected_decay:
+            p.error(f'Unified {args.alg} requires AdamW weight_decay={expected_decay:g}')
+        if standard_adapter and args.eta_min!=ADAPTER_ETA_MIN:
+            p.error('Unified default Adapter methods require cosine eta_min=0')
+    if args.alg in CONTRASTIVE_ADAPTER_METHODS and args.batch<2:p.error('Batch contrastive Adapters require batch>=2')
+    if (not 1<=args.mma_start<=args.mma_end<=12 or args.mma_dim<1
+            or not math.isfinite(args.mma_scale) or args.mma_scale<=0):
+        p.error('Invalid pFedMMA block range, bottleneck dimension or residual scale')
     if (not math.isfinite(args.ga_step_size) or args.ga_step_size<0
             or not math.isfinite(args.adapter_warmup_lr) or args.adapter_warmup_lr<=0):
         p.error('Invalid GA step or Adapter warmup learning rate')
@@ -107,6 +168,8 @@ def parse_args(argv=None):
         p.error('Prompt lengths, ranks, experts and chunk/iteration counts must be positive')
     if any(not math.isfinite(v) or v<0 for v in (args.pgp_mu,args.trip_alpha)):
         p.error('Prompt loss coefficients must be non-negative and finite')
+    if not math.isfinite(args.folio_theta) or not 0<=args.folio_theta<=1:
+        p.error('--folio_theta must be finite and in [0,1]')
     if (not math.isfinite(args.pgp_temperature) or args.pgp_temperature<=0
             or not math.isfinite(args.prompt_warmup_lr) or args.prompt_warmup_lr<=0
             or any(not math.isfinite(c) or c<1 for c in (args.trip_capacity_train,args.trip_capacity_infer))):
@@ -114,7 +177,8 @@ def parse_args(argv=None):
     if len(set(args.lr_multipliers))!=len(args.lr_multipliers) or any(not math.isfinite(m) or m<=0 for m in args.lr_multipliers):
         p.error('LR multipliers must be unique positive finite values')
     if args.search and min(args.lr_multipliers)*args.lr<args.eta_min:p.error('LR search starts below cosine eta_min')
-    if args.output is None:args.output=args.result_root/args.backbone/args.alg/f'unseen{args.unseen}_seed{args.seed}'
+    model_dir=metric_model_dir(args.backbone,args.eval_metric) if args.classifier_head or args.eval_metric=='auc' else args.backbone
+    if args.output is None:args.output=args.result_root/model_dir/args.alg/f'unseen{args.unseen}_seed{args.seed}'
     args.reference_lr=args.lr
     return args
 
@@ -177,7 +241,7 @@ def restore_rng(state,loaders,device):
 
 
 def identity_for(args,data_identity,model_identity):
-    identity={'version':VERSION,'backbone':model_identity,'data':data_identity,'recipe':recipe(args),
+    identity={'version':spec_for(args)['version'],'backbone':model_identity,'data':data_identity,'recipe':recipe(args),
               'implementation':source_identity(),
               'seed':args.seed,'unseen':args.unseen,'smoke_samples':args.smoke_samples,'eval_batch':args.eval_batch}
     digest=hashlib.sha256(json.dumps(identity,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
@@ -215,6 +279,14 @@ def run_trial(args,frame,data_identity,model_identity=None,model_factory=None):
             method=build_federated_method(args,sizes)
         if getattr(method.model,'lora_summary',None) is not None:
             json_write(output/'lora_layout.json',method.model.lora_summary)
+        if getattr(method.model,'mma_summary',None) is not None:
+            json_write(output/'mma_layout.json',method.model.mma_summary)
+        if getattr(method.model,'adapter_summary',None) is not None:
+            json_write(output/'adapter_layout.json',method.model.adapter_summary)
+        if getattr(method.model,'classifier_summary',None) is not None:
+            json_write(output/'classifier_layout.json',method.model.classifier_summary)
+        if getattr(method.model,'lastk_summary',None) is not None:
+            json_write(output/'lastk_layout.json',method.model.lastk_summary)
         costs=FederatedCosts(method)
         criterion=selection_metric(args.alg)
         selection={'best_X':None,'stop_ref':None,'bad_evaluations':0,'best':None,'best_path':None,
@@ -294,7 +366,7 @@ def run_trial(args,frame,data_identity,model_identity=None,model_factory=None):
                     if improved:
                         selection['best']=copy.deepcopy(row)
                         selection['best_path']=f'checkpoints/best_round{r+1:04d}.pth'
-                    print(f'Round {r+1} G_val={scores["G_val"]:.6f} P_val={scores["P_val"]:.6f} '
+                    print(f'Round {r+1} [{args.eval_metric.upper()}] G_val={scores["G_val"]:.6f} P_val={scores["P_val"]:.6f} '
                           f'{criterion}={x:.6f}{" *best" if improved else ""}; bad={selection["bad_evaluations"]}',flush=True)
                 if stop or r+1==args.rounds:
                     selection['stopped_round']=r+1;selection['stopped_early']=bool(stop)
@@ -305,10 +377,13 @@ def run_trial(args,frame,data_identity,model_identity=None,model_factory=None):
                 cleanup()
                 if stop:break
         if selection['best'] is None:raise RuntimeError('Training produced no validation checkpoint')
-        summary={'fingerprint':digest,'version':VERSION,'backbone':args.backbone,'alg':args.alg,'unseen':args.unseen,
+        spec=spec_for(args)
+        summary={'fingerprint':digest,'version':spec['version'],'dataset':spec['name'],
+          'evaluation_metric':args.eval_metric,
+          'backbone':args.backbone,'alg':args.alg,'unseen':args.unseen,
           'model':model_identity,'data':data_identity,'training_protocol':recipe(args),
           'implementation':source_identity(),
-          'clients':list(CLIENTS),'classes':list(CLASS_CODES),
+          'clients':list(spec['clients']),'classes':list(spec['classes']),
           'initial_logit_scale':getattr(method.model,'initial_logit_scale',None),
           'seed':args.seed,'reference_lr':args.reference_lr,'learning_rate':args.lr,'selection_metric':criterion,
           'best_round':selection['best']['round'],'selection_score':selection['best']['X_val'],
@@ -319,11 +394,21 @@ def run_trial(args,frame,data_identity,model_identity=None,model_factory=None):
           'test_evaluated':False,'smoke_samples':args.smoke_samples}
         if getattr(method.model,'lora_summary',None) is not None:
             summary['lora_layout']=method.model.lora_summary
+        if getattr(method.model,'mma_summary',None) is not None:
+            summary['mma_layout']=method.model.mma_summary
+        if getattr(method.model,'adapter_summary',None) is not None:
+            summary['adapter_layout']=method.model.adapter_summary
+        if getattr(method.model,'classifier_summary',None) is not None:
+            summary['classifier_layout']=method.model.classifier_summary
+        if getattr(method.model,'lastk_summary',None) is not None:
+            summary['lastk_layout']=method.model.lastk_summary
         json_write(summary_path,summary)
         return summary
 
 
 def evaluate_selected(args,frame,summary,model_identity=None,model_factory=None):
+    if summary.get('evaluation_metric','bacc')!=args.eval_metric:
+        raise ValueError('Selected checkpoint evaluation metric mismatch')
     fp32(args.seed)
     train,_,test,unseen=make_loaders(frame,args)
     sizes={c:len(loader.dataset) for c,loader in train.items()}
@@ -339,7 +424,7 @@ def evaluate_selected(args,frame,summary,model_identity=None,model_factory=None)
 
 
 def run_experiment(args,frame=None,data_identity=None,model_identity=None,model_factory=None):
-    if frame is None:frame,data_identity=load_frame(args.data_root,args.split_dir)
+    if frame is None:frame,data_identity=load_frame(args.data_root,args.split_dir,dataset=getattr(args,'dataset','isic'))
     if model_identity is None:model_identity=asset_identity(args.assets,args.backbone)
     if args.validate_only:
         train,val,test,unseen=make_loaders(frame,args)
@@ -373,11 +458,13 @@ def run_experiment(args,frame=None,data_identity=None,model_identity=None,model_
             trial.output=args.output/'trials'/f'lr_{factor:g}'
             summary=run_trial(trial,frame,data_identity,model_identity,model_factory)
             trials.append({'multiplier':factor,'summary':summary})
-            json_write(args.output/'search_progress.json',{'trials':trials,'selection_metric':selection_metric(args.alg)})
+            json_write(args.output/'search_progress.json',{'trials':trials,'selection_metric':selection_metric(args.alg),
+                                                         'evaluation_metric':args.eval_metric})
         winner=max(trials,key=lambda t:t['summary']['selection_score'])
         trial=copy.copy(args);trial.search=False;trial.lr=winner['summary']['learning_rate']
         result=evaluate_selected(trial,frame,winner['summary'],model_identity,model_factory)
-        result['search']={'selection_metric':selection_metric(args.alg),'multipliers':args.lr_multipliers,
+        result['search']={'selection_metric':selection_metric(args.alg),'evaluation_metric':args.eval_metric,
+            'multipliers':args.lr_multipliers,
             'reference_lr':args.reference_lr,'selected_multiplier':winner['multiplier'],
             'trial_scores':[{'multiplier':t['multiplier'],'score':t['summary']['selection_score'],
                             'best_round':t['summary']['best_round'],'stopped_round':t['summary']['stopped_round']} for t in trials],
@@ -401,7 +488,7 @@ def run_experiment(args,frame=None,data_identity=None,model_identity=None,model_
 def main():
     args=parse_args();result=run_experiment(args)
     if not args.validate_only:
-        print(json.dumps({k:result[k] for k in ('backbone','alg','unseen','best_round','stopped_round','G','P','U','O')},ensure_ascii=False),flush=True)
+        print(json.dumps({k:result[k] for k in ('backbone','alg','unseen','evaluation_metric','best_round','stopped_round','G','P','U','O')},ensure_ascii=False),flush=True)
 
 
 if __name__=='__main__':main()

@@ -4,6 +4,7 @@ import argparse
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
+import shutil
 import sys
 
 import requests
@@ -79,23 +80,58 @@ def hf_file(repo, revision, name, directory):
                     expected_size=meta.get('size'))
 
 
+def prepare_cached_biomed(assets, cache_root):
+    medical = assets/'biomedclip'
+    snapshots = (
+        (BIOMED_REPO, BIOMED_REVISION, ('open_clip_config.json', 'open_clip_pytorch_model.bin')),
+        (BERT_REPO, BERT_REVISION, ('config.json', 'tokenizer_config.json', 'vocab.txt')),
+    )
+    files = []
+    for repo, revision, names in snapshots:
+        snapshot = cache_root/('models--'+repo.replace('/', '--'))/'snapshots'/revision
+        for name in names:
+            source = snapshot/name
+            if not source.is_file():
+                raise FileNotFoundError(f'Missing pinned cached asset: {source}')
+            destination = medical/name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if not destination.exists() or sha256_file(destination) != sha256_file(source):
+                shutil.copy2(source, destination)
+            files.append({'path': name, 'bytes': destination.stat().st_size,
+                          'sha256': sha256_file(destination), 'source': str(source.resolve())})
+    json_write(medical/'manifest.json', {'backbone': 'biomedclip', 'repository': BIOMED_REPO,
+        'revision': BIOMED_REVISION, 'text_config_repository': BERT_REPO,
+        'text_config_revision': BERT_REVISION,
+        'created_at': datetime.now(timezone.utc).isoformat(), 'files': files})
+    print(f'Cached BiomedCLIP ready under {medical}', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--assets', type=Path, default=DEFAULT_ASSETS)
+    parser.add_argument('--offline-biomed-cache', type=Path,
+                        help='Prepare only BiomedCLIP from existing Hugging Face hub snapshots')
+    parser.add_argument('--openai-only', action='store_true',
+                        help='Download and verify only the pinned OpenAI CLIP TorchScript asset')
     args = parser.parse_args()
-    medical = args.assets/'biomedclip'
-    files = [hf_file(BIOMED_REPO, BIOMED_REVISION, name, medical) for name in (
-        'open_clip_config.json', 'open_clip_pytorch_model.bin', 'tokenizer_config.json',
-        'tokenizer.json', 'special_tokens_map.json', 'vocab.txt')]
-    files.append(hf_file(BERT_REPO, BERT_REVISION, 'config.json', medical))
-    json_write(medical/'manifest.json', {'backbone': 'biomedclip', 'repository': BIOMED_REPO,
-        'revision': BIOMED_REVISION, 'text_config_repository': BERT_REPO, 'text_config_revision': BERT_REVISION,
-        'created_at': datetime.now(timezone.utc).isoformat(), 'files': files})
+    if args.offline_biomed_cache:
+        prepare_cached_biomed(args.assets, args.offline_biomed_cache)
+        return
+    if not args.openai_only:
+        medical = args.assets/'biomedclip'
+        files = [hf_file(BIOMED_REPO, BIOMED_REVISION, name, medical) for name in (
+            'open_clip_config.json', 'open_clip_pytorch_model.bin', 'tokenizer_config.json',
+            'tokenizer.json', 'special_tokens_map.json', 'vocab.txt')]
+        files.append(hf_file(BERT_REPO, BERT_REVISION, 'config.json', medical))
+        json_write(medical/'manifest.json', {'backbone': 'biomedclip', 'repository': BIOMED_REPO,
+            'revision': BIOMED_REVISION, 'text_config_repository': BERT_REPO, 'text_config_revision': BERT_REVISION,
+            'created_at': datetime.now(timezone.utc).isoformat(), 'files': files})
     general = args.assets/'openai_clip'
     files = [download(OPENAI_URL, general/'ViT-B-16.pt', expected_sha=OPENAI_SHA)]
     json_write(general/'manifest.json', {'backbone': 'openai_clip', 'repository': 'openai/CLIP',
         'weight_identity': OPENAI_SHA, 'created_at': datetime.now(timezone.utc).isoformat(), 'files': files})
-    print(f'Both backbones ready under {args.assets}', flush=True)
+    print(f'OpenAI CLIP ready under {general}' if args.openai_only else
+          f'Both backbones ready under {args.assets}', flush=True)
 
 
 if __name__ == '__main__':

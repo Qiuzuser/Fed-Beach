@@ -9,17 +9,31 @@ from util.clip.protocol import cpu_snapshot,seed_for
 class PackedMaskedAdamW:
     """Standard AdamW on active original coordinates; inactive values never decay.
 
-    Packed tensors are optimizer workspaces, not registered model parameters.
-    They and their moments live for one client communication round only.
+    Packed tensors are temporary workspaces, not registered model parameters.
+    Persistent states use full original tensor coordinates on CPU; only active
+    slices enter AdamW. Its scalar step belongs to the original tensor, so it
+    keeps increasing when the selected coordinates change between rounds.
     """
-    def __init__(self,parameters,masks,lr,weight_decay=.01):
+    def __init__(self,parameters,masks,lr,weight_decay=.01,eps=1e-4,state=None):
         if set(parameters)!=set(masks):raise ValueError('One mask per candidate tensor is required')
         self.parameters=parameters;self.masks=masks
         if any(p.dtype!=torch.float32 or masks[n].dtype!=torch.bool or masks[n].shape!=p.shape
                or masks[n].device!=p.device for n,p in parameters.items()):
             raise ValueError('FP32 candidate parameters need matching boolean masks')
         self.active={n:nn.Parameter(p.detach()[masks[n]].clone()) for n,p in parameters.items()}
-        self.optimizer=torch.optim.AdamW(self.active.values(),lr=lr,betas=(.9,.999),eps=1e-4,weight_decay=weight_decay)
+        self.optimizer=torch.optim.AdamW(self.active.values(),lr=lr,betas=(.9,.999),eps=eps,weight_decay=weight_decay)
+        self.previous=state
+        if state is not None:
+            packed={'state':{},'param_groups':copy.deepcopy(state['param_groups'])}
+            ids=packed['param_groups'][0]['params']
+            if len(ids)!=len(parameters):raise ValueError('FedSPU AdamW parameter layout changed')
+            for index,(name,p) in zip(ids,parameters.items()):
+                saved=state['state'][index]
+                mask=masks[name].cpu()
+                packed['state'][index]={'step':saved['step'].clone(),
+                    'exp_avg':saved['exp_avg'][mask].clone(),
+                    'exp_avg_sq':saved['exp_avg_sq'][mask].clone()}
+            self.optimizer.load_state_dict(packed)
 
     def set_lr(self,lr):
         for group in self.optimizer.param_groups:group['lr']=lr
@@ -34,6 +48,23 @@ class PackedMaskedAdamW:
 
     def state_bytes(self):
         return sum(t.numel()*t.element_size() for state in self.optimizer.state.values() for t in state.values() if torch.is_tensor(t))
+
+    def state_dict(self):
+        """Scatter active moments back; leave all inactive historical moments intact."""
+        packed=cpu_snapshot(self.optimizer.state_dict())
+        result={'state':{},'param_groups':packed['param_groups']}
+        for index,(name,p) in zip(packed['param_groups'][0]['params'],self.parameters.items()):
+            if index not in packed['state']:continue
+            current=packed['state'][index]
+            previous=self.previous['state'][index] if self.previous is not None else None
+            saved={'step':current['step']}
+            mask=self.masks[name].cpu()
+            for key in ('exp_avg','exp_avg_sq'):
+                full=previous[key].clone() if previous is not None else torch.zeros(p.shape,dtype=torch.float32)
+                full[mask]=current[key]
+                saved[key]=full
+            result['state'][index]=saved
+        return result
 
 
 class FedSPUExchange:

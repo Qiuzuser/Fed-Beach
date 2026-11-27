@@ -7,8 +7,9 @@ import torch
 from torch import nn
 from torch.nn.utils import parametrize
 
-from network.CLIP.unified_lora import inject_qkv, lora_layout
-from util.clip.protocol import CLASS_NAMES, TEMPLATE, PROMPT_METHODS, ADAPTER_METHODS, SELECTIVE_METHODS, sha256_file
+from network.CLIP.unified_lora import inject_qkv, lora_layout, pego_penalties
+from network.CLIP.unified_classifier import SharedClassifierMixin, dual_classification_loss
+from util.clip.protocol import dataset_spec, PROMPT_METHODS, ADAPTER_METHODS, SELECTIVE_METHODS, sha256_file
 
 
 def asset_identity(assets, backbone_name):
@@ -59,23 +60,28 @@ def load_native(assets, backbone_name):
     return model.float(), tokenizer
 
 
-class UnifiedCLIP(nn.Module):
-    def __init__(self, backbone, tokenizer, backbone_name, method, seed=0):
+class UnifiedCLIP(SharedClassifierMixin, nn.Module):
+    def __init__(self, backbone, tokenizer, backbone_name, method, seed=0, dataset='isic',
+                 classifier_head=False):
         super().__init__()
         self.backbone = backbone.float()
         self.method, self.backbone_name = method, backbone_name
         self.reference_params = sum(p.numel() for p in backbone.parameters())
         self.initial_logit_scale = float(backbone.logit_scale.detach())
-        self.register_buffer('class_tokens', tokenizer([TEMPLATE.format(class_name=c) for c in CLASS_NAMES]))
+        spec = dataset_spec(dataset)
+        self.num_classes = len(spec['classes'])
+        self.register_buffer('class_tokens', tokenizer([spec['template'].format(class_name=c) for c in spec['class_names']]))
         expected = 256 if backbone_name == 'biomedclip' else 77
-        if self.class_tokens.shape != (8, expected):
-            raise ValueError('Tokenizer must retain all eight class candidates and native context length')
+        if self.class_tokens.shape != (self.num_classes, expected):
+            raise ValueError('Tokenizer must retain all dataset class candidates and native context length')
         if method == 'fedavg':
             backbone.requires_grad_(True)
             self.lora_entries = []
         else:
             self.lora_entries = inject_qkv(backbone, backbone_name, method, seed)
         self.lora_summary = lora_layout(self.lora_entries) if self.lora_entries else None
+        self.train(False)
+        self.init_classifier(classifier_head, seed, backbone_name, dataset)
         self.train(False)
 
     def train(self, mode=True):
@@ -84,7 +90,7 @@ class UnifiedCLIP(nn.Module):
             self.backbone.eval()  # original dropout stays disabled; LoRA has no dropout
         return self
 
-    def forward(self, images):
+    def forward(self, images, return_branches=False):
         if images.dtype != torch.float32:
             raise ValueError('Unified CLIP expects normalized FP32 RGB inputs')
         # Native text masking, positional embeddings, pooling and projections remain intact.
@@ -92,21 +98,40 @@ class UnifiedCLIP(nn.Module):
         with parametrize.cached():
             image_features = self.backbone.encode_image(images, normalize=True)
             text_features = self.backbone.encode_text(self.class_tokens, normalize=True)
-            return self.backbone.logit_scale.exp() * image_features @ text_features.T
+            image_text_logits = self.backbone.logit_scale.exp() * image_features @ text_features.T
+            return self.classification_output(image_text_logits, image_features, return_branches)
+
+    def training_objective(self, images, labels, args):
+        image_text_logits, classifier_logits = self(images, return_branches=True)
+        total, parts = dual_classification_loss(image_text_logits, classifier_logits, labels)
+        if self.method == 'fedpego':
+            preserve, diversify = pego_penalties(self.lora_entries)
+            regularization = args.pego_lambda * (preserve + diversify)
+            total = total + regularization
+            parts.update(preserve=preserve, diversify=diversify, regularization=regularization, total=total)
+        return total, parts
 
 
 def build_model(args):
     identity = asset_identity(args.assets, args.backbone)
     native, tokenizer = load_native(args.assets, args.backbone)
+    if args.alg == 'fedavg_lastk':
+        from network.CLIP.unified_lastk import UnifiedLastKCLIP
+        return UnifiedLastKCLIP(native, tokenizer, args), identity
     if args.alg in SELECTIVE_METHODS:
         from network.CLIP.unified_selective import UnifiedSelectiveCLIP
         model=UnifiedSelectiveCLIP(native,tokenizer,args)
         if len(model.vision_blocks)!=12:raise ValueError('The CLIP benchmark requires 12 vision blocks')
         return model,identity
+    if args.alg == 'pfedmma':
+        from network.CLIP.unified_mma import UnifiedMMACLIP
+        return UnifiedMMACLIP(native,tokenizer,args),identity
     if args.alg in ADAPTER_METHODS:
         from network.CLIP.unified_adapter import UnifiedAdapterCLIP
         return UnifiedAdapterCLIP(native,tokenizer,args),identity
     if args.alg in PROMPT_METHODS:
         from network.CLIP.unified_prompt import UnifiedPromptCLIP
         return UnifiedPromptCLIP(native, tokenizer, args), identity
-    return UnifiedCLIP(native, tokenizer, args.backbone, args.alg, args.seed), identity
+    return UnifiedCLIP(native, tokenizer, args.backbone, args.alg, args.seed,
+                       dataset=getattr(args, 'dataset', 'isic'),
+                       classifier_head=getattr(args, 'classifier_head', False)), identity

@@ -10,24 +10,30 @@ import math
 
 import torch
 from torch import nn
+from torch.nn import functional as F
 
-from util.clip.protocol import CLASS_NAMES,TEMPLATE,cpu_snapshot
+from util.clip.protocol import spec_for,cpu_snapshot
+from network.CLIP.unified_classifier import SharedClassifierMixin, dual_classification_loss
 
 
-class FedSPUCLIP(nn.Module):
+class FedSPUCLIP(SharedClassifierMixin, nn.Module):
     def __init__(self,backbone,tokenizer,args):
         super().__init__()
         self.backbone=backbone.float().requires_grad_(False).eval()
         self.backbone_name=args.backbone
+        self.method=getattr(args,'alg','fedspu')
         self.reference_params=sum(p.numel() for p in backbone.parameters())
         self.initial_logit_scale=float(backbone.logit_scale.detach())
         self.block_kind='timm' if args.backbone=='biomedclip' else 'openai'
         self.candidate_prefix=('backbone.visual.trunk.blocks.' if self.block_kind=='timm'
                                else 'backbone.visual.transformer.resblocks.')
         for block in self.vision_blocks:block.requires_grad_(True)
-        self.register_buffer('class_tokens',tokenizer([TEMPLATE.format(class_name=c) for c in CLASS_NAMES]))
+        spec=spec_for(args)
+        self.num_classes=len(spec['classes'])
+        self.register_buffer('class_tokens',tokenizer([spec['template'].format(class_name=c) for c in spec['class_names']]))
         with torch.no_grad():text=backbone.encode_text(self.class_tokens,normalize=True).detach()
         self.register_buffer('text_features',text)
+        self.init_classifier(getattr(args,'classifier_head',False),args.seed,args.backbone,spec['name'],width=text.shape[-1])
         self.train(False)
 
     @property
@@ -41,11 +47,18 @@ class FedSPUCLIP(nn.Module):
         for block in self.vision_blocks:block.train(mode)
         return self
 
-    def forward(self,images):
+    def forward(self,images,return_branches=False):
         if images.dtype!=torch.float32:raise ValueError('FedSPU CLIP requires FP32 images')
         # Frozen vision projection must still transmit gradients to the blocks.
         image=self.backbone.encode_image(images,normalize=True)
-        return self.backbone.logit_scale.exp()*image@self.text_features.T
+        logits=self.backbone.logit_scale.exp()*image@self.text_features.T
+        return self.classification_output(logits,image,return_branches)
+
+    def training_objective(self,images,labels,args=None):
+        if self.classifier_head is not None:
+            return dual_classification_loss(*self(images,return_branches=True),labels)
+        loss=F.cross_entropy(self(images),labels,weight=None,reduction='mean',label_smoothing=0.)
+        return loss,{'classification':loss,'total':loss}
 
     def auxiliary_state_dict(self):return cpu_snapshot({'text_features':self.text_features})
 
@@ -68,6 +81,8 @@ class CLIPNeuronSelector:
         self.dim=(blocks[0].norm1.weight.numel() if self.kind=='timm' else blocks[0].ln_1.weight.numel())
         self.hidden=[(b.mlp.fc1.out_features if self.kind=='timm' else b.mlp.c_fc.out_features) for b in blocks]
         self.shapes={n:tuple(p.shape) for n,p in model.named_parameters() if n.startswith(self.prefix)}
+        self.head_shapes={n:tuple(p.shape) for n,p in model.named_parameters() if n.startswith('classifier_head.')}
+        self.shapes.update(self.head_shapes)
         self.candidate_count=sum(math.prod(shape) for shape in self.shapes.values())
         self.active_count=sum(self.counts().values())
         if set(self.shapes)!=set(self.counts()):raise ValueError('Unrecognized CLIP block parameters')
@@ -100,6 +115,7 @@ class CLIPNeuronSelector:
             values=(3*a*r,3*a,r*a,r,h*r,h,r*h,r,r,r,r,r)
             if self.independent_qkv:values=(a*r,a*r,a*r,a,a,a,*values[2:])
             result.update({f'{self.prefix}{i}.{n}':v for n,v in zip(self.names(),values)})
+        result.update({n:math.prod(shape) for n,shape in self.head_shapes.items()})
         return result
 
     def sample(self,generator):
@@ -131,6 +147,9 @@ class CLIPNeuronSelector:
             if self.independent_qkv:
                 values=(*values[0].chunk(3),*values[1].chunk(3),*values[2:])
             result.update({f'{self.prefix}{i}.{name}':value for name,value in zip(self.names(),values)})
+        # The new shared classifier is trained and broadcast in full. The
+        # method's stochastic neuron rule applies only to original visual blocks.
+        result.update({n:torch.ones(shape,dtype=torch.bool,device=device) for n,shape in self.head_shapes.items()})
         return result
 
     @staticmethod
@@ -147,4 +166,5 @@ class CLIPNeuronSelector:
 
     def contract(self):
         return {'version':self.version,'neuron_fraction':self.rate,'kind':self.kind,'shapes':self.shapes,
+                'classifier_policy':'fully_active_shared' if self.head_shapes else None,
                 'candidate_parameters':self.candidate_count,'active_parameters':self.active_count}

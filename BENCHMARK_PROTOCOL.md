@@ -1,14 +1,28 @@
 # 联邦微调实验协议（version 3）
 
-CLIP Selective活动方法仅为Selective Layer FT†、FedSPU†、FedAvg＋CLIP-AST†。
-三种方法均已接入双骨干统一FP32入口：视觉12个Block、192个原始参数张量，冻结文本与块外参数，
-统一AdamW每客户端每轮重建、累计步数余弦至0。Layer FT每轮选1个Block，AST额外1 epoch后每Block选6/16个张量；
+**2026-11-05 当前CLIP分类协议：** FedAvg全参、LoRA三方法、PromptFL/PromptFolio/TRIP-CLIP、
+CLIP-Adapter/pFedMMA(5–12层)/FedCLIP在两个底座均默认使用图文类别CE＋共享Linear分类CE，权重1:1。
+线性头由服务器统一初始化，weight/bias按训练样本数聚合；推理采用两分支softmax概率等权融合。
+FedCLIP另外保留原生batch内配对对比损失，系数1；PEGO正则、TRIP蒸馏和方法私有状态继续保留。
+主指标、选模和早停统一为ACC，BACC仅辅助；Zero-shot保留原生图文预测，不融合未训练的线性头。
+GDR结果使用`result/BiomedCLIP_ACC/方法名/`与`result/OpenAI_CLIP_ACC/方法名/`。
+以下原方法结构、参数量和历史目标描述不含本次新增共享头；当前分类/评测口径以
+[双头ACC协议](docs/CLIP_ACC_CLASSIFIER_HEAD.md)为准。旧单头结果不会自动变为新协议结果。
+
+2026-11-08 CLIP Selective：FedAvg Last-k(k=4)、FedSPU、FedAvg+SPIDER-CLIP在两底座统一
+AdamW lr=6e-5、eps=1e-8、betas=(.9,.999)、wd=.1，客户端FP32矩与step跨轮保留、保存恢复、不聚合。
+三方法均训练共享Linear，图文类别CE＋Linear CE（1:1），等权概率融合，默认AUC；无warmup/裁剪，余弦至0。
+FedSPU保留活动坐标与部分同步，矩按原始坐标映射、step按原始张量累计；SPIDER保留视觉预训练回退，分类头不回退。
+动态Layer FT和AST保留历史单头、lr=2e-5/eps=1e-4/wd=.01及每轮重建AdamW配方。
+Layer FT每轮选1个Block，AST额外1 epoch后每Block选6/16个张量；
 FedSPU按神经元端点选择，p=.5对应约25%的活动标量，P在轮末部分下载后评估。
 详见[当前Selective框架](docs/CLIP_UNIFIED_SELECTIVE.md)。下文旧SGD选层、双塔AST和BF16配置仅作历史溯源。
 
-CLIP Adapter当前活动方法为FedCLIP、FedMedCLIP、FedCLIP＋GA†，已接入双骨干FP32统一入口；旧CLIP-Adapter已移出活动代码。GA采用公开源码的动态权重，以源validation BACC反馈并保存下一轮权重，详见[统一Adapter框架](docs/CLIP_UNIFIED_ADAPTER.md)。
+CLIP Adapter默认方法为CLIP-Adapter（G）、pFedMMA第5–12层（P）、FedCLIP（U），FedCLIP＋GA†和FedMedCLIP保留显式入口，均接入双骨干FP32统一入口。CLIP-Adapter保留官方无bias的512→128→512双ReLU MLP，固定0.2残差融合，使用全类别CE和样本数加权FedAvg，P=G，G_val选模；仅训练131,072个参数，详见[CLIP-Adapter](docs/CLIP_Adapter.md)。pFedMMA保留双塔内部并行Adapter及原生梯度缩放，只聚合共享中间投影；P使用广播后的共享参数和本地私有上下投影，G/U使用临时样本加权私有投影均值。后者为本基准扩展，私有参数的评估上传/临时均值下发计入Comm，且不覆盖客户端私有参数或Adam状态。默认第5–12层、r=32、alpha=.001，统一持久AdamW及P_val选模，详见[pFedMMA](docs/CLIP_pFedMMA.md)。FedCLIP使用样本数加权聚合门控模块与原生batch图文对比损失，以G_val选模；默认三方法统一初始lr=0.001、eta_min=0、weight_decay=0.1、关闭warmup，独立客户端AdamW状态跨轮保留且不聚合。保留的GA采用公开源码的动态权重，以源validation BACC反馈并保存下一轮权重，详见[统一Adapter框架](docs/CLIP_UNIFIED_ADAPTER.md)。
 
-CLIP当前全参/LoRA/Prompt双骨干入口使用独立版本 `clip_isic_dual_unified_v1`，FP32关闭AMP/TF32、每轮验证、G/U选G_val、P选P_val，三档LR仅用可见validation选择；具体配置见[全参/LoRA框架](docs/CLIP_UNIFIED_LORA.md)和[Prompt框架](docs/CLIP_UNIFIED_PROMPT.md)。下文原CLIP的BF16、5/8评估设置属于历史入口。
+CLIP当前全参/LoRA/Prompt/Adapter双骨干入口使用独立版本 `clip_isic_dual_unified_v1`，FP32关闭AMP/TF32、每轮验证、G/U选G_val、P选P_val。全参数FedAvg使用基础lr=0.00001；三个LoRA方法及默认Adapter三方法使用基础lr=0.001；默认Prompt三方法使用基础lr=0.0006。上述方法统一使用AdamW、weight_decay=0.1，标准启动每折单档，关闭warmup，按本地累计步数余弦衰减；LoRA使用eta_min=1e-6，全参及默认Prompt/Adapter使用eta_min=0。优化器状态每客户端独立、跨轮保留且不聚合。其余方法的三档LR仅用可见validation选择。具体配置见[全参/LoRA框架](docs/CLIP_UNIFIED_LORA.md)和[Prompt框架](docs/CLIP_UNIFIED_PROMPT.md)。下文原CLIP的BF16、5/8评估设置属于历史入口。
+
+CLIP Prompt默认个性化方法为PromptFolio，FedPGP保留独立入口。PromptFolio联合训练两组16-token提示，只对共享提示按训练样本数聚合；P使用广播后的共享与私有提示分别编码、归一化后的0.8/0.2特征混合（不再归一化），G/U仅使用共享提示。采用统一FP32、持久AdamW与P_val选模协议，θ及完整私有/优化器状态进入断点校验。FedGDR协议为`clip_gdr_dual_unified_v2`，与ISIC分别固定类别及文本。来源和适配见[PromptFolio](docs/CLIP_PromptFolio.md)。
 
 SAM当前Nuclei实验使用独立版本 `sam_unified_v1`：G/U方法以G_val选模，P方法以P_val选模；
 X_val表示实际选模分数，balanced_val另记G/P平均。统一加权BCE，LoRA、Prompt、Adapter及Selective统一持久客户端Adam。
@@ -138,7 +152,7 @@ VLM全部13种方法同样使用`--checkpoint_every 10`：每10轮覆盖保存�
 
 CAMELYON17-WILDS：五家医院内部按患者分组，以训练/验证/测试80%/10%/10%为软目标；患者完整性优先，不强求图像比例。准备工具逐图核查RGB内容SHA256，同院重复内容连接的患者整体分组，跨医院重复直接报错。固定清单由所有方法、种子和留一折复用，忽略原始WILDS的split字段。每折留出医院全部图像只用于U，可见医院以validation选模、test评价G/P。协议名和划分SHA256进入checkpoint指纹，旧划分不可续训；默认结果目录改为`CLIP_v3/Camelyon17_patient_80_10_10/`。患者和图像清单、实际比例及审计方法见[划分说明](docs/CAMELYON17_SPLIT.md)。这是自定义联邦划分，引用SiloBN的患者隔离原则，不宣称使用其原始FL-C17划分。
 
-GDRBench：保留APTOS、DEEPDR、FGADR、IDRID、MESSIDOR、RLDR六域的官方`train.txt`完整不变，将官方`crossval.txt`按类别分层平分为validation/test，整体约80%/10%/10%。固定划分种子0，与训练种子独立，所有方法及留一折复用；奇数样本多出的一张归test。可见域用validation选模、test评价G/P，留出域全部train+crossval只用于U。协议`gdr_official_train_crossval_halves_v1`与实际成员/标签指纹进入checkpoint校验，旧70%/10%/20%划分不可续训；默认结果目录为`CLIP_v3/GDR_official_train_crossval_halves/`。这是保留官方训练集的自定义验证/测试划分，路径不重叠不等于已经确认患者或图像内容隔离。具体数量、来源和记录见[GDR划分说明](docs/GDR_SPLIT.md)。
+GDRBench：APTOS、DEEPDR、FGADR、IDRID、MESSIDOR、RLDR六域使用固定种子0、约70%/10%/20%的v2分组划分。DEEPDR、RLDR按患者分组，六域的文件/RGB完全相同图片与患者关联取传递闭包，同组完整分配；115组重复内容和全部已知患者均不跨集合。按用户要求保留全部11,357张图片和原标签，包括22组冲突标签，不对少数类别重采样或分层。官方未公开生成脚本，本项目分组随机规则属于适配，不声称全六域患者隔离或复刻官方算法。可见域用validation选模、test评价G/P，留出域全部图像只用于U。统一CLIP入口支持`--dataset gdr`，五级DR输出与眼底文本模板，协议`gdr_patient_content_70_10_20_v2`及成员/标签/内容身份进入checkpoint校验，加载器拒绝旧v1。默认结果目录`result/CLIP_GDR_70_10_20_v2/`。数量、来源证据、划分限制和使用方法见[GDR划分说明](docs/GDR_SPLIT.md)。
 
 COVID-XR：只保留QU、GZ、UMontreal、RSNA四源，客户端ID依次为0–3。UMontreal按具名CSV字段读取，仅纳入正位X-ray，并明确区分COVID-19肺炎、其他肺炎和No Finding；RSNA保留原始三类。清单记录元数据排除、字节/RGB哈希及预设缩放/裁剪/镜像近重复候选。跨源匹配优先保留有患者记录的原始来源，排除QU侧匹配家族；多个原始来源之间重叠则整家族隔离。同源重复家族保留一张。各源重新按完整分组划分，80%/10%/10%为软目标，每类每集合至少两个分组；划分种子固定0，所有方法及训练seed复用。缺类客户端写入unassigned清单，整体协议不可正式训练。GZ患者组来自文件名前缀，UMontreal/RSNA来自元数据，QU缺少患者映射时不得声称严格患者隔离，默认入口拒绝启动。近重复筛查也不是没有漏检的证明。U只使用留出源清单中保留的全部图像。协议和成员SHA256进入checkpoint校验，旧五源结果不可续训；新目录`CLIP_v3/COVIDXR_four_sources_audited/`。详细规则与审计结果见[四源清理说明](docs/COVIDXR_SPLIT.md)。
 
@@ -158,9 +172,11 @@ FedSA-LoRA：训练聚合 A（VLM还包括connector），客户端保留各自 B
 
 CLIP FedSPU对原始视觉Blocks进行随机神经元端点选择，默认p=.5；未选坐标保留客户端历史。每轮1 epoch，使用活动坐标AdamW，原始模型完整前向。聚合按活跃贡献者的训练图像数加权，无贡献者的服务器坐标保留；下一轮部分下载提前至本轮末，之后评估P。当前双骨干设置、约21.29M活动参数与85.05M候选参数的区别，以及索引/状态成本见[FedSPU说明](docs/CLIP_FedSPU.md)。Selective Layer FT和CLIP-AST的额外探测/选择阶段仍分别计费。
 
-CLIP-AST（`clipast`，显示为 FedAvg + CLIP-AST†）：按官方代码保留双塔Transformer原参数选择与CE+图像L1+文本L1+logits KL目标，三个系数默认1，KL除以B×C。AdamW lr=2e-5、betas=(0.9,0.999)、eps=1e-4、wd=0.01，按本地优化步余弦退火。每个可见客户端额外搜索1 epoch，按样本数汇总二阶矩导出的自适应学习率分数，每层选6/16个张量；随后重置为预训练权重，进入200轮×1本地epoch的FedAvg。图文嵌入、块外参数和最终投影冻结。这是此前视觉单侧Selective范围的明确例外，不能宣称所有Selective方法位置相同。搜索训练、冻结教师显存及分数/索引通信均计入相应成本；轮数另注明“1次选择阶段 + R轮”。完整来源、适配和记录见[CLIP-AST说明](docs/CLIP_FedAvg_AST.md)。
+FedAvg＋SPIDER-CLIP（`spiderclip`）是当前CLIP Selective默认U方法：全部12个视觉Block、192个原始张量、85,054,464个视觉候选参数，另训练共享Linear。每步按预训练权重及客户端累计梯度的重要性回退视觉参数；分类头不回退。全部可训练参数样本数加权FedAvg并广播，P=G、G_val选型。AdamW为lr=6e-5、eps=1e-8、wd=.1；每客户端一、二阶矩及step、累计梯度独立跨轮保留并恢复、不聚合。Params/通信计密集视觉候选和分类头，掩码统计与锚点内存另列。详见[SPIDER适配](docs/CLIP_SPIDER.md)。
 
-当前模型启动入口为`run_biomedclip_benchmark.sh`、`run_openai_clip_benchmark.sh`、`run_llava_med_benchmark.sh`、`run_llava_next_benchmark.sh`、`run_sam_benchmark.sh`、`run_medsam_benchmark.sh`。两个CLIP入口分别固定BiomedCLIP和OpenAI CLIP，接口均为`bash 脚本 GPU_IDS [all|lora|full_lora|prompt|adapter|selective|方法名] [all|0..5] [额外选项]`。默认运行Fed-ISIC2019的13方法×6折＝78项实验，每折0.3×/1×/3×参考学习率搜索，共234次训练；只用可见validation选型。共用`tools/clip/run_clip_benchmark.sh`与`tools/clip/run_clip_unified.py`，按各范式统一配置运行FP32、batch32、每轮验证和200/50/40预算。可用`CLIP_UNIFIED_PYTHON`、`CLIP_UNIFIED_DATA_ROOT`、`CLIP_UNIFIED_ASSETS`、`CLIP_UNIFIED_SAVE_DIR`及`--seed`覆盖环境和路径；结果为`result/CLIP/<骨干>/<方法>/unseenN_seedS/`。`CLIP_PLAN_ONLY=1`只打印计划。旧ISIC配方入口移至`tools/clip/run_isic_legacy_benchmark.sh`，与当前两个模型入口分开。
+CLIP-AST（`clipast`）保留显式入口：当前`main_clip.py`仅使用视觉12个Block，每层选6/16个张量，文本冻结；公共CE＋图像L1＋预测KL，文本一致性为0。额外1 epoch搜索后恢复预训练候选，再开始正式FedAvg。完整当前配方见[统一Selective框架](docs/CLIP_UNIFIED_SELECTIVE.md)。[历史CLIP-AST说明](docs/CLIP_FedAvg_AST.md)中的双塔选择属于旧入口，不作为当前统一实验配置。
+
+当前模型启动入口为`run_biomedclip_benchmark.sh`、`run_openai_clip_benchmark.sh`、`run_llava_med_benchmark.sh`、`run_llava_next_benchmark.sh`、`run_sam_benchmark.sh`、`run_medsam_benchmark.sh`。两个CLIP入口分别固定BiomedCLIP和OpenAI CLIP，接口均为`bash 脚本 GPU_IDS [all|lora|full_lora|prompt|adapter|selective|方法名] [all|0..5] [额外选项]`。默认运行Fed-ISIC2019的13方法×6折＝78项实验；全参固定基础lr=0.00001，LoRA及默认Adapter三方法固定基础lr=0.001，默认Prompt三方法固定基础lr=0.0006，上述方法统一weight_decay=0.1、每折单档，其余方法每折0.3×/1×/3×参考学习率搜索，共114次训练；只用可见validation选型。共用`tools/clip/run_clip_benchmark.sh`与`tools/clip/run_clip_unified.py`，按各范式统一配置运行FP32、batch32、每轮验证和200/50/40预算。可用`CLIP_UNIFIED_PYTHON`、`CLIP_UNIFIED_DATA_ROOT`、`CLIP_UNIFIED_ASSETS`、`CLIP_UNIFIED_SAVE_DIR`及`--seed`覆盖环境和路径；结果为`result/CLIP/<骨干>/<方法>/unseenN_seedS/`。`CLIP_PLAN_ONLY=1`只打印计划。旧ISIC配方入口移至`tools/clip/run_isic_legacy_benchmark.sh`，与当前两个模型入口分开。
 
 VLM当前仅有两个shell实验入口：`run_llava_med_benchmark.sh`与`run_llava_next_benchmark.sh`。接口均为`GPU_ID [all|full|full_lora|lora|prompt|adapter|selective|方法名] [all|0..3] [额外选项]`，骨干固定；默认all运行全参数及四范式共13方法，每骨干四折三档LR共156次候选训练。单GPU串行客户端，两个模型队列可在不同GPU同时运行；`--plan_only`或`VLM_PLAN_ONLY=1`仅打印计划。`VLM_PYTHON`、`VLM_DATA_ROOT`、`VLM_ASSETS`、`VLM_SAVE_DIR`、`VLM_SEED`可配置；按各范式当前v2协议执行。旧分散shell与队列删除，内部训练实现与已有结果保留。见[启动说明](docs/VLM_LAUNCHERS.md)。SAM-B统一入口为`run_sam_benchmark.sh`，MedSAM统一入口为`run_medsam_benchmark.sh`，共用`tools/sam/run_sam_benchmark.sh`的任务配置与调度。接口为`bash 脚本 GPU_IDS [all|lora|full_lora|prompt|adapter|selective|方法名] [all|0..6]`；默认Nuclei七域、unified配方，每骨干13方法×7折＝91项。骨干由脚本固定；共享`SAM_PYTHON`、`SAM_DATA_ROOT`、`SAM_SPLIT_DIR`、`SAM_SAVE_DIR`、`SAM_SEED`配置，SAM和MedSAM权重分别使用`SAM_CHECKPOINT`与`MEDSAM_CHECKPOINT`。默认结果为`result/SAM/nuclei_70_10_20/sam_unified_v1/{sam,medsam}/<方法>/`，各骨干汇总至自身`results.md`；`SAM_PLAN_ONLY=1`只输出计划。各脚本默认启用兼容checkpoint恢复，重复调用同一命令即可续训。Slurm直接用`sbatch`加本集群资源选项提交相应脚本。`--help` 可查看方法清单，不会启动训练。
 

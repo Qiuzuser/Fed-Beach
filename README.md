@@ -8,7 +8,8 @@
 
 | 实验 | 骨干 | 数据与客户端 | 指标 |
 |---|---|---|---|
-| CLIP八分类 | BiomedCLIP ViT-B/16＋PubMedBERT、OpenAI CLIP ViT-B/16 | Fed-ISIC2019，23,170张图像，6个来源/设备客户端 | BACC |
+| CLIP八分类 | BiomedCLIP ViT-B/16＋PubMedBERT、OpenAI CLIP ViT-B/16 | Fed-ISIC2019，23,170张图像，6个来源/设备客户端 | ACC（当前双头协议） |
+| CLIP五分类 | 同上两个骨干 | GDRBench 六域，11,357张图像，固定7:1:2划分，见[GDR说明](docs/GDR_SPLIT.md) | ACC（当前双头协议） |
 | SAM二值语义分割 | SAM ViT-B、MedSAM ViT-B | Nuclei_1024，887张图像，7个组织/数据集客户端 | Dice（DSC） |
 | VLM医学问答 | LLaVA-Med v1.5-Mistral-7B、LLaVA v1.6-Mistral-7B（NeXT） | SLAKE-EN、VQA-RAD、VQA-Med 2019、PathVQA，57,172条QA，4个来源客户端 | Normalized EM：All/Open/Closed |
 
@@ -38,7 +39,7 @@ bash run_llava_med_benchmark.sh 0 all all --plan_only
 bash run_llava_next_benchmark.sh 1 all all --plan_only
 ```
 
-CLIP和VLM默认采用0.3×、1×、3×三档学习率搜索，仅依据可见validation选择候选。SAM统一入口按方法配置运行；每个骨干默认13方法×7折。任务计划会列出实际训练参数和输出位置。
+CLIP全参FedAvg使用lr=0.00001；LoRA及默认Adapter使用lr=0.001；默认Prompt使用lr=0.0006；Last-k/FedSPU/SPIDER使用lr=0.00006。上述方法统一AdamW、weight_decay=0.1，每折单档、关闭warmup，累计步数余弦衰减；LoRA最低1e-6，其余上述方法最低0。优化器状态每客户端独立、跨轮保留且不聚合。CLIP其余保留方法和VLM默认搜索0.3×、1×、3×，仅依赖可见validation。SAM按方法配置运行，每骨干默认13方法×7折；任务计划列出训练参数与输出位置。
 
 数据、模型权重及运行环境准备完整后，移除 `--plan_only` 或 `SAM_PLAN_ONLY=1` 即可执行。完整参数见各入口的 `--help` 和 [VLM启动说明](docs/VLM_LAUNCHERS.md)。
 
@@ -53,6 +54,12 @@ CLIP和VLM默认采用0.3×、1×、3×三档学习率搜索，仅依据可见va
 
 CLI名称及完整方法表：[CLIP](docs/CLIP_METHODS.md)、[SAM](docs/SAM_METHODS.md)、[VLM](docs/VLM_METHODS.md)。其中 † / ‡ 表示本文实验中的方法适配，具体改动见对应框架文档。
 
+CLIP默认Prompt组合为PromptFL / PromptFolio / TRIP-CLIP。PromptFolio仅聚合共享提示、保留客户端私有提示，按P_val选模；FedPGP仍可单独运行。实现依据及FedGDR双骨干命令见[PromptFolio](docs/CLIP_PromptFolio.md)。
+
+CLIP默认Adapter组合为CLIP-Adapter（G）/ pFedMMA第5–12层（P）/ FedCLIP（U）。[CLIP-Adapter](docs/CLIP_Adapter.md)训练视觉输出端512→128→512残差MLP，按训练样本数FedAvg，P=G，使用G_val选模。pFedMMA保留双塔内部结构和私有投影，详见[pFedMMA](docs/CLIP_pFedMMA.md)。FedCLIP＋GA、FedMedCLIP保留独立入口。
+
+CLIP默认Selective组合为Selective Layer FT / FedSPU / FedAvg＋SPIDER-CLIP。SPIDER在视觉12层原始参数上执行逐步预训练锚点回退，全部候选按样本数FedAvg，广播后P=G，以G_val选型；CLIP-AST保留显式入口。公式、状态与成本见[SPIDER](docs/CLIP_SPIDER.md)。
+
 公共约定：
 
 - CLIP和SAM采用非量化FP32，关闭AMP/TF32；VLM采用非量化BF16计算，可训练主参数、累积梯度、优化器状态及敏感归约保持FP32，关闭TF32。
@@ -62,7 +69,7 @@ CLI名称及完整方法表：[CLIP](docs/CLIP_METHODS.md)、[SAM](docs/SAM_METH
 - 本地通常每轮1个完整epoch；CLIP batch=32，SAM batch=4，VLM micro-batch=2、梯度累积64次。方法特有的损失、聚合、私有参数和优化器生命周期按各自协议保留。
 - 结果同时记录最佳轮与实际停止轮、训练参数量、通信量、显存峰值，以及各折G/P/U/O；最终跨留出折取平均。
 
-精度细节见 [数值精度协议](docs/NUMERICAL_PRECISION_PROTOCOL.md)。CLIP固定分类与冻结参考文本统一为 `This is a dermoscopic image of {class_name}.`；可学习Prompt保留各方法的上下文构造。VLM使用官方 `mistral_instruct` 与统一短答指令，见 [生成协议](docs/VLM_GENERATION_PROTOCOL.md)。
+精度细节见 [数值精度协议](docs/NUMERICAL_PRECISION_PROTOCOL.md)。CLIP的ISIC固定分类与冻结参考文本为 `This is a dermoscopic image of {class_name}.`，GDR为 `This is a fundus photograph showing {class_name}.`；可学习Prompt保留各方法的上下文构造。VLM使用官方 `mistral_instruct` 与统一短答指令，见 [生成协议](docs/VLM_GENERATION_PROTOCOL.md)。
 
 ## 环境、数据和模型准备
 
@@ -89,11 +96,21 @@ python tools/sam/verify_sam_labels.py --help
 
 数据路径、模型权重路径及Python解释器可通过入口参数或环境变量指定。SAM示例变量为 `SAM_DATA_ROOT`、`SAM_SPLIT_DIR`、`SAM_CHECKPOINT`、`MEDSAM_CHECKPOINT`、`SAM_PYTHON`；CLIP与VLM变量见入口帮助。
 
+CLIP 切换 GDR 使用 `--dataset gdr`（或启动器环境变量 `CLIP_DATASET=gdr`）。先运行 `python tools/clip/prepare_gdr_split.py` 生成固定 v2 清单，再通过两个模型的现有启动脚本运行；当前双头ACC结果默认写入 `result/BiomedCLIP_ACC/`、`result/OpenAI_CLIP_ACC/`，其下第一层为方法名。DEEPDR、RLDR 按患者分组，六域完全重复内容均绑定到同一集合；全部图片及原标签保留，原 v1 划分已停用。该固定 7:1:2 分组规则是项目适配，详见 [划分依据与数量](docs/GDR_SPLIT.md)。
+
+全参、LoRA三方法及默认Prompt/Adapter三方法使用[双分类头1:1＋ACC](docs/CLIP_ACC_CLASSIFIER_HEAD.md)：
+服务器初始化并聚合共享Linear，图文类别CE＋Linear CE，保留原生附加目标与私有状态。
+Zero-shot只采用原生图文预测与ACC。Last-k(k=4)、FedSPU、SPIDER同样接入共享双头，默认AUC；
+统一AdamW lr=6e-5、eps=1e-8、weight_decay=.1，客户端状态跨轮保留、余弦至0、无warmup。
+FedSPU仅活动视觉坐标更新，SPIDER仅视觉候选回退；共享头完整训练、聚合和广播。详见[Selective框架](docs/CLIP_UNIFIED_SELECTIVE.md)。
+
 Git保存代码、说明、来源/校验信息、固定划分元数据和选定的结果报告。原始图像/数组、Parquet、压缩包、完整VQA记录、模型权重、运行快照和原始预测由 `.gitignore` 排除。VLM完整问答清单需从本地来源数据准备，不能仅凭仓库中的manifest直接训练。
 
 ## 结果与验证
 
-当前入口默认将输出写到 `result/CLIP/`、`result/SAM/`、`result/VLM/` 的相应协议、骨干和方法目录；可使用输出路径选项覆盖。详细汇总命令见 [tools/README.md](tools/README.md)。
+当前CLIP双头ACC目录见上；ISIC双头ACC另使用 `result/CLIP_ISIC_ACC/` 根目录。
+SAM、VLM分别写入 `result/SAM/`、`result/VLM/` 的协议、骨干和方法目录；可使用输出路径选项覆盖。
+详细汇总命令见 [tools/README.md](tools/README.md)，新CLIP结果汇总需指定 `--eval_metric acc`。
 
 数据隔离、训练/聚合、私有状态和断点恢复测试位于 `tests/`。下面是可独立使用小型数据与模型夹具的基础检查：
 
