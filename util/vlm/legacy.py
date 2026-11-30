@@ -17,7 +17,7 @@ os.environ.setdefault('HF_ENDPOINT', 'https://hf-mirror.com')
 from alg.VLM.algs_vlm import VLM_ALGORITHMS, get_vlm_algorithm
 from datautil.vlm.prepare_data_vlm import fed_vqa_vlm, N_VLM_CLIENTS, CLIENT_NAMES
 from datautil.vlm.vlm_split import ROOT as VLM_DATA_ROOT
-from util.vlm.training import ANSWER_METRIC_PROTOCOL
+from util.vlm.answer_metrics import ANSWER_METRIC_PROTOCOL
 from util.vlm.evaluation import (
     evalandprint_vlm, load_vlm_resume, load_vlm_checkpoint, save_vlm_last_checkpoint,
 )

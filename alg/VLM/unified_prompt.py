@@ -1,4 +1,4 @@
-"""Prompt federation with private FedPGP factors and separately normalized contrast."""
+"""Prompt federation with private prompts/factors and QA-normalized alignment."""
 import torch
 
 from alg.VLM.unified import FederatedVLM
@@ -12,9 +12,10 @@ class FederatedPrompt(FederatedVLM):
         super().__init__(args, model, train_counts)
         if (not any('mm_projector.' in n for n in self.params)
                 or any(not n.startswith('prompt_bank.') and 'mm_projector.' not in n for n in self.params)):
-            raise ValueError('Prompt v2 trains prompts and the complete shared Projector only')
+            raise ValueError('Prompt trains prompts and the complete shared Projector only')
         self.private_names = {'prompt_bank.U','prompt_bank.V'} if args.alg == 'fedpgp_vlm' else set()
-        if not self.private_names <= self.params.keys():raise ValueError('Missing FedPGP private factors')
+        if args.alg == 'fedpha_vlm':self.private_names = {'prompt_bank.ctx_local'}
+        if not self.private_names <= self.params.keys():raise ValueError('Missing private Prompt parameters')
         self.shared_names = tuple(n for n in self.params if n not in self.private_names)
         self.global_state = {n:cpu_copy(self.params[n]) for n in self.shared_names}
         self.private = {c:{n:cpu_copy(self.params[n]) for n in self.private_names} for c in self.counts}
@@ -70,7 +71,23 @@ class FederatedPrompt(FederatedVLM):
         result['loss_components'] = {**stats,
             'answer_ce':stats['answer_ce_sum']/tokens,
             'contrast_per_QA':stats['contrast_sum']/stats['contrast_QA'] if stats['contrast_QA'] else 0.,
-            'anchor_kl_per_token':stats['anchor_kl_sum']/tokens}
+            ('anchor_soft_ce_per_token' if self.args.alg=='trip_vlm' else 'anchor_kl_per_token'):
+                stats['anchor_soft_ce_sum' if self.args.alg=='trip_vlm' else 'anchor_kl_sum']/tokens}
+        if self.args.alg == 'trip_vlm':
+            anchor=stats['anchor_soft_ce_sum']/tokens
+            result['loss_components'].update(weighted_anchor_per_token=self.args.trip_anchor*anchor,
+                total=stats['answer_ce_sum']/tokens+self.args.trip_anchor*anchor)
+        if self.args.alg == 'fedpha_vlm':
+            qa = stats['alignment_QA']
+            result['loss_components'].update(global_answer_ce=stats['global_answer_ce_sum']/tokens,
+                local_answer_ce=stats['local_answer_ce_sum']/tokens,
+                pull_per_QA=stats['pull_sum']/qa, push_per_QA=stats['push_sum']/qa,
+                total=stats['answer_ce_sum']/tokens+(stats['pull_sum']+stats['push_sum'])/qa)
+        if self.args.alg == 'fkgcoop_vlm':
+            knowledge = stats['knowledge_sum']/stats['knowledge_QA']
+            result['loss_components'].update(knowledge_per_QA=knowledge,
+                weighted_knowledge_per_QA=self.args.kgcoop_weight*knowledge,
+                total=stats['answer_ce_sum']/tokens+self.args.kgcoop_weight*knowledge)
         return result
 
     def global_model(self, count_communication=False):
@@ -87,6 +104,17 @@ class FederatedPrompt(FederatedVLM):
         result = super().efficiency()
         result['effective_prompt_tokens'] = 16
         result['shared_prompt_parameters'] = sum(self.params[n].numel() for n in self.shared_names if n.startswith('prompt_bank.'))
+        result['private_prompt_parameters_per_client'] = sum(self.params[n].numel() for n in self.private_names if n.startswith('prompt_bank.'))
+        if self.args.alg == 'fedpha_vlm':
+            result['training_decoder_branches'] = 3
+            result['training_svd_per_microbatch'] = 1
+        if self.args.alg == 'fkgcoop_vlm':
+            result['training_decoder_branches'] = 1+int(self.args.kgcoop_weight>0)
+            result['knowledge_reference_context_only'] = True
+        if self.args.alg == 'trip_vlm':
+            result['training_decoder_branches'] = 1+int(self.args.trip_anchor>0)
+            result['prompt_experts'] = self.args.trip_experts
+            result['router_trainable_parameters'] = 0
         result['projector_parameters'] = sum(p.numel() for n,p in self.params.items() if 'mm_projector.' in n)
         result['fixed_router_parameters'] = self.model.prompt_bank.route_keys.numel() if self.args.alg == 'trip_vlm' else 0
         result['fixed_teacher_projector_parameters'] = sum(p.numel() for p in self.model.reference_projector.parameters()) if self.model.reference_projector is not None else 0

@@ -35,24 +35,28 @@ class LayerGradientProbe:
 class SpiderRoundAdamW(RoundMaskedAdamW):
     """Fresh per-round AdamW plus signed clipped gradient sum and fixed anchor.
 
-    Workspaces, moments, sums, ranks and masks are FP32. The same update applies
-    to both last decoder blocks and every Projector weight/bias.
+    Workspaces, moments, sums, ranks and masks are FP32. Explicit direct_names
+    receive ordinary AdamW without importance, masks or anchor interpolation.
     """
-    def __init__(self,parameters,anchor,lr,device=None):
-        if set(parameters)!=set(anchor):raise ValueError('SPIDER anchor scope differs')
+    def __init__(self,parameters,anchor,lr,device=None,direct_names=()):
+        direct_names=set(direct_names)
+        if not direct_names<=set(parameters) or set(parameters)-direct_names!=set(anchor):
+            raise ValueError('SPIDER anchor scope differs')
         super().__init__(parameters,{},lr,device)
         self.anchor={n:v.detach().to(device=self.active[n].device,dtype=torch.float32,copy=True) for n,v in anchor.items()}
         self.ranks={n:importance(v) for n,v in self.anchor.items()}
-        self.grad_sums={n:torch.zeros_like(p) for n,p in self.active.items()}
+        self.grad_sums={n:torch.zeros_like(self.active[n]) for n in self.anchor}
         self.last_mask_stats={}
 
     def after_gradient_normalization(self):
-        for name,p in self.active.items():
+        for name in self.anchor:
+            p=self.active[name]
             if p.grad is None:raise RuntimeError('SPIDER candidate has no task gradient: '+name)
             self.grad_sums[name].add_(p.grad)
 
     def after_optimizer_step(self):
-        for name,p in self.active.items():
+        for name in self.anchor:
+            p=self.active[name]
             mask=selection_mask(self.ranks[name],importance(self.grad_sums[name]))
             p.mul_(mask).add_(self.anchor[name]*(1.-mask))
             self.last_mask_stats[name]={'elements':mask.numel(),'selected':int(torch.count_nonzero(mask)),

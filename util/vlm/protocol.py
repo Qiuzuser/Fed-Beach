@@ -1,15 +1,16 @@
 """Versioned, non-quantized LLaVA-Med/NeXT federated experiment contract."""
 from pathlib import Path
 from util.common.randomness import repr_seed_for as seed_for
+from util.vlm.optimization import BETAS, EPS, WEIGHT_DECAY, WARMUP_RATIO, schedule_scale
+from util.vlm.answer_metrics import metric_contract
 import hashlib
 import json
-import math
 import random
 import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = 'vlm_mistral_dual_fp32_master_v2'
+VERSION = 'vlm_mistral_dual_fp32_master_v5'
 METHODS = ('fedavg_vlm', 'fedavglora_vlm', 'fedsalora_vlm', 'fedpego_vlm')
 OBJECTIVES = dict(zip(METHODS, ('G', 'G', 'P', 'U')))
 BACKBONES = {
@@ -30,7 +31,10 @@ SOURCE_FILES = (
     'main_vlm.py',
     'util/vlm/registry.py',
     'util/vlm/protocol.py',
+    'util/vlm/optimization.py',
     'util/vlm/metrics.py',
+    'util/vlm/answer_metrics.py',
+    'util/vlm/llava_med_normalization.py',
     'network/VLM/unified.py',
     'network/VLM/unified_lora.py',
     'network/VLM/pego_vlm.py',
@@ -106,12 +110,6 @@ def restore_rng(state):
         torch.cuda.set_rng_state_all(state['cuda'])
 
 
-def schedule_scale(step, total, warmup_ratio=.03):
-    warmup = math.ceil(total * warmup_ratio)
-    if step < warmup: return step / max(1, warmup)
-    return .5 * (1 + math.cos(math.pi * min(1., (step-warmup)/max(1, total-warmup))))
-
-
 def selection_metric(args):
     if args.selection_policy == 'balanced': return 'balanced_val'
     return 'P_val' if OBJECTIVES[args.alg] == 'P' else 'G_val'
@@ -123,24 +121,32 @@ def contract(args):
     return {'version': VERSION, 'method': args.alg, 'backbone': args.backbone,
         'seed': args.seed, 'objective':OBJECTIVES[args.alg],
         'selection_policy': args.selection_policy, 'selection_metric': selection_metric(args),
+        'evaluation': metric_contract(),
         'activation_checkpointing':bool(args.gradient_checkpointing),
         'precision': {'quantized': False, 'autocast': 'bf16', 'trainable_master': 'fp32',
             'gradients': 'fp32', 'adam_moments': 'fp32', 'loss_reductions': 'fp32', 'tf32': False},
-        'budget': {'rounds': args.rounds, 'micro_batch': args.micro_batch, 'accumulation': args.accumulation,
+        'budget': {'rounds': args.rounds, 'batch_size': args.micro_batch, 'micro_batch': args.micro_batch, 'accumulation': args.accumulation,
             'effective_batch': args.micro_batch*args.accumulation, 'local_epochs': 1,
             'eval_every': 1, 'checkpoint_every': 10, 'min_rounds': args.min_train_rounds,
             'patience': args.patience, 'min_delta_stop_only': .001, 'smoke_samples': args.smoke_samples},
         'optimizer': {'name': 'AdamW', 'lr': args.lr, 'projector_lr': args.projector_lr,
-            'betas': [.9,.999], 'eps': 1e-8, 'weight_decay': 0., 'clip_norm': 1.,
-            'lifecycle': 'persistent_per_client', 'state_device': args.optimizer_device,
-            'schedule': '3_percent_warmup_cosine_over_cumulative_client_optimizer_steps'},
+            'betas': list(BETAS), 'eps': EPS, 'weight_decay': WEIGHT_DECAY, 'clip_norm': 1.,
+            'no_weight_decay': ['bias', 'LayerNorm_and_RMSNorm_weights'],
+            'lifecycle': 'rebuild_per_client_per_round; discard_at_round_end', 'state_device': args.optimizer_device,
+            'warmup_ratio': WARMUP_RATIO, 'min_lr': 0.,
+            'schedule': '10_percent_warmup_linear_to_zero_over_local_epoch_optimizer_steps',
+            'schedule_lifecycle': 'restart_per_client_per_round'},
         'loss': {'answer_and_eos_only': True, 'reduction': 'sum_answer_CE / accumulated_valid_answer_tokens',
             'template_boundary_whitespace_supervised': False,
             'pego_lambda': args.pego_lambda if args.alg == 'fedpego_vlm' else 0.},
         'scope': 'all_original_vision_projector_mistral' if args.alg == 'fedavg_vlm' else
-                 'all_32_mistral_QKVO_gate_up_down_LoRA_plus_full_pretrained_projector',
+                 'clip_effective_23_blocks_QV_and_all_32_mistral_blocks_QV_LoRA_plus_full_pretrained_projector',
         'lora': None if args.alg == 'fedavg_vlm' else {'rank': 16, 'groups': 4 if args.alg=='fedpego_vlm' else 1,
-                 'unit_scale': True, 'dropout': 0., 'bias': False, 'aligned_A_B_zero': True},
+                 'unit_scale': True, 'dropout': 0., 'bias': False, 'aligned_A_B_zero': True,
+                 'reference': 'FedDAT_ALBEF_QV_scope_adapted_to_LLaVA',
+                 'targets': ['q_proj','v_proj'], 'language_layers': 32,
+                 'vision_feature_layer': -2, 'vision_layers': 23,
+                 'projector': 'full_shared_training_under_common_protocol'},
         'sequence': {'max_length': args.max_length, 'overflow': 'raise_with_sample_id_no_truncation',
                      'reserve_generation_tokens': 64, 'template': 'official_mistral_instruct',
                      'short_answer_en': SHORT_ANSWER_EN, 'short_answer_zh': SHORT_ANSWER_ZH},

@@ -11,6 +11,9 @@ from collections import defaultdict
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from util.vlm.protocol import ROOT, VERSION, json_write
+from util.vlm.answer_metrics import ANSWER_METRIC_PROTOCOL
+from util.vlm.adapter_protocol import VERSION as ADAPTER_VERSION
+from util.vlm.selective_protocol import VERSION as SELECTIVE_VERSION, SUPPORTED_METHODS as SELECTIVE_METHODS
 
 
 def fold_contract(result, selection):
@@ -36,16 +39,28 @@ def summarize(root):
         if not result_path.exists():continue
         result=json.loads(result_path.read_text())
         if result['smoke_samples']:continue
-        version=result['protocol'].get('version','legacy_unversioned')
-        if version=='vlm_mistral_adapter_fp32_v2':
-            expected='P_val' if result['protocol']['method']=='ditto_vlm' else 'G_val'
+        evaluation=result['protocol'].get('evaluation',{})
+        if evaluation.get('answer_metric_protocol') != ANSWER_METRIC_PROTOCOL:
+            raise ValueError(f'Unsupported VLM answer metric protocol in {result_path}; '
+                             f'expected {ANSWER_METRIC_PROTOCOL}')
+        version=result['protocol']['version']
+        if result['protocol'].get('method')=='fedpha_vlm':
+            if (result['selection_metric']!='P_val' or result['protocol']['selection_metric']!='P_val'
+                    or selection['selection_policy']!='objective'):
+                raise ValueError('FedPHA results must be selected using visible-client P_val')
+        if result['protocol'].get('method')=='fkgcoop_vlm':
+            if (result['selection_metric']!='G_val' or result['protocol']['selection_metric']!='G_val'
+                    or selection['selection_policy']!='objective'):
+                raise ValueError('f-KgCoOp results must be selected using visible-source G_val')
+        if version == ADAPTER_VERSION:
+            expected='P_val' if result['protocol']['method'] in ('ditto_vlm','blend_vlm') else 'G_val'
             if (result['selection_metric']!=expected or result['protocol']['selection_metric']!=expected
                     or selection['selection_policy']!='objective'):
                 raise ValueError('Adapter result does not use the declared objective selection rule')
-        if version=='vlm_mistral_selective_fp32_v2':
+        if version == SELECTIVE_VERSION:
             method=result['protocol']['method']
             expected='P_val' if method=='fedspu_vlm' else 'G_val'
-            if (method not in ('selectivelayer_vlm','fedspu_vlm','spider_vlm')
+            if (method not in SELECTIVE_METHODS
                     or result['selection_metric']!=expected or result['protocol']['selection_metric']!=expected
                     or selection['selection_policy']!='objective'):
                 raise ValueError('Selective result does not use the declared objective selection rule')
@@ -60,6 +75,10 @@ def summarize(root):
         complete=set(folds)==set(range(4))
         row={'protocol_version':version,'backbone':backbone,'method':method,'seed':seed,'selection_metric':metric,
              'completed_folds':len(folds),'complete_4_fold_result':complete,'folds':folds}
+        evaluation=values[0][0]['protocol']['evaluation']
+        row['answer_metric_protocol']=evaluation['answer_metric_protocol']
+        for kind in ('All','Open','Closed'):
+            row[f'{kind}_metric']=evaluation['metrics'][kind]
         # Partial results remain explicitly partial; never call them four-fold means.
         for field in ('G','P','U','O','best_round','stopped_round'):
             row[field+'_mean']=sum(r[field] for r,s in values)/len(values)
@@ -82,7 +101,7 @@ def summarize(root):
         row['gpu_peak_bytes']=max(r['efficiency_at_stop']['peak_cuda_bytes'] for r,s in values)
         row['per_fold']=[{'fold':r['fold'],'best_round':r['best_round'],'stopped_round':r['stopped_round'],
                           'lr_multiplier':s['selected_lr_multiplier']} for r,s in values]
-        if version=='vlm_mistral_selective_fp32_v2':
+        if version in ('vlm_mistral_selective_fp32_v2', SELECTIVE_VERSION):
             # Dynamic masks/layers touch different totals across folds. Keep
             # these separate from the fixed per-round update budget in Params.
             def touched(eff):
@@ -124,9 +143,9 @@ def write_summary(root,rows):
             f' | {r["best_round_mean"]:.1f}/{r["stopped_round_mean"]:.1f} | {r["Params"]} | {r["inference_Params"]}'+
             f' | {r["comm_to_best_mean_bytes"]/2**30:.3f} | {r["comm_actual_sum_bytes"]/2**30:.3f}'+
             f' | {r["search_total_bytes"]/2**30:.3f} | {r["gpu_peak_bytes"]/2**30:.2f} |')
-    lines+=['','## Normalized EM-ACC：All / Open / Closed','',
+    lines+=['','## VQA 得分：数量加权 All / Open Recall / Closed Acc','',
         'N 为各折评估样本次数之和；跨折重复评价不去重。O 是能力平均，没有独立样本数；缺少题型时记为 —。','',
-        '| Protocol | Backbone | Method | Capability | All | Open | Closed | N All | N Open | N Closed |',
+        '| Protocol | Backbone | Method | Capability | All Score | Open Recall | Closed Acc | N All | N Open | N Closed |',
         '|---|---|---|---|---|---|---|---|---|---|']
     for r in rows:
         for capability in ('G','P','U','O'):

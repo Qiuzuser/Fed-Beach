@@ -5,12 +5,14 @@ import time
 import torch
 
 from alg.VLM.unified import FederatedVLM
-from network.VLM.unified_selective import block_index
+from network.VLM.unified_selective import block_index,visual_block_index
+from network.VLM.fedspu import VISION_BLOCK_NAMES,visual_block_info
 from util.common.layer_selection import choose_layers
 from util.vlm.fedspu import RoundMaskedAdamW
 from util.vlm.selective_optimization import LayerGradientProbe,SpiderRoundAdamW
 from util.vlm.selective_protocol import contract
-from util.vlm.protocol import cpu_copy,rng_state,restore_rng,schedule_scale
+from util.vlm.protocol import cpu_copy,rng_state,restore_rng
+from util.vlm.optimization import round_schedule_scale
 
 
 class SelectiveVLM(FederatedVLM):
@@ -20,7 +22,7 @@ class SelectiveVLM(FederatedVLM):
     Layer FT communicates selected blocks and their union. SPIDER communicates
     all candidates, including coordinates returned to the pretrained anchor.
     """
-    state_version='vlm_original_selective_complete_round_v1'
+    state_version='vlm_original_selective_complete_round_v2'
 
     def __init__(self,args,model,train_counts):
         contract(args)
@@ -35,11 +37,20 @@ class SelectiveVLM(FederatedVLM):
         expected=tuple(range(self.depth)) if self.is_layer else tuple(range(self.depth-2,self.depth))
         if self.blocks!=expected or self.depth<2:raise ValueError('Wrong original block candidate scope')
         self.projector_names=tuple(n for n in self.params if 'mm_projector.' in n)
-        if not self.projector_names or any(block_index(n) is None and n not in self.projector_names for n in self.params):
+        self.vision_names=tuple(n for n in self.params if visual_block_index(n) is not None)
+        self.visual_blocks=tuple(sorted({visual_block_index(n) for n in self.vision_names}))
+        if self.is_layer:
+            if self.vision_names:raise ValueError('Historical Layer FT keeps its original language-only scope')
+        else:
+            _,_,count,prefix=visual_block_info(model.hf_model,self.depth)
+            expected_visual={f'hf_model.{prefix}{i}.{n}' for i in range(max(0,count-2),count) for n in VISION_BLOCK_NAMES}
+            if set(self.vision_names)!=expected_visual:raise ValueError('SPIDER needs the final two effective visual blocks')
+        if not self.projector_names or any(block_index(n) is None and n not in self.projector_names
+                                          and n not in self.vision_names for n in self.params):
             raise ValueError('Only original blocks and full Projector may train')
         self.shared_names=tuple(self.params);self.private_names=set()
         self.global_state=cpu_copy(self.params)
-        self.anchor=None if self.is_layer else cpu_copy(self.global_state)
+        self.anchor=None if self.is_layer else {n:cpu_copy(p) for n,p in self.global_state.items() if n not in self.projector_names}
         self.steps={c:0 for c in self.counts};self.images={c:0 for c in self.counts}
         self.tokens={c:0 for c in self.counts};self.seconds={c:0. for c in self.counts}
         self.probe_costs={c:dict(QA=0,micro_batches=0,seconds=0.) for c in self.counts}
@@ -58,13 +69,14 @@ class SelectiveVLM(FederatedVLM):
     def parameter_branches(self):
         return {'physical_model_reused':True,'server':{'parameters':list(self.params),'dtype':'FP32'},
                 'personal':'same post-broadcast global parameters; P=G',
-                'candidate_blocks':list(self.blocks),'active_blocks_per_client':2,
+                'candidate_blocks':list(self.blocks),'active_blocks_per_client':2+len(self.visual_blocks),
+                'candidate_visual_blocks':list(self.visual_blocks),'projector':'direct full AdamW; no anchor or mask',
                 'anchor':'immutable pretrained FP32 candidates' if not self.is_layer else None}
 
     def _activate(self,blocks):
         self.model.requires_grad_(False)
         for name,p in self.params.items():
-            p.requires_grad_(name in self.projector_names or block_index(name) in blocks)
+            p.requires_grad_(name in self.projector_names or name in self.vision_names or block_index(name) in blocks)
             p.grad=None
         return {n:p for n,p in self.params.items() if p.requires_grad}
 
@@ -114,8 +126,8 @@ class SelectiveVLM(FederatedVLM):
             self.model.zero_grad(set_to_none=True)
 
     def _step(self,client,worker,tokens):
-        horizon=self.args.rounds*math.ceil(self.counts[client]/(self.args.micro_batch*self.args.accumulation))
-        lr=self.args.lr*schedule_scale(self.steps[client],horizon)
+        horizon=math.ceil(self.counts[client]/(self.args.micro_batch*self.args.accumulation))
+        lr=self.args.lr*round_schedule_scale(self.steps[client],self.completed_rounds,horizon)
         norm=worker.step(tokens,lr);self.steps[client]+=1
         return lr,norm
 
@@ -130,7 +142,7 @@ class SelectiveVLM(FederatedVLM):
         self._sync();start=time.monotonic()
         device='cpu' if self.args.optimizer_device=='cpu' else self.model.device
         worker=(RoundMaskedAdamW(active,{},self.args.lr,device) if self.is_layer else
-                SpiderRoundAdamW(active,self.anchor,self.args.lr,device))
+                SpiderRoundAdamW(active,self.anchor,self.args.lr,device,direct_names=self.projector_names))
         self.optimizer=worker.optimizer
         loss_sum=0.;tokens=images=window=micro=steps=0;visual_min=math.inf;visual_max=0
         lr=norm=0.
@@ -154,7 +166,8 @@ class SelectiveVLM(FederatedVLM):
             stats={'client':client,'answer_loss':loss_sum/tokens,'answer_tokens':tokens,'train_QA':images,
                 'optimizer_steps_this_round':steps,'adam_step_min':min(adam_steps),'adam_step_max':max(adam_steps),
                 'cumulative_steps':self.steps[client],'ending_lr':lr,'unclipped_last_grad_norm':norm,
-                'selected_blocks':list(self.selected[client]),'active_parameters':sum(p.numel() for p in active.values()),
+                'selected_blocks':list(self.selected[client]),'selected_visual_blocks':list(self.visual_blocks),
+                'active_parameters':sum(p.numel() for p in active.values()),
                 'optimizer_state_bytes':worker.state_bytes(),'visual_tokens_min':visual_min,'visual_tokens_max':visual_max}
             if not self.is_layer:
                 stats.update(last_step_masks=worker.last_mask_stats,spider_auxiliary_bytes=worker.auxiliary_bytes())
@@ -185,6 +198,7 @@ class SelectiveVLM(FederatedVLM):
         self.completed_rounds+=1
         self.last_aggregation={'round':self.completed_rounds,'selected_blocks':cpu_copy(self.selected),
             'broadcast_block_union':sorted({block_index(n) for n in updated if block_index(n) is not None}),
+            'broadcast_visual_blocks':list(self.visual_blocks),
             'broadcast_parameters':sum(self.params[n].numel() for n in updated),
             'rule':'QA_weighted_selected_contributors' if self.is_layer else 'dense_QA_weighted_including_anchor_coordinates'}
         self.pending.clear();self.seen.clear();self.prepared_round=None
@@ -199,7 +213,8 @@ class SelectiveVLM(FederatedVLM):
         return self.global_model()
 
     def _block_count(self,blocks):
-        return sum(p.numel() for n,p in self.params.items() if block_index(n) in blocks)
+        return sum(p.numel() for n,p in self.params.items()
+                   if block_index(n) in blocks or (blocks and n in self.vision_names))
 
     def efficiency(self):
         projector=sum(self.params[n].numel() for n in self.projector_names)
@@ -243,8 +258,8 @@ class SelectiveVLM(FederatedVLM):
             raise ValueError('Incompatible Selective recipe, layout or clients')
         rounds=state['completed_rounds']
         if type(rounds) is not int or not 0<=rounds<=self.args.rounds:raise ValueError('Invalid round counter')
-        def parameters(values):
-            if not isinstance(values,dict) or set(values)!=set(self.params):raise ValueError('Incomplete candidate history')
+        def parameters(values,names=None):
+            if not isinstance(values,dict) or set(values)!=set(self.params if names is None else names):raise ValueError('Incomplete candidate history')
             for name,value in values.items():
                 if not torch.is_tensor(value) or value.dtype!=torch.float32 or value.shape!=self.params[name].shape or not torch.isfinite(value).all():
                     raise ValueError('Invalid FP32 candidate: '+name)
@@ -252,7 +267,7 @@ class SelectiveVLM(FederatedVLM):
         if self.anchor is None:
             if state['anchor'] is not None:raise ValueError('Layer FT has no anchor')
         else:
-            parameters(state['anchor'])
+            parameters(state['anchor'],self.anchor)
             if any(not torch.equal(state['anchor'][n].cpu(),v) for n,v in self.anchor.items()):
                 raise ValueError('Immutable pretrained SPIDER anchor changed')
         for field in ('steps','images','tokens','seconds','probe_costs','ever'):

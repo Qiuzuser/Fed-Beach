@@ -1,7 +1,7 @@
 """Ditto with complete private Adapter+Projector copies and round-start anchors.
 
 One physical backbone is reused sequentially. Both logical branches retain
-their own FP32 parameters, Adam moments and cumulative optimizer steps.
+their own FP32 parameters and cost counters, and restart AdamW each round.
 """
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -12,7 +12,8 @@ import torch
 from torch.utils.data import DataLoader
 
 from alg.VLM.unified_adapter import FedAvgAdapter
-from util.vlm.protocol import cpu_copy, schedule_scale, seed_for
+from util.vlm.protocol import cpu_copy, seed_for
+from util.vlm.optimization import round_schedule_scale
 
 
 @torch.no_grad()
@@ -44,7 +45,7 @@ def add_proximal_gradient(parameters, anchor, coefficient):
 
 
 class DittoAdapter(FedAvgAdapter):
-    STATE_VERSION = 'ditto_adapter_branches_v1'
+    STATE_VERSION = 'ditto_adapter_branches_v2'
 
     def __init__(self, args, model, train_counts):
         if args.alg != 'ditto_vlm':
@@ -109,8 +110,8 @@ class DittoAdapter(FedAvgAdapter):
         proximal = add_proximal_gradient(self.params,anchor,self.args.ditto_lambda) if branch == 'personal' else 0.
         torch.nn.utils.clip_grad_norm_(list(self.params.values()),1.,error_if_nonfinite=True)
         steps = self._branch_state(branch)[1]
-        horizon = self.args.rounds * math.ceil(self.counts[client]/(self.args.micro_batch*self.args.accumulation))
-        scale = schedule_scale(steps[client],horizon)
+        horizon = math.ceil(self.counts[client]/(self.args.micro_batch*self.args.accumulation))
+        scale = round_schedule_scale(steps[client],self.completed_rounds,horizon)
         for group in self.optimizer.param_groups:group['lr']=group['reference_lr']*scale
         if self.args.optimizer_device == 'cpu':
             for name,parameter in self.opt_params.items():
@@ -134,7 +135,7 @@ class DittoAdapter(FedAvgAdapter):
         if self.args.optimizer_device == 'cpu':
             with torch.no_grad():
                 for name,parameter in self.opt_params.items():parameter.copy_(self.params[name].detach().cpu())
-        self.optimizer.load_state_dict(cpu_copy(optimizers[client]))
+        self.optimizer=self._new_optimizer()
         self.optimizer.zero_grad(set_to_none=True)
         for parameter in self.params.values():parameter.grad=None
         anchor = ({name:value.detach().to(device=self.model.device,dtype=torch.float32,copy=True)
@@ -165,8 +166,7 @@ class DittoAdapter(FedAvgAdapter):
         updates=steps[client]-initial_steps
         if qa_count != self.counts[client] or updates != math.ceil(self.counts[client]/(self.args.micro_batch*self.args.accumulation)):
             raise ValueError(f'Ditto {branch} must consume exactly one complete local epoch')
-        optimizers[client]=cpu_copy(self.optimizer.state_dict())
-        for entry in optimizers[client]['state'].values():
+        for entry in self.optimizer.state.values():
             if any(entry[k].dtype != torch.float32 for k in ('exp_avg','exp_avg_sq')):
                 raise RuntimeError('Ditto Adam moments must stay FP32')
         solution={name:cpu_copy(parameter) for name,parameter in self.params.items()}
@@ -288,7 +288,7 @@ class DittoAdapter(FedAvgAdapter):
                 if (type(state[prefix+'tokens'][client]) is not int or state[prefix+'tokens'][client]<rounds*count
                         or not math.isfinite(state[prefix+'seconds'][client]) or state[prefix+'seconds'][client]<0):
                     raise ValueError('Invalid Ditto branch cost counters')
-                self._validate_optimizer(state[prefix+'optimizers'][client],rounds*updates,self.args.rounds*updates)
+                self._validate_optimizer(state[prefix+'optimizers'][client])
             if state['tokens'][client]!=state['personal_tokens'][client]:
                 raise ValueError('Ditto branches did not see the same complete QA epochs')
         payload=sum(p.numel()*4 for p in self.params.values())*len(self.counts)*rounds

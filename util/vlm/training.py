@@ -2,59 +2,11 @@
 Training and evaluation functions for VLM federated experiments.
 
 train_vlm  : one epoch of supervised VQA training (returns loss, acc)
-eval_vlm   : evaluation with generation-based exact-match accuracy
+eval_vlm   : evaluation with Open Recall / Closed Acc / QA-weighted All
 """
 
-import re
-import numpy as np
 import torch
-
-
-# ─────────────────────── answer normalization ───────────────────────
-
-ANSWER_METRIC_PROTOCOL = 'normalized_em_numeric_preserving_v1'
-
-# Formatting punctuation is replaced with whitespace, never used to join words.
-# Signs, comparisons, ranges, ratios, percentages, powers and unit separators
-# are deliberately absent. See dataset/VLM/ANSWER_NORMALIZATION.md.
-_FORMATTING_PUNCTUATION = frozenset('"!?;()[]{}“”')
-_TYPOGRAPHIC_EQUIVALENTS = str.maketrans({
-    '\N{MINUS SIGN}': '-',
-    '\N{LESS-THAN OR EQUAL TO}': '<=',
-    '\N{GREATER-THAN OR EQUAL TO}': '>=',
-    '\N{LEFT SINGLE QUOTATION MARK}': "'",
-    '\N{RIGHT SINGLE QUOTATION MARK}': "'",
-})
-
-
-def _normalize(text: str) -> str:
-    """Normalize presentation without deleting numeric/measurement symbols.
-
-    Inspired by VQA's decimal-preserving evaluation; preserving signs and
-    numeric commas is a conservative project extension, not the full VQA metric.
-    No numeric rounding, tolerance, unit conversion or synonym matching is used.
-    """
-    text = text.lower().strip().translate(_TYPOGRAPHIC_EQUIVALENTS)
-    normalized = []
-    for index, char in enumerate(text):
-        previous_is_digit = index > 0 and text[index - 1].isdigit()
-        next_is_digit = index + 1 < len(text) and text[index + 1].isdigit()
-        if char == '.':
-            # Keep both 1.5 and .5; sentence-final periods are formatting.
-            normalized.append(char if next_is_digit else ' ')
-        elif char == ',':
-            # Do not guess whether a numeric comma is a decimal or thousands mark.
-            normalized.append(char if previous_is_digit and next_is_digit else ' ')
-        elif char in _FORMATTING_PUNCTUATION:
-            normalized.append(' ')
-        else:
-            normalized.append(char)
-    return re.sub(r'\s+', ' ', ''.join(normalized)).strip()
-
-
-def exact_match(pred: str, gold: str) -> bool:
-    prediction, reference = _normalize(pred), _normalize(gold)
-    return bool(prediction and reference) and prediction == reference
+from util.vlm.answer_metrics import score_answer
 
 
 # ─────────────────────── training ───────────────────────
@@ -109,24 +61,32 @@ def train_vlm(model, data_loader, optimizer, device, max_grad_norm: float = 1.0,
 
 def eval_vlm(model, data_loader, device, max_new_tokens: int = 32,
              max_samples: int = None):
-    """Generate answers and compute exact-match accuracy.
+    """Generate answers and average the shared, type-specific VQA scores.
+
+    Evaluation batches must carry (images, questions, answers, answer_types).
+    Source labels include non-yes/no Closed questions and must be preserved.
 
     Returns
     -------
     (mean_loss, accuracy)
       mean_loss : average generation loss (perplexity proxy) – may be 0 if
                   computing full loss is too slow; use accuracy as main metric
-      accuracy  : fraction of exact-match correct predictions
+      accuracy  : QA-weighted All score (Open Recall + Closed substring Acc)
     """
     model.hf_model.eval()
-    correct = 0
+    score_sum = 0.
     total = 0
     total_loss = 0.0
     n_loss_batches = 0
 
     seen = 0
     with torch.no_grad():
-        for images, questions, answers in data_loader:
+        for batch in data_loader:
+            if len(batch) != 4:
+                raise ValueError('VLM evaluation requires answer_type metadata; use the typed evaluation loader')
+            images, questions, answers, answer_types = batch
+            if not (len(images) == len(questions) == len(answers) == len(answer_types)):
+                raise ValueError('Inconsistent VLM evaluation batch lengths')
             if max_samples is not None and seen >= max_samples:
                 break
             seen += len(images)
@@ -142,11 +102,12 @@ def eval_vlm(model, data_loader, device, max_new_tokens: int = 32,
             # Generate and compare
             preds = model.generate_answers(images, questions, device,
                                            max_new_tokens=max_new_tokens)
-            for pred, gold in zip(preds, answers):
-                if exact_match(pred, gold):
-                    correct += 1
+            if len(preds) != len(answers):
+                raise ValueError('VLM generation returned a different number of answers')
+            for pred, gold, kind in zip(preds, answers, answer_types):
+                score_sum += score_answer(pred, str(gold), kind)
                 total += 1
 
     mean_loss = total_loss / max(n_loss_batches, 1)
-    acc = correct / max(total, 1)
+    acc = score_sum / max(total, 1)
     return mean_loss, acc

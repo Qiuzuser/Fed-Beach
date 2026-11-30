@@ -15,7 +15,7 @@ import os
 import numpy as np
 import torch
 from util.common.benchmark_protocol import PROTOCOL_VERSION, update_selection
-from util.vlm.training import ANSWER_METRIC_PROTOCOL
+from util.vlm.answer_metrics import ANSWER_METRIC_PROTOCOL
 
 
 def _fingerprint(args):
@@ -139,6 +139,8 @@ def load_vlm_checkpoint(algclass, save_path: str):
     if not os.path.exists(save_path):
         return None
     ckpt = torch.load(save_path, map_location='cpu', weights_only=False)
+    if ckpt.get('answer_metric_protocol') != ANSWER_METRIC_PROTOCOL:
+        raise ValueError('incompatible VLM answer metric protocol')
     if (getattr(algclass.args, 'vlm_split_sha256', None) is not None
             and ckpt.get('vlm_split_sha256') != algclass.args.vlm_split_sha256):
         raise ValueError('incompatible VQA dataset split; use a new output directory')

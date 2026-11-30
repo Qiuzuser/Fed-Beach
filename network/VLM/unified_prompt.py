@@ -1,4 +1,4 @@
-"""PromptFL/FedPGP/TRIP inputs, with FP32 masters and exactly 16 effective tokens."""
+"""PromptFL/FedPHA/f-KgCoOp/TRIP inputs, with explicit legacy FedPGP support."""
 from collections import OrderedDict
 from contextlib import contextmanager
 import copy
@@ -11,6 +11,9 @@ from torch.nn import functional as F
 from torch.utils.checkpoint import checkpoint
 
 from network.VLM.unified import UnifiedLLaVA, OverlengthError, validate_projector
+from network.VLM.fedpha import projected_local_prompt, alignment_sums
+from network.VLM.kgcoop import knowledge_loss_sum
+from network.VLM.trip import reference_cross_entropy_sum
 from util.vlm.prompt_protocol import TOKENS
 from util.vlm.protocol import seed_for, cpu_copy
 
@@ -28,6 +31,11 @@ class PromptBank(nn.Module):
         shared = normal((TOKENS, hidden_size), seed_for(args.seed, 'prompt_shared'))
         if self.method == 'promptfl_vlm':
             self.context = nn.Parameter(shared)
+        elif self.method == 'fkgcoop_vlm':
+            self.ctx = nn.Parameter(shared)
+        elif self.method == 'fedpha_vlm':
+            self.ctx_global = nn.Parameter(shared)
+            self.ctx_local = nn.Parameter(normal((TOKENS, hidden_size), seed_for(args.seed, 'fedpha_local')))
         elif self.method == 'fedpgp_vlm':
             self.sigma = nn.Parameter(shared)
             self.U = nn.Parameter(normal((TOKENS, args.fedpgp_rank), seed_for(args.seed, 'prompt_U')))
@@ -47,6 +55,8 @@ class PromptBank(nn.Module):
 
     def prompt(self, personal=True, weights=None):
         if self.method == 'promptfl_vlm':return self.context
+        if self.method == 'fkgcoop_vlm':return self.ctx
+        if self.method == 'fedpha_vlm':return self.ctx_local if personal else self.ctx_global
         if self.method == 'fedpgp_vlm':
             # Low-rank composition is a small sensitive reduction, always FP32.
             with torch.autocast(device_type=self.sigma.device.type, enabled=False):
@@ -110,7 +120,7 @@ def insert_prompt(embeds, attention, labels, contexts, cuts, padding_side):
 
 
 def freeze_scope(model, args):
-    if args.prompt_projector!='trainable':raise ValueError('Prompt v2 requires a trainable Projector')
+    if args.prompt_projector!='trainable':raise ValueError('Prompt requires a trainable Projector')
     validate_projector(model)
     reference = sum(p.numel() for p in model.parameters())
     model.requires_grad_(False)
@@ -126,7 +136,7 @@ class PromptLLaVA(UnifiedLLaVA):
         def scope(model, method, seed, expected_layers):
             if len(model.model.layers) != expected_layers:raise ValueError('Unexpected Mistral layer count')
             validate_projector(model)
-            if method in ('fedpgp_vlm', 'trip_vlm'):
+            if method in ('fedpgp_vlm', 'trip_vlm', 'fkgcoop_vlm'):
                 reference_projector.append(copy.deepcopy(model.model.mm_projector).requires_grad_(False).eval())
             return freeze_scope(model, args)
         super().__init__(args, native_model, tokenizer, processor, scope_factory=scope)
@@ -179,9 +189,9 @@ class PromptLLaVA(UnifiedLLaVA):
         if sum(sizes) != len(visual):raise ValueError('Native AnyRes views do not match QA routing groups')
         return [group.flatten(0,1) for group in torch.split(visual, sizes)]
 
-    def _with_prompt(self, rows, prepared, personal, weights=None):
+    def _with_prompt(self, rows, prepared, personal, weights=None, *, contexts=None, prompt_mode=None):
         embeds, mask, _, labels, metadata = prepared
-        contexts = self.prompt_bank.prompt(personal, weights)
+        if contexts is None:contexts = self.prompt_bank.prompt(personal, weights)
         cuts, updated = [], []
         for i, (row, meta) in enumerate(zip(rows, metadata)):
             ids = self.encode(row, False)[0]
@@ -189,7 +199,8 @@ class PromptLLaVA(UnifiedLLaVA):
             cut = start+meta['visual_tokens'];cuts.append(cut)
             updated.append({**meta, 'expanded_tokens':meta['expanded_tokens']+TOKENS,
                 'prompt_tokens':meta['prompt_tokens']+TOKENS, 'soft_prompt_tokens':TOKENS,
-                'soft_prompt_start':cut,'prompt_mode':'personal' if personal and self.args.alg == 'fedpgp_vlm' else 'shared'})
+                'soft_prompt_start':cut,'prompt_mode':prompt_mode or (
+                    'personal' if personal and self.args.alg in ('fedpgp_vlm','fedpha_vlm') else 'shared')})
             if weights is not None:updated[-1]['prompt_route_weights'] = weights[i].detach().cpu().tolist()
             if updated[-1]['expanded_tokens'] > self.args.max_length or updated[-1]['prompt_tokens']+64 > self.args.max_length:
                 raise OverlengthError(f'{row["id"]}: expanded={updated[-1]["expanded_tokens"]}, '
@@ -207,6 +218,14 @@ class PromptLLaVA(UnifiedLLaVA):
         self.pending_auxiliary = None
         self.loss_statistics = dict(answer_ce_sum=0., answer_tokens=0, contrast_sum=0., contrast_QA=0,
                                     anchor_kl_sum=0., student_decoder_calls=0, teacher_decoder_calls=0)
+        if self.args.alg == 'trip_vlm':
+            self.loss_statistics.pop('anchor_kl_sum')
+            self.loss_statistics['anchor_soft_ce_sum']=0.
+        if self.args.alg == 'fedpha_vlm':
+            self.loss_statistics.update(global_answer_ce_sum=0., local_answer_ce_sum=0.,
+                                        pull_sum=0., push_sum=0., alignment_QA=0, svd_calls=0)
+        if self.args.alg == 'fkgcoop_vlm':
+            self.loss_statistics.update(knowledge_sum=0., knowledge_QA=0)
 
     def _decoder(self, prepared, teacher=False):
         embeds, attention, positions, _, _ = prepared
@@ -240,12 +259,10 @@ class PromptLLaVA(UnifiedLLaVA):
                 with torch.no_grad():reference = self.hf_model.lm_head(t) if teacher is not None else None
             with torch.autocast(device_type=self.device.type,enabled=False):
                 ce = F.cross_entropy(logits.float(),y,reduction='sum')
-                kl = ce.new_zeros(())
+                anchor = ce.new_zeros(())
                 if reference is not None:
-                    log_p = F.log_softmax(logits.float(),dim=-1)
-                    log_q = F.log_softmax(reference.float(),dim=-1)
-                    kl = (log_p.exp()*(log_p-log_q)).sum()
-            return torch.stack((ce,kl))
+                    anchor = reference_cross_entropy_sum(logits,reference)
+            return torch.stack((ce,anchor))
         values = student.new_zeros(2,dtype=torch.float32)
         chunk_size = self.args.prompt_loss_chunk_tokens
         for start in range(0,len(targets),chunk_size):
@@ -258,6 +275,7 @@ class PromptLLaVA(UnifiedLLaVA):
     def loss_sum(self, rows):
         if self.pending_auxiliary is not None:raise RuntimeError('Previous auxiliary gradient was not consumed')
         if not self.loss_statistics:self.reset_loss_statistics()
+        if self.args.alg == 'fedpha_vlm':return self._fedpha_loss_sum(rows)
         with self.autocast():
             base, visual = self._prepare_base(rows, True)
             weights = self.prompt_bank.route(self._route_sequences(rows,visual),True) if self.args.alg == 'trip_vlm' else None
@@ -293,11 +311,59 @@ class PromptLLaVA(UnifiedLLaVA):
                 self.pending_auxiliary = (self.args.fedpgp_mu*contrast,len(rows))
                 self.loss_statistics['contrast_sum'] += float(contrast.detach())
                 self.loss_statistics['contrast_QA'] += len(rows)
+            if self.args.alg == 'fkgcoop_vlm':
+                knowledge = task.new_zeros(())
+                if self.args.kgcoop_weight:
+                    # Reuse the causal student's final pre-answer position.
+                    # The fixed reference receives only image/question context.
+                    prompted_features = self._last_context(hidden,prompted)
+                    with torch.no_grad():
+                        reference,_ = self._prepare_base(rows,False,reference=True)
+                        reference_features = self._context_features(reference,teacher=True)
+                    knowledge = knowledge_loss_sum(prompted_features,reference_features)
+                    self.pending_auxiliary = (self.args.kgcoop_weight*knowledge,len(rows))
+                self.loss_statistics['knowledge_sum'] += float(knowledge.detach())
+                self.loss_statistics['knowledge_QA'] += len(rows)
         self.loss_statistics['answer_ce_sum'] += float(task.detach())
-        self.loss_statistics['anchor_kl_sum'] += float(anchor.detach())
+        self.loss_statistics['anchor_soft_ce_sum' if self.args.alg=='trip_vlm' else 'anchor_kl_sum'] += float(anchor.detach())
         self.loss_statistics['answer_tokens'] += len(targets)
         total = task+(self.args.trip_anchor*anchor if self.args.alg == 'trip_vlm' else 0.)
         return total,len(targets),prompted[-1]
+
+    def _fedpha_loss_sum(self, rows):
+        with self.autocast():
+            base, _ = self._prepare_base(rows, True)
+            local = self._with_prompt(rows, base, True)
+            global_branch = self._with_prompt(rows, base, False)
+            local_hidden = self._decoder(local)
+            global_hidden = self._decoder(global_branch)
+            valid = local[3][:,1:].ne(-100) & local[1][:,1:].bool()
+            targets = local[3][:,1:][valid]
+            if not len(targets):raise ValueError('FedPHA training needs answer/EOS tokens')
+            # Both branches supervise the very same answer/EOS positions. Each
+            # CE is divided by N_tokens, not by twice that count.
+            local_ce, _ = self._token_losses(local_hidden[:,:-1][valid], None, targets)
+            global_ce, _ = self._token_losses(global_hidden[:,:-1][valid], None, targets)
+            projected = projected_local_prompt(self.prompt_bank.ctx_global,
+                self.prompt_bank.ctx_local, self.args.fedpha_ratio)
+            self.loss_statistics['svd_calls'] += 1
+            projected_branch = self._with_prompt(rows, base, True, contexts=projected,
+                                                  prompt_mode='projected_local')
+            # The causal decoder's last answer-free context cannot attend to
+            # later answer tokens. The third branch executes only the context.
+            local_features = self._last_context(local_hidden, local)
+            global_features = self._last_context(global_hidden, global_branch)
+            projected_features = self._context_features(projected_branch)
+            pull, push = alignment_sums(global_features, local_features, projected_features,
+                                         self.args.fedpha_alpha)
+            self.pending_auxiliary = (pull + push, len(rows))
+        total = local_ce + global_ce
+        for key, value in (('local_answer_ce_sum',local_ce),('global_answer_ce_sum',global_ce),
+                           ('answer_ce_sum',total),('pull_sum',pull),('push_sum',push)):
+            self.loss_statistics[key] += float(value.detach())
+        self.loss_statistics['answer_tokens'] += len(targets)
+        self.loss_statistics['alignment_QA'] += len(rows)
+        return total, len(targets), local[-1]
 
     def pop_auxiliary(self):
         value,self.pending_auxiliary = self.pending_auxiliary,None

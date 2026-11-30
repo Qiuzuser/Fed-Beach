@@ -1,18 +1,19 @@
-"""FedSPU: active-coordinate aggregation and persistent full local LLM histories."""
+"""FedSPU: active-coordinate aggregation and persistent full local visual/language histories."""
 import math
 import time
 
 import torch
 
 from alg.VLM.unified import FederatedVLM
-from network.VLM.fedspu import MistralNeuronSelector
+from network.VLM.fedspu import DualNeuronSelector
 from util.vlm.fedspu import RoundMaskedAdamW,gather,scatter,index_tuple,update_coverage,coverage_count
-from util.vlm.protocol import cpu_copy,seed_for,schedule_scale
+from util.vlm.protocol import cpu_copy,seed_for
+from util.vlm.optimization import round_schedule_scale
 from util.vlm.selective_protocol import contract
 
 
 class FedSPUVLM(FederatedVLM):
-    state_version='fedspu_llava_complete_round_v1'
+    state_version='fedspu_llava_dual_complete_round_v2'
 
     def __init__(self,args,model,train_counts):
         contract(args)
@@ -21,12 +22,13 @@ class FedSPUVLM(FederatedVLM):
         if not self.counts or any(n<=0 for n in self.counts.values()):raise ValueError('Positive train QA counts required')
         self.params={n:p for n,p in model.named_parameters() if p.requires_grad}
         if any(p.dtype!=torch.float32 for p in self.params.values()):raise ValueError('FP32 masters required')
-        self.selector=MistralNeuronSelector(model,args.spu_target_fraction)
-        self.llm_names=tuple(self.selector.shapes);self.projector_names=self.selector.always_names
-        if set(self.params)!=set(self.llm_names)|set(self.projector_names):raise ValueError('Unexpected trainable scope')
-        self.private_names=set(self.llm_names)  # Overlapping local histories, not disjoint static private factors.
+        self.selector=DualNeuronSelector(model,args.spu_target_fraction)
+        self.candidate_names=tuple(self.selector.shapes);self.projector_names=self.selector.always_names
+        self.llm_names=tuple(self.selector.language.shapes);self.vision_names=tuple(self.selector.vision.shapes)
+        if set(self.params)!=set(self.candidate_names)|set(self.projector_names):raise ValueError('Unexpected trainable scope')
+        self.private_names=set(self.candidate_names)  # Overlapping local histories, not disjoint static private factors.
         self.global_state=cpu_copy(self.params)
-        self.client_states={c:{n:cpu_copy(self.global_state[n]) for n in self.llm_names} for c in self.counts}
+        self.client_states={c:{n:cpu_copy(self.global_state[n]) for n in self.candidate_names} for c in self.counts}
         self.generators={c:torch.Generator().manual_seed(seed_for(args.seed,args.unseen,c,'vlm_fedspu_neurons')) for c in self.counts}
         self.masks={c:self.selector.sample(g) for c,g in self.generators.items()}
         self.last_training_masks={};self.pending={};self.seen=set();self._active_client=None
@@ -43,9 +45,9 @@ class FedSPUVLM(FederatedVLM):
 
     def parameter_branches(self):
         return {'physical_model_reused':True,
-            'server':{'parameters':list(self.params),'LLM':'active_contributor_aggregation','projector':'full_FedAvg'},
-            'personal':{'parameters':list(self.llm_names),'private':True,
-                        'history':'FP32 full LLM candidate history; partial overwrite at broadcast',
+            'server':{'parameters':list(self.params),'backbones':'active_contributor_aggregation','projector':'full_FedAvg'},
+            'personal':{'parameters':list(self.candidate_names),'private':True,
+                        'history':'FP32 full visual/language candidate history; partial overwrite at broadcast',
                         'projector':'shared_global'},
             'selection':self.selector.contract()}
 
@@ -54,8 +56,8 @@ class FedSPUVLM(FederatedVLM):
         self._load(self.client_states[client])
 
     def _step(self,client,worker,count):
-        horizon=self.args.rounds*math.ceil(self.counts[client]/(self.args.micro_batch*self.args.accumulation))
-        lr=self.args.lr*schedule_scale(self.steps[client],horizon)
+        horizon=math.ceil(self.counts[client]/(self.args.micro_batch*self.args.accumulation))
+        lr=self.args.lr*round_schedule_scale(self.steps[client],self.completed_rounds,horizon)
         norm=worker.step(count,lr);self.steps[client]+=1
         return lr,norm
 
@@ -96,7 +98,7 @@ class FedSPUVLM(FederatedVLM):
             worker.close();self.optimizer=None
         # Retain just the active communication payloads until aggregation.
         cpu_coordinates=self.selector.coordinates(self.masks[client])
-        for n in self.llm_names:
+        for n in self.candidate_names:
             scatter(self.client_states[client][n],cpu_coordinates[n],update[n])
             self.union[client]+=update_coverage(self.ever[client],n,self.selector.shapes[n],cpu_coordinates[n])
             self.global_union+=update_coverage(self.ever_global,n,self.selector.shapes[n],cpu_coordinates[n])
@@ -109,8 +111,10 @@ class FedSPUVLM(FederatedVLM):
             'client':client,'answer_loss':loss_sum/tokens,'answer_tokens':tokens,'train_QA':images,
             'optimizer_steps_this_round':steps,'adam_step_min':min(adam_steps),'adam_step_max':max(adam_steps),
             'cumulative_steps':self.steps[client],'ending_lr':lr,'unclipped_last_grad_norm':grad_norm,
-            'seconds':elapsed,'active_LLM_parameters':self.selector.active_count,
-            'projector_parameters':self.selector.always_count,'neuron_fraction':self.selector.rate,
+            'seconds':elapsed,'active_LLM_parameters':self.selector.language.active_count,
+            'active_vision_parameters':self.selector.vision.active_count,
+            'active_backbone_parameters':self.selector.active_count,
+            'projector_parameters':self.selector.always_count,'neuron_fraction':self.selector.rate,'vision_neuron_fraction':self.selector.vision.rate,
             'mask_sha256':self.selector.digest(self.masks[client]),'optimizer_peak_state_bytes':optimizer_bytes,
             'visual_tokens_min':visual_min,'visual_tokens_max':visual_max}
         self._active_client=None
@@ -123,15 +127,16 @@ class FedSPUVLM(FederatedVLM):
         if self._active_client is not None or self.seen!=set(self.counts):
             raise ValueError('Aggregate only after all complete visible-client updates')
         coords={c:self.selector.coordinates(self.masks[c]) for c in self.counts}
-        covered=0
-        for name in self.llm_names:
+        covered=0;covered_visual=0
+        for name in self.candidate_names:
             # Stream one original tensor at a time: no full 7B numerator/denominator copies.
             numerator=torch.zeros_like(self.global_state[name]);denominator=torch.zeros_like(numerator)
             for client,count in self.counts.items():
                 index=index_tuple(coords[client][name])
                 numerator[index]+=self.pending[client][name]*count
                 denominator[index]+=count
-            active=denominator>0;covered+=int(active.sum())
+            active=denominator>0;count=int(active.sum());covered+=count
+            if name in self.vision_names:covered_visual+=count
             self.global_state[name][active]=numerator[active]/denominator[active]
         for name in self.projector_names:
             self.global_state[name].zero_()
@@ -144,7 +149,8 @@ class FedSPUVLM(FederatedVLM):
                 scatter(self.client_states[client][name],coordinate,gather(self.global_state[name],coordinate))
             self.communication['download']+=self.payload_bytes(selection)
         self.completed_rounds+=1;self.pending.clear();self.seen.clear()
-        self.last_aggregation={'round':self.completed_rounds,'covered_LLM_coordinates':covered,
+        self.last_aggregation={'round':self.completed_rounds,'covered_LLM_coordinates':covered-covered_visual,
+            'covered_vision_coordinates':covered_visual,'covered_backbone_coordinates':covered,
             'uncovered':'retain_previous_server','aggregation':'train_QA_weighted_over_active_contributors',
             'P_timing':'after_next_training_mask_partial_download',
             'training_masks':{c:self.selector.digest(s) for c,s in self.last_training_masks.items()},
@@ -171,22 +177,23 @@ class FedSPUVLM(FederatedVLM):
             'params':f'{active/1e6:.1f}M({100*active/reference:.2f}%)',
             'shared_parameters':active,'private_parameters_per_client':self.selector.candidate_count-self.selector.active_count,
             'gradient_candidate_parameters':dense,'physical_trainable_parameters':dense,
-            'client_LLM_history_parameters':self.selector.candidate_count,
+            'client_LLM_history_parameters':self.selector.language.candidate_count,
+            'client_vision_history_parameters':self.selector.vision.candidate_count,
             'inference_trainable_parameters':dense,'inference_params':f'{dense/1e6:.1f}M({100*dense/reference:.2f}%)',
             'communication':dict(self.communication),'communication_bytes':sum(self.communication.values()),
             'peak_cuda_bytes':self.peak_cuda_bytes,'peak_cuda_reserved_bytes':self.peak_cuda_reserved_bytes,
             'client_steps':dict(self.steps),'client_train_QA':dict(self.images),
             'client_answer_tokens':dict(self.tokens),'client_seconds':dict(self.seconds),'optimizer_device':self.args.optimizer_device,
             'activity':{'selector':self.selector.contract(),'active_update_parameters_per_round':active,
-                'cumulative_global_LLM_union':self.global_union,
-                'client_cumulative_LLM_union':dict(self.union),
+                'cumulative_global_backbone_union':self.global_union,
+                'client_cumulative_backbone_union':dict(self.union),
                 'client_cumulative_total_union':{c:n+(self.selector.always_count if self.completed_rounds else 0) for c,n in self.union.items()},
                 'mask_index_bytes_per_client':{c:self.selector.index_bytes(s) for c,s in self.masks.items()},
                 'bitpacked_coverage_bytes':sum(v.numel() for s in [self.ever_global,*self.ever.values()] for v in s.values()),
                 'optimizer_lifecycle':'new AdamW per client/round, no boundary moments',
                 'packed_optimizer_state_bytes_last_client':max((v['optimizer_peak_state_bytes'] for v in self.last_components.values()),default=0),
                 'implementation':'dense network derivatives, packed active accumulation; original FP32 masters and CPU client histories',
-                'global_evaluation_download':'missing global LLM complement only; temporary copy, never overwrite personal history'},
+                'global_evaluation_download':'missing global visual/language complement only; temporary copy, never overwrite personal history'},
             'last_aggregation':self.last_aggregation}
 
     def state_dict(self):
@@ -226,7 +233,7 @@ class FedSPUVLM(FederatedVLM):
                     raise ValueError(f'Invalid FP32 original parameter: {n}')
         parameters(state['global'],self.params)
         for c,count in self.counts.items():
-            parameters(state['clients'][c],self.llm_names);self.selector.validate(state['masks'][c])
+            parameters(state['clients'][c],self.candidate_names);self.selector.validate(state['masks'][c])
             generator=torch.Generator();generator.set_state(state['mask_rng'][c].cpu())
             expected=rounds*math.ceil(count/(self.args.micro_batch*self.args.accumulation))
             if (state['steps'][c]!=expected or state['images'][c]!=rounds*count
@@ -237,7 +244,7 @@ class FedSPUVLM(FederatedVLM):
                 if not torch.equal(gather(state['clients'][c][n],coordinate),gather(state['global'][n],coordinate)):
                     raise ValueError('Personal checkpoint has not completed partial broadcast')
         def coverage(values,expected):
-            if set(values)!=(set(self.llm_names) if rounds else set()):raise ValueError('Incomplete activity coverage')
+            if set(values)!=(set(self.candidate_names) if rounds else set()):raise ValueError('Incomplete activity coverage')
             for n,v in values.items():
                 if v.dtype!=torch.uint8 or v.ndim!=1 or v.numel()!=(self.params[n].numel()+7)//8:
                     raise ValueError('Invalid bit-packed activity state')

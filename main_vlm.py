@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single training entry for all 13 native LLaVA-Med/NeXT federated methods."""
+"""Single training entry for all 14 native LLaVA-Med/NeXT federated methods."""
 import argparse
 import fcntl
 import json
@@ -14,17 +14,24 @@ from util.vlm.protocol import (ROOT, BACKBONES,
 from util.common.benchmark_protocol import update_selection
 from datautil.vlm.vlm_split import ROOT as DATA_ROOT
 from datautil.vlm.vlm_unified import load_data, loader
-from util.vlm.registry import METHODS, family_for, protocol_for, reference_lr, factories_for
+from util.vlm.registry import SUPPORTED_METHODS, family_for, protocol_for, reference_lr, factories_for
+from util.vlm.optimization import REFERENCE_LR
 from network.VLM.unified import asset_identity
 from util.vlm.metrics import evaluate, evaluate_visible
 
 
 def add_prompt_arguments(parser):
     parser.add_argument('--prompt_projector',choices=('trainable',),default='trainable',
-        help='Prompt v2 always trains and shares the complete pretrained Projector')
+        help='Prompt always trains and shares the complete pretrained Projector')
     parser.add_argument('--fedpgp_rank',type=int,default=4)
     parser.add_argument('--fedpgp_mu',type=float,default=1.)
     parser.add_argument('--fedpgp_temperature',type=float,default=.5)
+    parser.add_argument('--fedpha_ratio',type=float,default=.8,
+        help='FedPHA released reduced-SVD ratio; cutoff=int(len(S)*(1-ratio))')
+    parser.add_argument('--fedpha_alpha',type=float,default=1.,
+        help='FedPHA push margin between normalized pre-answer context features')
+    parser.add_argument('--kgcoop_weight',type=float,default=1.,
+        help='f-KgCoOp feature knowledge loss weight; FLiP uses 1; 0 is an explicit ablation')
     parser.add_argument('--trip_experts',type=int,default=4)
     parser.add_argument('--trip_capacity_train',type=float,default=1.)
     parser.add_argument('--trip_capacity_infer',type=float,default=2.)
@@ -40,18 +47,32 @@ def add_adapter_arguments(parser):
         help='Ditto personal objective adds lambda/2 times summed squared distance to round-start global parameters')
     parser.add_argument('--ga_step_size',type=float,default=.2,
         help='FedDG-GA released accuracy-branch base step (visible validation feedback only)')
+    parser.add_argument('--blend_gamma',type=float,default=.09,
+        help='BLEND private-feature fusion fraction; paper main-experiment value 0.09')
+    parser.add_argument('--blend_lambda',type=float,default=.2,
+        help='BLEND fusion-CE weight; anchor CE weight is 1-lambda; paper default 0.2')
+    parser.add_argument('--blend_loss_chunk_tokens',type=int,default=128,
+        help='Memory chunk for exact answer-token vocabulary CE in both BLEND branches')
+    parser.add_argument('--mmapp_train_scale',type=float,default=.01,
+        help='MMA++ main Adapter residual scale; official cross-domain recipe')
+    parser.add_argument('--mmapp_test_scale',type=float,default=.005,
+        help='MMA++ fixed evaluation scale, recorded before validation or unseen evaluation')
+    parser.add_argument('--mmapp_weight',type=float,default=1.,
+        help='MMA++ per-QA visual/text scale consistency coefficient; official cross-domain recipe')
+    parser.add_argument('--mmapp_loss_chunk_tokens',type=int,default=128,
+        help='Memory chunk for exact MMA++ answer/EOS vocabulary CE')
 
 
 def add_selective_arguments(parser):
     parser.add_argument('--spu_target_fraction',type=float,default=2/32,
-        help='Target active scalar fraction inside LLM blocks; default matches two of 32 blocks, calibrated neuron rate about 0.25')
+        help='Target active scalar fraction in LLM blocks, default 2/32; visual budget separately matches two of the 23 effective CLIP blocks')
     parser.add_argument('--sel_balance',type=float,default=5.,
-        help='Layer FT joint-selection disagreement penalty; 5 follows the paper QA setting; 0 is an explicit ablation')
+        help='Historical Layer FT joint-selection penalty; fixed Last2 does not perform layer selection')
 
 
 def parse_args(argv=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
-    p.add_argument('--alg',choices=METHODS,default='fedavglora_vlm')
+    p.add_argument('--alg',choices=SUPPORTED_METHODS,default='fedavglora_vlm')
     p.add_argument('--backbone',choices=BACKBONES,default='llava_med')
     p.add_argument('--model_path',type=Path)
     p.add_argument('--vision_path',type=Path,default=ROOT/'checkpoints/VLM/clip-vit-large-patch14-336')
@@ -63,11 +84,12 @@ def parse_args(argv=None):
     p.add_argument('--seed',type=int,default=0)
     p.add_argument('--device',default='cuda')
     p.add_argument('--rounds',type=int,default=200)
-    p.add_argument('--micro_batch',type=int,default=2)
-    p.add_argument('--accumulation',type=int,default=64)
+    p.add_argument('--batch_size','--micro_batch',dest='micro_batch',type=int,default=64,
+        help='Physical QA batch size; formal runs use 64 without gradient accumulation')
+    p.add_argument('--accumulation',type=int,default=1)
     p.add_argument('--max_length',type=int,default=4096)
     p.add_argument('--lr',type=float)
-    p.add_argument('--projector_lr',type=float,default=2e-5)
+    p.add_argument('--projector_lr',type=float,default=REFERENCE_LR)
     p.add_argument('--optimizer_device',choices=('auto','cpu','model'),default='auto')
     p.add_argument('--gradient_checkpointing',action=argparse.BooleanOptionalAction,default=True)
     p.add_argument('--pego_lambda',type=float,default=1e-3)
@@ -94,18 +116,22 @@ def parse_args(argv=None):
     if not 1<=args.rounds<=200 or min(args.micro_batch,args.accumulation,args.max_length,args.pego_chunk_rows)<1:
         p.error('Invalid rounds, batch, sequence length or PEGO memory chunk size')
     if args.smoke_samples<0 or args.patience<1 or args.min_train_rounds<1:p.error('Invalid training budget')
-    if not args.smoke_samples and (args.rounds<50 or args.micro_batch!=2 or args.accumulation!=64 or args.max_length!=4096
+    if not args.smoke_samples and (args.rounds<50 or args.micro_batch!=64 or args.accumulation!=1 or args.max_length!=4096
                                    or args.min_train_rounds!=50 or args.patience!=40):
-        p.error('Formal protocol requires budget50..200, micro2 x accumulation64, length4096, minimum50 and patience40')
+        p.error('Formal protocol requires budget50..200, batch64 without gradient accumulation, length4096, minimum50 and patience40')
     if any(not math.isfinite(v) or v<=0 for v in (args.lr,args.projector_lr)) or not math.isfinite(args.pego_lambda) or args.pego_lambda<0:
         p.error('Learning rates must be finite/positive; PEGO coefficient finite/nonnegative')
     if family_for(args.alg)=='prompt':
         if min(args.fedpgp_rank,args.trip_experts,args.trip_cluster_iters,args.trip_cpu_threads,args.prompt_loss_chunk_tokens)<1:
             raise ValueError('Prompt rank/expert/iteration/chunk sizes must be positive')
         if args.trip_experts>1024 or args.trip_cache_size<0:raise ValueError('Invalid prompt routing budget')
-        if any(not math.isfinite(v) or v<0 for v in (args.fedpgp_mu,args.trip_anchor)):
+        if any(not math.isfinite(v) or v<0 for v in (args.fedpgp_mu,args.trip_anchor,args.kgcoop_weight)):
             raise ValueError('Prompt regularization coefficients must be finite and nonnegative')
         if not math.isfinite(args.fedpgp_temperature) or args.fedpgp_temperature<=0:raise ValueError('FedPGP temperature must be positive')
+        if not math.isfinite(args.fedpha_ratio) or not 0<args.fedpha_ratio<1:
+            raise ValueError('FedPHA SVD ratio must be finite and strictly between zero and one')
+        if not math.isfinite(args.fedpha_alpha) or args.fedpha_alpha<=0:
+            raise ValueError('FedPHA push margin must be finite and positive')
         if any(not math.isfinite(v) or v<1 for v in (args.trip_capacity_train,args.trip_capacity_infer)):
             raise ValueError('TRIP capacity factors must be finite and at least one')
     if family_for(args.alg)=='adapter':
@@ -252,7 +278,8 @@ def run(args,data=None,assets=None,model_factory=None,stop_after=None, *,
     overall={}
     for kind in ('All','Open','Closed'):
         values=[visible['G'][kind]['accuracy'],visible['P'][kind]['accuracy'],unseen[kind]['accuracy']]
-        overall[kind]={'accuracy':None if any(x is None for x in values) else sum(values)/3}
+        overall[kind]={'metric':recipe['evaluation']['metrics'][kind],
+                       'accuracy':None if any(x is None for x in values) else sum(values)/3}
     result={**identity,'fingerprint':fingerprint,'fold':args.unseen,'seed':args.seed,'best_round':best_round,'stopped_round':stopped_round,
         'selection_metric':selected_metric,'best_validation':selection['best'],
         'G':g,'P':personal,'U':u,'O':(g+personal+u)/3,

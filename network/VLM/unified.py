@@ -11,7 +11,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from network.VLM.unified_lora import inject, UnifiedLoRALinear
+from network.VLM.unified_lora import inject, inject_vision, UnifiedLoRALinear
 from util.vlm.protocol import BACKBONES, VISION, SHORT_ANSWER_EN, SHORT_ANSWER_ZH, sha256, digest
 
 
@@ -109,6 +109,13 @@ def apply_scope(model, method, seed, expected_layers=32):
         tower.forward = MethodType(_vision_forward, tower)
     else:
         layout = inject(model.model,method,seed,expected_layers)
+        tower = model.get_vision_tower()
+        visual_layout = inject_vision(tower,method,seed)
+        if expected_layers==32 and (len(visual_layout)!=46 or tower.config.hidden_size!=1024):
+            raise ValueError('Formal LoRA uses Q/V in the 23 effective CLIP ViT-L/14 blocks')
+        layout.extend(visual_layout)
+        # Native CLIPVisionTower.forward uses no_grad even when factors are trainable.
+        tower.forward = MethodType(_vision_forward,tower)
         model.model.mm_projector.requires_grad_(True)
     for p in model.parameters():
         p.data = p.data.to(dtype=torch.float32 if p.requires_grad else torch.bfloat16)
@@ -154,13 +161,14 @@ class UnifiedLLaVA(nn.Module):
         if self.tokenizer.pad_token_id is None: self.tokenizer.pad_token = self.tokenizer.unk_token or self.tokenizer.eos_token
         self.reference_parameters, self.layout = scope_factory(native_model,args.alg,args.seed,
             expected_layers=getattr(args,'expected_layers',32))
+        self.trainable_vision = any(p.requires_grad for p in native_model.get_vision_tower().parameters())
         self.hf_model.to(device=args.device)
         # Native code would silently slice the expanded image sequence at this value.
         self.hf_model.config.tokenizer_model_max_length = None
         self.hf_model.config.use_cache = False
         if args.gradient_checkpointing:
             self.hf_model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False})
-            if args.alg=='fedavg_vlm':
+            if self.trainable_vision:
                 self.hf_model.get_vision_tower().vision_tower.gradient_checkpointing_enable(
                     gradient_checkpointing_kwargs={'use_reentrant':False})
         from llava.conversation import conv_templates
@@ -237,7 +245,7 @@ class UnifiedLLaVA(nn.Module):
         self.hf_model.eval()
         if self.args.gradient_checkpointing:
             self.hf_model.model.training=True
-            if self.args.alg=='fedavg_vlm':
+            if getattr(self,'trainable_vision',False):
                 self.hf_model.get_vision_tower().vision_tower.vision_model.encoder.training=True
 
     def loss_sum(self,rows):

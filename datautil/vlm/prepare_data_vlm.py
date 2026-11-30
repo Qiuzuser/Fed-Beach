@@ -14,9 +14,9 @@ N_VLM_CLIENTS = 3  # each of four outer folds trains on three visible datasets
 
 
 class VQADataset(Dataset):
-    """Generic VQA dataset: returns (PIL_image, question_str, answer_str)."""
+    """Three-field training samples; evaluation also carries the source answer type."""
 
-    def __init__(self, records, img_dir=None, transform=None):
+    def __init__(self, records, img_dir=None, transform=None, return_answer_type=False):
         """
         records : list of dicts with keys: image (PIL or bytes or path), question, answer
         img_dir : if records['image'] is a filename, prepend this directory
@@ -24,6 +24,7 @@ class VQADataset(Dataset):
         self.records = records
         self.img_dir = img_dir
         self.transform = transform
+        self.return_answer_type = return_answer_type
 
     def __len__(self):
         return len(self.records)
@@ -53,13 +54,21 @@ class VQADataset(Dataset):
         if self.transform is not None:
             image = self.transform(image)
 
-        return image, rec['question'], rec['answer']
+        sample = (image, rec['question'], rec['answer'])
+        if self.return_answer_type:
+            kind = str(rec.get('answer_type', '')).upper()
+            if kind not in ('OPEN', 'CLOSED'):
+                raise ValueError(f"Missing or invalid answer_type for VQA record {rec.get('id', idx)}")
+            return (*sample, kind)
+        return sample
 
 
 def vlm_collate_fn(batch):
-    """Collate (PIL_img, question, answer) tuples into a batch."""
-    images, questions, answers = zip(*batch)
-    return list(images), list(questions), list(answers)
+    """Preserve answer types for evaluation without changing training batches."""
+    width = len(batch[0])
+    if width not in (3, 4) or any(len(sample) != width for sample in batch):
+        raise ValueError('Inconsistent VQA sample fields')
+    return tuple(list(column) for column in zip(*batch))
 
 
 def fed_vqa_vlm(args):
@@ -79,7 +88,7 @@ def fed_vqa_vlm(args):
     args.train_sample_counts = [len(sources[name]['train']) for name in visible]
 
     def loader(rows, train=False, client=-1):
-        return DataLoader(VQADataset(rows, img_dir=str(root)), batch_size=args.batch,
+        return DataLoader(VQADataset(rows, img_dir=str(root), return_answer_type=not train), batch_size=args.batch,
             shuffle=train, drop_last=False, num_workers=0, collate_fn=vlm_collate_fn,
             generator=torch.Generator().manual_seed(seed_for(args.seed, 'vlm_data', unseen, client, train)))
 

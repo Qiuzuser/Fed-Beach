@@ -2,6 +2,7 @@
 import math
 import numpy as np
 import torch
+from util.vlm.optimization import adamw
 
 
 def index_tuple(coordinates):
@@ -32,7 +33,7 @@ class RoundMaskedAdamW:
             raise ValueError('FedSPU original trainable masters must be FP32')
         self.active={n:torch.nn.Parameter(gather(p.detach(),coordinates.get(n)).to(
             device=device or p.device,copy=True)) for n,p in parameters.items()}
-        self.optimizer=torch.optim.AdamW(self.active.values(),lr=lr,betas=(.9,.999),eps=1e-8,weight_decay=0.)
+        self.optimizer=adamw(self.active,lr)
         for name,p in parameters.items():
             p.grad=None
             def collect(parameter,name=name):

@@ -119,7 +119,7 @@ def prepare(options):
         '再同步到 BF16 计算副本，客户端/服务器保存及传输 FP32 参数。聚合规则不变。\n\n'
         '固定相同源权重、RNG、数据、客户端顺序及超参数；每轮记录 loss、采样顺序校验和、RNG 校验和。'
         '每 10 轮及结束保存恢复断点，每 5 轮完整评估。本次只有一个评估点，best 权重即固定终点权重。\n'
-        '评估为 Normalized EM-ACC：G/P 使用本折三个源数据集测试集的宏平均，U 使用完整留出数据集；'
+        '评估为 Open Recall / Closed Acc / 题数加权 All：G/P 使用本折三个源数据集测试集的宏平均，U 使用完整留出数据集；'
         'O=(G+P+U)/3。验证集 G_val/P_val 与测试集 G/P 分开记录。\n\n'
         'fp32/ 和 bf16/ 各自保存 config、recipe、checkpoint、loss.csv/png、metrics.csv、日志与资源记录；'
         '完成后 comparison.json/csv 和 loss_comparison.png 汇总差值。通信量只计本次续训，'

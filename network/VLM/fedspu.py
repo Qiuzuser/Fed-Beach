@@ -1,16 +1,46 @@
-"""Original Mistral parameters with FedSPU neuron endpoints; no added modules."""
+"""Original CLIP/Mistral parameters with FedSPU neuron endpoints; no added modules."""
 import hashlib
 import math
+from types import MethodType
 
 import torch
 from torch import nn
 
-from network.VLM.unified import UnifiedLLaVA
+from network.VLM.unified import UnifiedLLaVA, _vision_forward
 
 
 BLOCK_NAMES = ('self_attn.q_proj.weight', 'self_attn.k_proj.weight', 'self_attn.v_proj.weight',
                'self_attn.o_proj.weight', 'mlp.gate_proj.weight', 'mlp.up_proj.weight',
                'mlp.down_proj.weight', 'input_layernorm.weight', 'post_attention_layernorm.weight')
+
+VISION_BLOCK_NAMES = tuple(f'{module}.{kind}' for module in (
+    'self_attn.q_proj','self_attn.k_proj','self_attn.v_proj','self_attn.out_proj',
+    'mlp.fc1','mlp.fc2','layer_norm1','layer_norm2') for kind in ('weight','bias'))
+
+
+def visual_block_info(model, expected_layers=32):
+    tower=model.get_vision_tower()
+    layers=tower.vision_tower.vision_model.encoder.layers
+    selected=int(tower.select_layer)
+    count=selected if selected>=0 else len(layers)+1+selected
+    if not 1<=count<=len(layers):raise ValueError('Selective needs effective CLIP block features')
+    if expected_layers==32 and (count!=23 or tower.config.hidden_size!=1024):
+        raise ValueError('Formal Selective uses the 23 effective CLIP ViT-L/14 blocks')
+    if any(set(dict(b.named_parameters()))!=set(VISION_BLOCK_NAMES) for b in layers[:count]):
+        raise ValueError('Unexpected original CLIP block parameters')
+    prefix=next(name+'.' for name,module in model.named_modules() if module is layers)
+    return tower,layers,count,prefix
+
+
+def enable_visual_blocks(model, indices, expected_layers=32):
+    tower,layers,count,prefix=visual_block_info(model,expected_layers)
+    indices=tuple(indices)
+    if any(i<0 or i>=count for i in indices):raise ValueError('Selected visual block is outside the feature path')
+    for i in indices:layers[i].requires_grad_(True)
+    # Native LLaVA freezes its entire vision forward with no_grad by default.
+    tower.forward=MethodType(_vision_forward,tower)
+    return [{'encoder':'vision','block':i,'parameters':[f'{prefix}{i}.{n}' for n in VISION_BLOCK_NAMES]}
+            for i in indices]
 
 
 def apply_fedspu_scope(model, method, seed, expected_layers=32):
@@ -30,19 +60,21 @@ def apply_fedspu_scope(model, method, seed, expected_layers=32):
     for block in model.model.layers:
         if set(dict(block.named_parameters()))!=set(BLOCK_NAMES):
             raise ValueError('Unexpected original Decoder Block parameter layout')
+    _,_,visual_count,_=visual_block_info(model,expected_layers)
     reference=sum(p.numel() for p in model.parameters())
     model.requires_grad_(False)
     model.model.layers.requires_grad_(True)
+    visual_layout=enable_visual_blocks(model,range(visual_count),expected_layers)
     projector.requires_grad_(True)
     for p in model.parameters():
         p.data=p.data.to(dtype=torch.float32 if p.requires_grad else torch.bfloat16)
     layout=[{'block':i,'parameters':[f'model.layers.{i}.{n}' for n in BLOCK_NAMES]}
             for i in range(len(model.model.layers))]
-    return reference,layout
+    return reference,layout+visual_layout
 
 
 class FedSPULLaVA(UnifiedLLaVA):
-    layout_kind='original_decoder_candidates'
+    layout_kind='original_visual_and_decoder_candidates'
 
     def __init__(self,args,native_model=None,tokenizer=None,processor=None):
         super().__init__(args,native_model,tokenizer,processor,scope_factory=apply_fedspu_scope)
@@ -57,7 +89,7 @@ class MistralNeuronSelector:
     version='mistral_fedspu_neuron_endpoints_v1'
     prefix='hf_model.model.layers.'
 
-    def __init__(self,model,target_fraction=2/32):
+    def __init__(self,model,target_fraction=2/32,allow_visual_candidates=False):
         if not math.isfinite(target_fraction) or not 0<target_fraction<=1:
             raise ValueError('spu_target_fraction must be in (0,1]')
         config=model.hf_model.config
@@ -70,7 +102,8 @@ class MistralNeuronSelector:
         blocks=model.hf_model.model.layers
         self.hidden=[b.mlp.gate_proj.out_features for b in blocks]
         self.shapes={n:tuple(p.shape) for n,p in model.named_parameters() if n.startswith(self.prefix)}
-        self.always_names=tuple(n for n,p in model.named_parameters() if p.requires_grad and n not in self.shapes)
+        self.always_names=tuple(n for n,p in model.named_parameters() if p.requires_grad and n not in self.shapes
+                               and not (allow_visual_candidates and '.vision_model.encoder.layers.' in n))
         if not self.always_names or any('mm_projector.' not in n for n in self.always_names):
             raise ValueError('Only the complete Projector is always active')
         self.always_count=sum(p.numel() for n,p in model.named_parameters() if n in self.always_names)
@@ -154,3 +187,100 @@ class MistralNeuronSelector:
                 'candidate_parameters':self.candidate_count,'active_parameters':self.active_count,
                 'projector_parameters':self.always_count,'heads':self.heads,'kv_heads':self.kv_heads,
                 'head_dim':self.head_dim,'shapes':self.shapes,'always_names':self.always_names}
+
+
+class CLIPNeuronSelector:
+    """Original CLIP channels: Q/K/V heads, residuals, FFN units and their biases."""
+    number=staticmethod(MistralNeuronSelector.number)
+
+    def __init__(self,model):
+        native=model.hf_model
+        tower,layers,count,prefix=visual_block_info(native,len(native.model.layers))
+        self.prefix='hf_model.'+prefix
+        self.dim=tower.config.hidden_size
+        self.heads=tower.config.num_attention_heads
+        self.head_dim=self.dim//self.heads
+        self.hidden=[b.mlp.fc1.out_features for b in layers[:count]]
+        self.shapes={f'{self.prefix}{i}.{n}':tuple(p.shape) for i,b in enumerate(layers[:count])
+                     for n,p in b.named_parameters()}
+        self.candidate_count=sum(math.prod(s) for s in self.shapes.values())
+        self.target_count=sum(p.numel() for b in layers[max(0,count-2):count] for p in b.parameters())
+        sizes={self.dim,self.head_dim,*self.hidden}
+        rates={k/n for n in sizes for k in range(1,n+1)}
+        self.rate=min(rates,key=lambda r:(abs(self.count_for_rate(r)-self.target_count),r))
+        self.active_count=self.count_for_rate(self.rate)
+
+    def counts(self,rate=None):
+        rate=self.rate if rate is None else rate
+        r=self.number(self.dim,rate);q=self.heads*self.number(self.head_dim,rate)
+        result={}
+        for i,size in enumerate(self.hidden):
+            h=self.number(size,rate)
+            values=(q*r,q,q*r,q,q*r,q,r*q,r,h*r,h,r*h,r,r,r,r,r)
+            result.update({f'{self.prefix}{i}.{n}':c for n,c in zip(VISION_BLOCK_NAMES,values)})
+        return result
+
+    def count_for_rate(self,rate):
+        r=self.number(self.dim,rate);q=self.heads*self.number(self.head_dim,rate)
+        return sum(4*r*q+2*r*self.number(h,rate)+3*q+self.number(h,rate)+6*r for h in self.hidden)
+
+    def sample(self,generator):
+        def draw(size):return torch.randperm(size,generator=generator)[:self.number(size,self.rate)].sort().values
+        return {'residual':draw(self.dim),'blocks':[
+            {'head_channels':draw(self.head_dim),'ffn_hidden':draw(h)} for h in self.hidden]}
+
+    validate=MistralNeuronSelector.validate
+    index_tensors=staticmethod(MistralNeuronSelector.index_tensors)
+
+    def coordinates(self,selection,device='cpu'):
+        r=selection['residual'].to(device);result={}
+        for i,group in enumerate(selection['blocks']):
+            d=group['head_channels'].to(device);h=group['ffn_hidden'].to(device)
+            q=(torch.arange(self.heads,device=device)[:,None]*self.head_dim+d).flatten()
+            endpoints=((q,r),(q,),(q,r),(q,),(q,r),(q,),(r,q),(r,),
+                       (h,r),(h,),(r,h),(r,),(r,),(r,),(r,),(r,))
+            result.update({f'{self.prefix}{i}.{n}':v for n,v in zip(VISION_BLOCK_NAMES,endpoints)})
+        return result
+
+    def contract(self):
+        return {'target_complete_blocks':min(2,len(self.hidden)),'target_parameters':self.target_count,
+                'neuron_fraction':self.rate,'candidate_parameters':self.candidate_count,
+                'active_parameters':self.active_count,'heads':self.heads,'head_dim':self.head_dim,'shapes':self.shapes}
+
+
+class DualNeuronSelector:
+    version='clip_mistral_fedspu_neuron_endpoints_v2'
+
+    def __init__(self,model,target_fraction=2/32):
+        self.language=MistralNeuronSelector(model,target_fraction,allow_visual_candidates=True)
+        self.vision=CLIPNeuronSelector(model)
+        self.shapes={**self.language.shapes,**self.vision.shapes}
+        self.always_names=self.language.always_names;self.always_count=self.language.always_count
+        self.candidate_count=self.language.candidate_count+self.vision.candidate_count
+        self.active_count=self.language.active_count+self.vision.active_count
+        self.rate=self.language.rate
+
+    def counts(self):return {**self.language.counts(),**self.vision.counts()}
+
+    def sample(self,generator):
+        return {'language':self.language.sample(generator),'vision':self.vision.sample(generator)}
+
+    def validate(self,selection):
+        if not isinstance(selection,dict) or set(selection)!={'language','vision'}:
+            raise ValueError('Incomplete dual-encoder FedSPU selection')
+        self.language.validate(selection['language']);self.vision.validate(selection['vision'])
+
+    def coordinates(self,selection,device='cpu'):
+        return {**self.language.coordinates(selection['language'],device),
+                **self.vision.coordinates(selection['vision'],device)}
+
+    def index_tensors(self,selection):
+        return self.language.index_tensors(selection['language'])+self.vision.index_tensors(selection['vision'])
+
+    index_bytes=MistralNeuronSelector.index_bytes
+    digest=MistralNeuronSelector.digest
+
+    def contract(self):
+        return {'version':self.version,'language':self.language.contract(),'vision':self.vision.contract(),
+                'candidate_parameters':self.candidate_count,'active_parameters':self.active_count,
+                'projector_parameters':self.always_count,'always_names':self.always_names,'shapes':self.shapes}

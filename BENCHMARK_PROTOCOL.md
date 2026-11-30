@@ -1,5 +1,7 @@
 # 联邦微调实验协议（version 3）
 
+**2026-11-30 当前 VLM 协议：**两个LLaVA骨干分别运行1个全参数、3个LoRA、4个Prompt、3个Adapter、3个Selective，共14方法，每骨干4折、默认单档LR=1e-4，共56次训练。主参数与完整共享Projector均为1e-4，AdamW betas=(.9,.98)、eps=1e-8、普通权重衰减.01，物理batch64、累积1次，每客户端每轮重建优化器和10% warmup＋线性衰减日程。Open采用LLaVA-Med词Recall，Closed采用规范化参考答案子串Acc，两类按题数加权得到All，再对可见客户端宏平均。LoRA使用CLIP有效23层＋Mistral32层的Q/V低秩参数；Adapter在两端23＋32个完整Block输出插入；Last2/SPIDER选择视觉21/22与语言30/31，FedSPU在两端分别选择原始参数；上述三类均完整训练Projector。PromptFL/FedPHA/f-KgCoOp/TRIP仅训练输入端软提示＋Projector，原始视觉塔和LLM冻结。全参/LoRA、Adapter、Selective为v5，Prompt为v4；下文VLM v2/v3训练范围和旧指标属于历史记录。当前入口及命令以[README](README.md)、[VLM上下文](VLM_AGENT_CONTEXT.md)、`util/vlm/registry.py`和各范式协议代码为准。
+
 **2026-11-28 当前 SAM/MedSAM 协议：** `sam_unified_mask0_adamw_cosine_v4`。原生 mask0、无新增任务头；普通 BCE＋soft Dice（1:1、平方分母、平滑1e-5、逐图计算后平均）。统一 AdamW lr=1e-4、betas=(0.9,0.999)、eps=1e-8、weight_decay=0.1，按每客户端/分支累计优化步数余弦降至1e-6，总周期200个本地 epoch；无 warmup、无梯度裁剪，优化器与调度状态跨轮保留且不参与聚合。FedSA 仅聚合 A，B 私有，G/U 临时等权平均 B，不再训练或选择额外任务头。Prompt 主组合为 FedVPT、Ditto–VPT、TRIP；Adapter 为 FedAvg–Adapter、Ditto–Adapter、FedSDAF；Selective 为 FedLastK、FedSPU、FedSPIDER。FedLastK 使用编码器6＋解码器2＋完整 neck；FedSDAF 使用192/64维私有交互，18.27M可训练参数。下文标注 legacy 或旧 SAM/Fundus 的段落保留历史来源，当前执行范围以 `util/sam/protocol.py`、方法实现和结果身份信息为准。
 
 **2026-11-05 当前CLIP分类协议：** FedAvg全参、LoRA三方法、PromptFL/PromptFolio/TRIP-CLIP、
@@ -50,7 +52,7 @@ SAM Selective历史GPS对照`fedavggps_sam`：按源客户端训练图像平均�
 
 当前 CLIP/VLM 实验使用以下协议。旧实验结果不会因更新代码而自动符合此协议；新启动脚本使用 `CLIP_v3/`、`VLM_v3/`，断点恢复校验协议版本和配置。
 
-VLM 当前保留 FedAvg 全参数基线与 LoRA、Prompt、Adapter、Selective 各3种方法，共13种；完整分组、命令名称及旧方法归档见[当前VLM方法表](docs/VLM_METHODS.md)。
+以下VLM v2/v3配置保留历史来源；当前14方法、双端微调与评分以本文开头的2026-11-30说明为准。当时为FedAvg全参数基线与四类各3种方法，共13种。
 
 VLM LoRA v2统一224处Q/K/V/O、gate/up/down注入；普通/FedSA为r=alpha=16，PEGO为4×rank4，全部scale=1、dropout=0，A为对齐Kaiming初值、B为0。完整训练预训练Projector。FedAvg/PEGO按训练QA数聚合全部A/B及Projector；FedSA只聚合A/Projector，B私有，G/U临时等权平均B且不回写。统一持久客户端AdamW：A/B lr=1e-4、Projector lr=2e-5、betas=(.9,.999)、eps=1e-8、wd=0、3% warmup+cosine、clip=1。PEGO保留精确分块Preserve/Diversify L1目标。详见[LoRA统一框架](docs/VLM_UNIFIED_FULL_LORA.md)。
 
@@ -58,11 +60,11 @@ VLM Prompt v2统一16个图像序列后的浅层提示，完整训练并共享Pr
 
 上述两个v2框架按角色选模：FedSA/FedPGP用P_val，其他方法用G_val；G/P平均只诊断。每轮广播后验证，未舍入严格新高保存，0.001只控制早停参考；最大200、最少50轮、40次不改善早停，last每10轮及结束补存。旧平均选模/冻结Projector版本不能恢复为v2结果。
 
-VLM Adapter当前仅保留 `fedavgadapter_vlm`、`ditto_vlm`、`feddgga_vlm`，统一使用32个FFN输出Adapter与完整预训练Projector，BF16 autocast及FP32主参数/梯度/AdamW状态。FedAvg按训练QA数加权；Ditto仅聚合上传分支、保留完整私有分支；FedDG-GA以可见validation的本地/聚合后全局Normalized EM差值调整下一轮权重，Adapter与Projector使用同一动态权重，P=G。Adapter v2按最新要求：FedAvg/GA使用G_val、Ditto使用P_val选模及早停，G/P平均仅诊断，test/U不进入GA。入口与细节见[Adapter](docs/VLM_UNIFIED_ADAPTER.md)、[Ditto](docs/VLM_DITTO_ADAPTER.md)、[GA](docs/VLM_FEDDG_GA_ADAPTER.md)。
+VLM Adapter当前默认为 `fedavgadapter_vlm`、`blend_vlm`、`mmapp_vlm`，共同采用32个LLM FFN输出插入点、完整预训练Projector和v3公共优化设置（AdamW lr=1e-4、batch64、每客户端每轮重建状态、10% warmup及线性衰减）。BLEND使用P_val，FedAvgAdapter与MMA++使用G_val。MMA++只在LLM中为图像／文本token设置独立上下投影、共享256维中间投影，答案/EOS CE按token数归一化，停止梯度参考的尺度一致性按QA数归一化；训练尺度.01、推理尺度.005、权重1来自官方跨域配置。推理尺度在运行身份中预先固定，U不参与训练、调参或选模。所有MMA++ Adapter与Projector按训练QA数FedAvg，P=G。Ditto和FedDG-GA保留显式历史入口。细节见[统一框架](docs/VLM_UNIFIED_ADAPTER.md)、[BLEND](docs/VLM_BLEND.md)、[MMA++](docs/VLM_MMA_PLUS_PLUS.md)。
 
-VLM Selective三方法现共用原生Med/NeXT双骨干v2框架：非量化BF16 autocast、持久FP32主参数/梯度/Adam状态、关闭TF32。每客户端每轮重建AdamW，LLM/Projector参考LR均2e-5，betas=(.9,.999)、eps=1e-8、wd=0；3% warmup+cosine按累计正式步数推进、clip=1，micro2×累积64，完整本地epoch1。四源留一、每轮聚合广播后验证，G/U方法选G_val、P方法选P_val，严格最佳保存与min_delta=.001早停计数分离。最大200轮、最少50、patience40，完整状态每10轮及结束保存。见[VLM Selective统一框架](docs/VLM_UNIFIED_SELECTIVE.md)。
+VLM Selective当前默认三方法为FedAvg＋Last2／FedSPU／SPIDER，共用原生Med/NeXT双骨干v3框架。非量化BF16 autocast、FP32主参数/梯度/Adam moments、关闭TF32；每客户端每轮重建AdamW并丢弃轮末状态。LLM/Projector参考LR均1e-4、betas=(.9,.98)、eps=1e-8，普通矩阵wd=.01而bias/RMSNorm为0；10% warmup＋本地线性衰减至0、clip=1，实际batch64、累计1次，每轮本地epoch1。四源留一、每轮广播后验证，Last2/SPIDER用G_val、FedSPU用P_val；最大200轮、最少50、patience40，严格新高保存与min_delta=.001早停参考分开。见[VLM Selective统一框架](docs/VLM_UNIFIED_SELECTIVE.md)。
 
-Layer FT每轮训练集梯度探测，不更新权重，服务器联合选择每源2个完整Block；默认λ=5取论文QA设置。按选中贡献客户端的训练QA数聚合各层，共享完整Projector，更新并集广播，P=G。探测额外train epoch、分数/索引传输及全部候选FP32历史计入成本。
+FedAvg＋Last2固定训练LLM最后两个完整Decoder Block（索引30/31，含Attention、MLP和块内RMSNorm）及完整共享Projector，冻结视觉塔、前30层、embedding、块外最终RMSNorm、LM head和NeXT image_newline。全部更新参数按训练QA数FedAvg、完整广播，P=G；无梯度探测、动态选层或锚点混合。更新总量457,203,712，与FedSPU默认每轮活动量相差49,152。动态Layer FT保留显式历史入口，退出默认矩阵。见[Last2说明](docs/VLM_FedAvg_Last2.md)。
 
 FedSPU在32个Blocks随机选择活动神经元及关联坐标，默认按2/32标量预算校准p=.25，完整Projector共享。活动贡献客户端之间逐坐标QA加权，未覆盖服务器值保留，部分广播保留个人历史；P用个人模型，G/U用服务器。额外G补集下载计入通信，不覆盖私有历史。机制见[FedSPU](docs/VLM_FedSPU.md)。
 
@@ -180,6 +182,6 @@ CLIP-AST（`clipast`）保留显式入口：当前`main_clip.py`仅使用视觉1
 
 当前模型启动入口为`run_biomedclip_benchmark.sh`、`run_openai_clip_benchmark.sh`、`run_llava_med_benchmark.sh`、`run_llava_next_benchmark.sh`、`run_sam_benchmark.sh`、`run_medsam_benchmark.sh`。两个CLIP入口分别固定BiomedCLIP和OpenAI CLIP，接口均为`bash 脚本 GPU_IDS [all|lora|full_lora|prompt|adapter|selective|方法名] [all|0..5] [额外选项]`。默认运行Fed-ISIC2019的13方法×6折＝78项实验；全参固定基础lr=0.00001，LoRA及默认Adapter三方法固定基础lr=0.001，默认Prompt三方法固定基础lr=0.0006，上述方法统一weight_decay=0.1、每折单档，其余方法每折0.3×/1×/3×参考学习率搜索，共114次训练；只用可见validation选型。共用`tools/clip/run_clip_benchmark.sh`与`tools/clip/run_clip_unified.py`，按各范式统一配置运行FP32、batch32、每轮验证和200/50/40预算。可用`CLIP_UNIFIED_PYTHON`、`CLIP_UNIFIED_DATA_ROOT`、`CLIP_UNIFIED_ASSETS`、`CLIP_UNIFIED_SAVE_DIR`及`--seed`覆盖环境和路径；结果为`result/CLIP/<骨干>/<方法>/unseenN_seedS/`。`CLIP_PLAN_ONLY=1`只打印计划。旧ISIC配方入口移至`tools/clip/run_isic_legacy_benchmark.sh`，与当前两个模型入口分开。
 
-VLM当前仅有两个shell实验入口：`run_llava_med_benchmark.sh`与`run_llava_next_benchmark.sh`。接口均为`GPU_ID [all|full|full_lora|lora|prompt|adapter|selective|方法名] [all|0..3] [额外选项]`，骨干固定；默认all运行全参数及四范式共13方法，每骨干四折三档LR共156次候选训练。单GPU串行客户端，两个模型队列可在不同GPU同时运行；`--plan_only`或`VLM_PLAN_ONLY=1`仅打印计划。`VLM_PYTHON`、`VLM_DATA_ROOT`、`VLM_ASSETS`、`VLM_SAVE_DIR`、`VLM_SEED`可配置；按各范式当前v2协议执行。旧分散shell与队列删除，内部训练实现与已有结果保留。见[启动说明](docs/VLM_LAUNCHERS.md)。SAM-B统一入口为`run_sam_benchmark.sh`，MedSAM统一入口为`run_medsam_benchmark.sh`，共用`tools/sam/run_sam_benchmark.sh`的任务配置与调度。接口为`bash 脚本 GPU_IDS [all|lora|full_lora|prompt|adapter|selective|方法名] [all|0..6]`；默认Nuclei七域、unified配方，每骨干13方法×7折＝91项。骨干由脚本固定；共享`SAM_PYTHON`、`SAM_DATA_ROOT`、`SAM_SPLIT_DIR`、`SAM_SAVE_DIR`、`SAM_SEED`配置，SAM和MedSAM权重分别使用`SAM_CHECKPOINT`与`MEDSAM_CHECKPOINT`。默认结果为`result/SAM/nuclei_70_10_20/sam_unified_v1/{sam,medsam}/<方法>/`，各骨干汇总至自身`results.md`；`SAM_PLAN_ONLY=1`只输出计划。各脚本默认启用兼容checkpoint恢复，重复调用同一命令即可续训。Slurm直接用`sbatch`加本集群资源选项提交相应脚本。`--help` 可查看方法清单，不会启动训练。
+VLM当前仅有两个shell实验入口：`run_llava_med_benchmark.sh`与`run_llava_next_benchmark.sh`。接口均为`GPU_ID [all|full|full_lora|lora|prompt|adapter|selective|方法名] [all|0..3] [额外选项]`，骨干固定；默认all运行全参数及四范式共13方法，每骨干四折单档参考LR=1e-4，共52次训练，默认关闭学习率搜索。单GPU串行客户端，两个模型队列可在不同GPU同时运行；`--plan_only`或`VLM_PLAN_ONLY=1`仅打印计划。`VLM_PYTHON`、`VLM_DATA_ROOT`、`VLM_ASSETS`、`VLM_SAVE_DIR`、`VLM_SEED`可配置；按各范式当前v3协议执行。旧分散shell与队列删除，内部训练实现与已有结果保留。见[启动说明](docs/VLM_LAUNCHERS.md)。SAM-B统一入口为`run_sam_benchmark.sh`，MedSAM统一入口为`run_medsam_benchmark.sh`，共用`tools/sam/run_sam_benchmark.sh`的任务配置与调度。接口为`bash 脚本 GPU_IDS [all|lora|full_lora|prompt|adapter|selective|方法名] [all|0..6]`；默认Nuclei七域、unified配方，每骨干13方法×7折＝91项。骨干由脚本固定；共享`SAM_PYTHON`、`SAM_DATA_ROOT`、`SAM_SPLIT_DIR`、`SAM_SAVE_DIR`、`SAM_SEED`配置，SAM和MedSAM权重分别使用`SAM_CHECKPOINT`与`MEDSAM_CHECKPOINT`。默认结果为`result/SAM/nuclei_70_10_20/sam_unified_mask0_adamw_cosine_v4/{sam,medsam}/<方法>/`，各骨干汇总至自身`results.md`；`SAM_PLAN_ONLY=1`只输出计划。各脚本默认启用兼容checkpoint恢复，重复调用同一命令即可续训。Slurm直接用`sbatch`加本集群资源选项提交相应脚本。`--help` 可查看方法清单，不会启动训练。
 
-VLM EM归一化规则：小写、去除ASCII标点、合并连续空白后比较完整字符串。中文问答保留原文，不翻译，也不将同义词视为完全匹配。
+VLM当前v4评分：Open采用LLaVA-Med原版词Recall；Closed先小写并按原版normalize_word规范化，再判断非空参考答案是否为预测子串，适用于全部Closed答案；All按Open/Closed题数加权。G/P仍在客户端内计分后等权平均；G/U角色按G_val、P角色按P_val的All选模。规则与版本隔离见[评分协议](docs/VLM_EVALUATION.md)。

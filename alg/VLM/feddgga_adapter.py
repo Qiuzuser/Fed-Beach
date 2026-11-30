@@ -45,7 +45,7 @@ class FedDGGAAdapter(FedAvgAdapter):
         all_scores = metrics['All']
         score, count = all_scores['accuracy'], all_scores['count']
         if not isinstance(count, int) or count < 1 or not math.isfinite(score) or not 0 <= score <= 1:
-            raise ValueError('GA requires a nonempty validation set and Normalized EM in [0,1]')
+            raise ValueError('GA requires a nonempty validation set and VQA All score in [0,1]')
         return float(score), count
 
     def observe_client_validation(self, client, metrics, seconds):
@@ -93,7 +93,7 @@ class FedDGGAAdapter(FedAvgAdapter):
     def efficiency(self):
         result = super().efficiency()
         result['ga_feedback'] = {
-            'metric': 'visible validation All Normalized EM',
+            'metric': 'visible validation QA-weighted Open Recall + Closed Acc',
             'additional_local_validation_QA': {
                 c: sum(r['local_validation'][c]['QA'] for r in self.ga_history) for c in self.counts},
             'additional_local_validation_seconds': {

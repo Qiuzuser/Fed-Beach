@@ -1,8 +1,9 @@
-"""Serial-client FedAvg/FedSA/PEGO with persistent FP32 Adam and token accumulation."""
+"""Serial-client FedAvg/FedSA/PEGO with fresh FP32 AdamW for each local epoch."""
 import math
 import time
 import torch
-from util.vlm.protocol import cpu_copy, contract, schedule_scale
+from util.vlm.protocol import cpu_copy, contract
+from util.vlm.optimization import adamw, round_schedule_scale
 
 
 class FederatedVLM:
@@ -18,17 +19,9 @@ class FederatedVLM:
         self.global_state={n:cpu_copy(self.params[n]) for n in self.shared_names}
         self.private={c:{n:cpu_copy(self.params[n]) for n in self.private_names} for c in self.counts}
         self.opt_params={n:torch.nn.Parameter(cpu_copy(p)) for n,p in self.params.items()} if args.optimizer_device=='cpu' else self.params
-        groups=[]
-        for projector in (False,True):
-            selected=[p for n,p in self.opt_params.items() if ('mm_projector.' in n)==projector]
-            if selected:groups.append({'params':selected,'lr':args.projector_lr if projector else args.lr,
-                                        'reference_lr':args.projector_lr if projector else args.lr})
-        self.optimizer=torch.optim.AdamW(groups,betas=(.9,.999),eps=1e-8,weight_decay=0.)
-        initial=cpu_copy(self.optimizer.state_dict())
-        self._optimizer_template=cpu_copy(initial)
-        names_by_id={id(p):n for n,p in self.opt_params.items()}
-        self._optimizer_names=[[names_by_id[id(p)] for p in group['params']] for group in self.optimizer.param_groups]
-        self.optimizers={c:cpu_copy(initial) for c in self.counts}
+        self.optimizer=self._new_optimizer()
+        # Round-boundary checkpoints retain no client Adam moments or schedule state.
+        self.optimizers={c:{} for c in self.counts}
         self.steps={c:0 for c in self.counts};self.images={c:0 for c in self.counts}
         self.tokens={c:0 for c in self.counts};self.seconds={c:0. for c in self.counts}
         self.completed_rounds=0;self.seen=set();self.accumulator=None
@@ -37,6 +30,9 @@ class FederatedVLM:
         self.peak_cuda_bytes=0;self.peak_cuda_reserved_bytes=0
 
     def experiment_contract(self):return contract(self.args)
+
+    def _new_optimizer(self):
+        return adamw(self.opt_params,self.args.lr,self.args.projector_lr)
 
     def aggregation_weight(self, client, name):return self.counts[client]/sum(self.counts.values())
 
@@ -61,7 +57,7 @@ class FederatedVLM:
         if self.args.optimizer_device=='cpu':
             with torch.no_grad():
                 for n,p in self.opt_params.items():p.copy_(self.params[n].detach().cpu())
-        self.optimizer.load_state_dict(cpu_copy(self.optimizers[client]))
+        self.optimizer=self._new_optimizer()
         self.optimizer.zero_grad(set_to_none=True)
         for p in self.params.values():p.grad=None
 
@@ -73,8 +69,8 @@ class FederatedVLM:
                 p.grad.div_(valid_tokens)
         regularizer=self.model.regularizer_backward(self.args.pego_lambda,self.args.pego_chunk_rows)
         torch.nn.utils.clip_grad_norm_(list(self.params.values()),1.,error_if_nonfinite=True)
-        horizon=self.args.rounds*math.ceil(self.counts[client]/(self.args.micro_batch*self.args.accumulation))
-        scale=schedule_scale(self.steps[client],horizon)
+        horizon=math.ceil(self.counts[client]/(self.args.micro_batch*self.args.accumulation))
+        scale=round_schedule_scale(self.steps[client],self.completed_rounds,horizon)
         for group in self.optimizer.param_groups:group['lr']=group['reference_lr']*scale
         if self.args.optimizer_device=='cpu':
             for n,p in self.opt_params.items():p.grad=None if self.params[n].grad is None else cpu_copy(self.params[n].grad)
@@ -108,15 +104,14 @@ class FederatedVLM:
                 reg+=self._step(client,window);window=0;micro=0
         if micro:reg+=self._step(client,window)
         if images!=self.counts[client]:raise ValueError('Local epoch did not consume exactly the retained train QA')
-        self.optimizers[client]=cpu_copy(self.optimizer.state_dict())
-        for entry in self.optimizers[client]['state'].values():
+        for entry in self.optimizer.state.values():
             for name in ('exp_avg','exp_avg_sq'):
                 if entry[name].dtype!=torch.float32:raise RuntimeError('Adam moments are not FP32')
         self.private[client]={n:cpu_copy(self.params[n]) for n in self.private_names}
         if self.accumulator is None:self.accumulator={n:torch.zeros_like(v) for n,v in self.global_state.items()}
         for n in self.shared_names:
             self.accumulator[n].add_(self.params[n].detach().cpu(),alpha=self.aggregation_weight(client,n))
-        # Keep only client snapshots on CPU between clients; never share Adam states.
+        # Discard Adam moments at the end of this client's local epoch.
         self.optimizer.state.clear()
         self.images[client]+=images;self.tokens[client]+=total_tokens
         if self.model.device.type=='cuda':
@@ -192,39 +187,12 @@ class FederatedVLM:
             if state['images'][client]!=rounds*self.counts[client]:raise ValueError('Incomplete epoch counter')
             updates=math.ceil(self.counts[client]/(self.args.micro_batch*self.args.accumulation))
             expected_steps=rounds*updates
-            if state['steps'][client]!=expected_steps:raise ValueError('Invalid scheduler progress')
+            if state['steps'][client]!=expected_steps:raise ValueError('Invalid cumulative optimization counter')
             if (type(state['tokens'][client]) is not int or state['tokens'][client]<state['images'][client]
                     or not math.isfinite(state['seconds'][client]) or state['seconds'][client]<0):
                 raise ValueError('Invalid client cost counters')
-            optimizer=state['optimizers'][client]
-            if not isinstance(optimizer,dict) or not {'param_groups','state'}<=optimizer.keys():
-                raise ValueError('Missing complete client optimizer state')
-            groups=optimizer['param_groups'];template=self._optimizer_template['param_groups']
-            if len(groups)!=len(template):raise ValueError('Optimizer parameter groups changed')
-            expected_ids=set()
-            for group,original,names in zip(groups,template,self._optimizer_names):
-                if any(group.get(k)!=v for k,v in original.items() if k!='lr'):
-                    raise ValueError('Optimizer parameter binding or hyperparameters changed')
-                lr=original['reference_lr']*(schedule_scale(expected_steps-1,self.args.rounds*updates) if expected_steps else 1.)
-                if group.get('lr')!=lr:raise ValueError('Optimizer LR does not match cumulative schedule')
-                for index,name in zip(group['params'],names):
-                    expected_ids.add(index)
-                    entry=optimizer['state'].get(index)
-                    # Native full FT exposes CLIP's unused last block/post-norm;
-                    # every LoRA/Prompt/Adapter parameter must have full moments.
-                    if not expected_steps or (entry is None and self.args.alg=='fedavg_vlm'):continue
-                    if not isinstance(entry,dict) or not {'step','exp_avg','exp_avg_sq'}<=entry.keys():
-                        raise ValueError(f'Missing optimizer moments: {name}')
-                    if not torch.is_tensor(entry['step']) or entry['step'].numel()!=1 or float(entry['step'])!=expected_steps:
-                        raise ValueError('Adam step differs from cumulative client step')
-                    for key in ('exp_avg','exp_avg_sq'):
-                        value=entry[key]
-                        if not torch.is_tensor(value) or value.shape!=self.params[name].shape or value.dtype!=torch.float32 or not torch.isfinite(value).all():
-                            raise ValueError('Invalid FP32 Adam moment state')
-            present=set(optimizer['state'])
-            if present-expected_ids or (not expected_steps and present) or (
-                    expected_steps and self.args.alg!='fedavg_vlm' and present!=expected_ids):
-                raise ValueError('Optimizer state does not cover the trainable parameters')
+            if state['optimizers'][client]!={}:
+                raise ValueError('VLM round-boundary checkpoints must not retain optimizer state')
         communication=state['communication'];fields={'upload','download','evaluation_upload','evaluation_download'}
         if not isinstance(communication,dict) or not fields<=communication.keys() or any(type(v) is not int or v<0 for v in communication.values()):
             raise ValueError('Invalid communication counters')

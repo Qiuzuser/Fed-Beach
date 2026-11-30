@@ -12,6 +12,8 @@ import sys
 
 from util.vlm.protocol import ROOT, VERSION, METHODS, BACKBONES, SOURCE_FILES, sha256, digest, json_write, contract
 from main_vlm import parse_args as training_args
+from util.vlm.optimization import REFERENCE_LR
+from util.vlm.registry import reference_lr
 
 
 def select_trial(trials):
@@ -19,11 +21,11 @@ def select_trial(trials):
     return max(range(len(trials)),key=lambda i:trials[i]['training']['best_validation'])
 
 
-def parse_args(argv=None, *, methods=METHODS, protocol_version=VERSION, parser_hook=None):
+def parse_args(argv=None, *, methods=METHODS, protocol_version=VERSION, parser_hook=None, default_methods=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
     p.add_argument('--python',default=sys.executable)
     p.add_argument('--backbones',nargs='+',choices=BACKBONES,default=list(BACKBONES))
-    p.add_argument('--methods',nargs='+',choices=methods,default=list(methods))
+    p.add_argument('--methods',nargs='+',choices=methods,default=list(methods if default_methods is None else default_methods))
     p.add_argument('--folds',type=int,nargs='+',choices=range(4),default=list(range(4)))
     p.add_argument('--seed',type=int,default=0)
     p.add_argument('--gpu',default='0',help='One GPU, with serial clients; physical GPU index')
@@ -33,7 +35,8 @@ def parse_args(argv=None, *, methods=METHODS, protocol_version=VERSION, parser_h
     p.add_argument('--split_dir',type=Path)
     p.add_argument('--selection_policy',choices=('balanced','objective'),default='objective',
         help='Current framework selects G_val for G/U methods and P_val for personalized methods')
-    p.add_argument('--lr_multipliers',type=float,nargs='+',default=[.3,1.,3.])
+    p.add_argument('--lr_multipliers',type=float,nargs='+',default=[1.],
+        help='Default: one reference learning rate; search requires explicit multipliers')
     p.add_argument('--execute',action='store_true',help='Without this flag print the plan only')
     p.add_argument('--smoke_samples',type=int,default=0)
     p.add_argument('--smoke_rounds',type=int,default=2)
@@ -55,8 +58,8 @@ def jobs(args):
                 for factor in args.lr_multipliers:
                     output=directory/f'lr{factor:g}'
                     options=['--backbone',backbone,'--alg',method,'--unseen',str(fold),'--seed',str(args.seed),
-                        '--lr',str(factor*getattr(args,'reference_lr',2e-5 if method=='fedavg_vlm' else 1e-4)),
-                        '--projector_lr',str(factor*2e-5),'--output',str(output),'--data_root',str(args.data_root),
+                        '--lr',str(factor*getattr(args,'reference_lr',reference_lr(method))),
+                        '--projector_lr',str(factor*REFERENCE_LR),'--output',str(output),'--data_root',str(args.data_root),
                         '--model_path',str(args.assets/BACKBONES[backbone]['model'].split('/')[-1]),
                         '--vision_path',str(args.assets/'clip-vit-large-patch14-336'),
                         '--source_path',str(args.assets/'sources'/BACKBONES[backbone]['source_dir']),
@@ -144,7 +147,7 @@ def parse_prompt_queue(argv=None):
     args=parse_args(argv,methods=METHODS,protocol_version=VERSION,parser_hook=add_prompt_arguments)
     args.entrypoint=ROOT/'main_vlm.py'
     args.reference_lr=REFERENCE_LR
-    fields=('prompt_projector','fedpgp_rank','fedpgp_mu','fedpgp_temperature','trip_experts',
+    fields=('prompt_projector','fedpgp_rank','fedpgp_mu','fedpgp_temperature','fedpha_ratio','fedpha_alpha','kgcoop_weight','trip_experts',
             'trip_capacity_train','trip_capacity_infer','trip_cluster_iters','trip_cache_size',
             'trip_cpu_threads','trip_anchor','prompt_loss_chunk_tokens')
     args.extra_train_options=[token for field in fields for token in ('--'+field,str(getattr(args,field)))]
@@ -155,17 +158,20 @@ def parse_prompt_queue(argv=None):
 def parse_adapter_queue(argv=None):
     import math
     from main_vlm import add_adapter_arguments
-    from util.vlm.adapter_protocol import METHODS,VERSION,REFERENCE_LR
-    args = parse_args(argv, methods=METHODS, protocol_version=VERSION, parser_hook=add_adapter_arguments)
+    from util.vlm.adapter_protocol import METHODS,SUPPORTED_METHODS,VERSION,REFERENCE_LR
+    args = parse_args(argv, methods=SUPPORTED_METHODS, default_methods=METHODS,
+                      protocol_version=VERSION, parser_hook=add_adapter_arguments)
     if args.selection_policy != 'objective':
-        raise ValueError('VLM Adapter requires objective selection: G/U methods use G_val; Ditto uses P_val')
+        raise ValueError('VLM Adapter requires objective selection: G/U methods use G_val; BLEND/Ditto use P_val')
     args.entrypoint = ROOT/'main_vlm.py'
     args.reference_lr = REFERENCE_LR
     if not math.isfinite(args.ditto_lambda) or args.ditto_lambda < 0:
         raise ValueError('ditto_lambda must be finite and nonnegative')
     if not math.isfinite(args.ga_step_size) or args.ga_step_size < 0:
         raise ValueError('ga_step_size must be finite and nonnegative')
-    args.extra_train_options=['--ditto_lambda',str(args.ditto_lambda),'--ga_step_size',str(args.ga_step_size)]
+    fields=('ditto_lambda','ga_step_size','blend_gamma','blend_lambda','blend_loss_chunk_tokens',
+            'mmapp_train_scale','mmapp_test_scale','mmapp_weight','mmapp_loss_chunk_tokens')
+    args.extra_train_options=[token for field in fields for token in ('--'+field,str(getattr(args,field)))]
     return args
 
 
@@ -173,9 +179,10 @@ def parse_adapter_queue(argv=None):
 def parse_selective_queue(argv=None):
     import math
     from main_vlm import add_selective_arguments
-    from util.vlm.selective_protocol import METHODS,VERSION,REFERENCE_LR
-    args=parse_args(argv,methods=METHODS,protocol_version=VERSION,parser_hook=add_selective_arguments)
-    if args.selection_policy!='objective':raise ValueError('Layer FT/SPIDER select G_val; FedSPU selects P_val')
+    from util.vlm.selective_protocol import METHODS,SUPPORTED_METHODS,VERSION,REFERENCE_LR
+    args=parse_args(argv,methods=SUPPORTED_METHODS,default_methods=METHODS,
+                    protocol_version=VERSION,parser_hook=add_selective_arguments)
+    if args.selection_policy!='objective':raise ValueError('Last2/SPIDER/legacy Layer FT select G_val; FedSPU selects P_val')
     if not math.isfinite(args.spu_target_fraction) or not 0<args.spu_target_fraction<=1:
         raise ValueError('spu_target_fraction must be in (0,1]')
     args.entrypoint=ROOT/'main_vlm.py';args.reference_lr=REFERENCE_LR

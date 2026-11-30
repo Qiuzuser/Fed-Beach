@@ -15,7 +15,7 @@ from util.vlm.queue import (parse_args as parse_full_queue,parse_lora_queue,pars
 
 from util.vlm.registry import FAMILIES,METHODS,GROUPS,protocol_for
 
-PROMPT_FIELDS=('prompt_projector','fedpgp_rank','fedpgp_mu','fedpgp_temperature','trip_experts',
+PROMPT_FIELDS=('prompt_projector','fedpgp_rank','fedpgp_mu','fedpgp_temperature','fedpha_ratio','fedpha_alpha','kgcoop_weight','trip_experts',
     'trip_capacity_train','trip_capacity_infer','trip_cluster_iters','trip_cache_size',
     'trip_cpu_threads','trip_anchor','prompt_loss_chunk_tokens')
 
@@ -37,8 +37,9 @@ def parse_args(argv=None):
     mode.add_argument('--plan_only',action='store_true',default=os.environ.get('VLM_PLAN_ONLY')=='1')
     mode.add_argument('--execute',dest='plan_only',action='store_false')
     rates=p.add_mutually_exclusive_group()
-    rates.add_argument('--single_lr',action='store_true')
-    rates.add_argument('--lr_multipliers',nargs='+',type=float,default=[.3,1.,3.])
+    rates.add_argument('--single_lr',action='store_true',help='Use the default single reference learning rate')
+    rates.add_argument('--lr_multipliers',nargs='+',type=float,default=[1.],
+        help='Default: 1.0 only; multiple explicit values opt into learning-rate search')
     p.add_argument('--smoke_samples',type=int,default=0)
     p.add_argument('--smoke_rounds',type=int,default=2)
     add_prompt_arguments(p);add_adapter_arguments(p);add_selective_arguments(p)
@@ -80,7 +81,8 @@ def family_queues(args):
         if args.split_dir:options+=['--split_dir',str(args.split_dir)]
         if args.smoke_samples:options+=['--smoke_samples',str(args.smoke_samples),'--smoke_rounds',str(args.smoke_rounds)]
         if not args.plan_only:options+=['--execute']
-        fields={'full_lora':(),'prompt':PROMPT_FIELDS,'adapter':('ditto_lambda','ga_step_size'),
+        fields={'full_lora':(),'prompt':PROMPT_FIELDS,'adapter':('ditto_lambda','ga_step_size','blend_gamma','blend_lambda','blend_loss_chunk_tokens',
+                'mmapp_train_scale','mmapp_test_scale','mmapp_weight','mmapp_loss_chunk_tokens'),
                 'selective':('spu_target_fraction','sel_balance')}[family]
         options += [token for field in fields for token in ('--'+field,str(getattr(args,field)))]
         yield family,parser(options),training,protocol
